@@ -230,7 +230,7 @@ button:focus-visible {
   gap: 0.7rem;
   width: 100%;
   margin: 0 auto;
-  padding: 3.1rem 0 0.5rem;
+  padding: calc(3.1rem - 10px) 0 0.5rem;
 }
 
 .sign-papers {
@@ -1786,15 +1786,19 @@ body:has(dialog.notice[open]) {
   }
 }
 
-/* [reservations] as neon lettering (ReserveSign): the letters are the sign. */
-.home-reserve-link {
+/* Neon word signs (reservations, gift cards): shared tube rendering. */
+.home-reserve-link,
+.home-gift-cards-link {
   position: relative;
   display: block;
-  width: min(20rem, 84vw);
-  aspect-ratio: 188.2 / 34;
   padding: 0.25rem 0;
   /* Rich, not pale: more colour, no extra brightness (brightness washed the red toward pink). */
   filter: saturate(1.25);
+}
+
+.home-reserve-link {
+  width: min(20rem, 84vw);
+  height: calc(min(20rem, 84vw) * 40 / var(--neon-reserve-view-w, 188.2));
 }
 
 .reserve-art {
@@ -1819,7 +1823,8 @@ body:has(dialog.notice[open]) {
   animation-delay: calc(4s - 14.2s * 0.3647);
 }
 
-.home-reserve-link:focus-visible {
+.home-reserve-link:focus-visible,
+.home-gift-cards-link:focus-visible {
   outline: 2px dashed var(--ink);
   outline-offset: 6px;
 }
@@ -1828,9 +1833,27 @@ body:has(dialog.notice[open]) {
    turn, then stutters briefly and settles. Nothing ever switches off first (no fill-mode, so
    a letter that is waiting for its turn is untouched). */
 .home-reserve-link:hover .reserve-letter,
-.home-reserve-link:focus-visible .reserve-letter {
+.home-reserve-link:focus-visible .reserve-letter,
+.home-gift-cards-link:hover .reserve-letter,
+.home-gift-cards-link:focus-visible .reserve-letter {
   animation: neon-flicker 460ms steps(1);
   animation-delay: calc(var(--i) * 45ms);
+}
+
+.home-gift-cards-link {
+  margin-top: 0.2rem;
+  height: calc(min(20rem, 84vw) * 40 / var(--neon-reserve-view-w, 188.2));
+  width: calc(
+    min(20rem, 84vw) * var(--neon-view-w, 140) / var(--neon-reserve-view-w, 188.2)
+  );
+}
+
+.home-gift-cards-link .reserve-letter[data-flick="a"] {
+  animation-delay: calc(2s - 14.2s * 0.3647);
+}
+
+.home-gift-cards-link .reserve-letter[data-flick="b"] {
+  animation-delay: calc(6s - 14.2s * 0.3647);
 }
 
 @keyframes neon-flicker {
@@ -1948,7 +1971,7 @@ body:has(.home) {
 
   .wall-region-hero .sign {
     /* Less top air on phones; WallAlign slack above the stack is smaller with the shorter hero piece. */
-    padding-top: calc(1.15rem - 0.875rem);
+    padding-top: calc(1.15rem - 0.875rem - 10px);
   }
 }
 

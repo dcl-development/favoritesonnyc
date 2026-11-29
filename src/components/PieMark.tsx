@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { PIE_TUBE } from "@/marks/pie-geometry";
+import { NEON_HIGHLIGHT, PIE_NEON } from "./neon-style";
 
 // Paths in src/marks/pie-mark.svg are true arcs and straight lines.
 // Color, core, and glow are a style on top of that locked geometry.
@@ -46,6 +47,7 @@ export function PieMark({ className = "" }: { className?: string }) {
   const glassId = `pie-glass-${uid}`;
   const filamentId = `pie-filament-${uid}`;
   const haloId = `pie-halo-${uid}`;
+  const style = PIE_NEON;
 
   return (
     <svg
@@ -57,18 +59,14 @@ export function PieMark({ className = "" }: { className?: string }) {
     >
       <defs>
         <linearGradient id={glassId} gradientUnits="userSpaceOnUse" x1="18" y1="24" x2="268" y2="308">
-          <stop offset="0%" stopColor="#ff4630" />
-          <stop offset="22%" stopColor="#f0201a" />
-          <stop offset="46%" stopColor="#ff4a34" />
-          <stop offset="68%" stopColor="#ec1c16" />
-          <stop offset="84%" stopColor="#ff3a28" />
-          <stop offset="100%" stopColor="#ff4630" />
+          {style.glassStops.map((s) => (
+            <stop key={s.offset} offset={s.offset} stopColor={s.stopColor} />
+          ))}
         </linearGradient>
         <linearGradient id={filamentId} gradientUnits="userSpaceOnUse" x1="36" y1="12" x2="246" y2="286">
-          <stop offset="0%" stopColor="#fff4ea" />
-          <stop offset="34%" stopColor="#ffe6d8" />
-          <stop offset="58%" stopColor="#fff0e4" />
-          <stop offset="100%" stopColor="#ffe6d8" />
+          {style.filamentStops.map((s) => (
+            <stop key={s.offset} offset={s.offset} stopColor={s.stopColor} />
+          ))}
         </linearGradient>
         <filter
           id={glowId}
@@ -79,14 +77,14 @@ export function PieMark({ className = "" }: { className?: string }) {
           filterUnits="userSpaceOnUse"
           colorInterpolationFilters="sRGB"
         >
-          <feGaussianBlur in="SourceAlpha" stdDeviation={3 * WEIGHT} result="tight" />
-          <feFlood floodColor="#8c0610" floodOpacity="0.4" result="tightInk" />
+          <feGaussianBlur in="SourceAlpha" stdDeviation={style.glowFlood[0].blurScale * WEIGHT} result="tight" />
+          <feFlood floodColor={style.glowFlood[0].color} floodOpacity={style.glowFlood[0].opacity} result="tightInk" />
           <feComposite in="tightInk" in2="tight" operator="in" result="tightGlow" />
-          <feGaussianBlur in="SourceAlpha" stdDeviation={6.5 * WEIGHT} result="mid" />
-          <feFlood floodColor="#c01018" floodOpacity="0.2" result="midInk" />
+          <feGaussianBlur in="SourceAlpha" stdDeviation={style.glowFlood[1].blurScale * WEIGHT} result="mid" />
+          <feFlood floodColor={style.glowFlood[1].color} floodOpacity={style.glowFlood[1].opacity} result="midInk" />
           <feComposite in="midInk" in2="mid" operator="in" result="midGlow" />
-          <feGaussianBlur in="SourceAlpha" stdDeviation={10 * WEIGHT} result="soft" />
-          <feFlood floodColor="#e0141c" floodOpacity="0.11" result="softInk" />
+          <feGaussianBlur in="SourceAlpha" stdDeviation={style.glowFlood[2].blurScale * WEIGHT} result="soft" />
+          <feFlood floodColor={style.glowFlood[2].color} floodOpacity={style.glowFlood[2].opacity} result="softInk" />
           <feComposite in="softInk" in2="soft" operator="in" result="softGlow" />
           <feMerge>
             <feMergeNode in="softGlow" />
@@ -104,14 +102,34 @@ export function PieMark({ className = "" }: { className?: string }) {
           filterUnits="userSpaceOnUse"
           colorInterpolationFilters="sRGB"
         >
-          <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="b1" />
-          <feColorMatrix in="b1" type="matrix" values="0 0 0 0 1  0 0 0 0 0.6  0 0 0 0 0.46  0 0 0 0.85 0" result="l1" />
-          <feGaussianBlur in="SourceAlpha" stdDeviation="9" result="b2" />
-          <feColorMatrix in="b2" type="matrix" values="0 0 0 0 1  0 0 0 0 0.24  0 0 0 0 0.16  0 0 0 1.25 0" result="l2" />
-          <feGaussianBlur in="SourceAlpha" stdDeviation="24" result="b3" />
-          <feColorMatrix in="b3" type="matrix" values="0 0 0 0 0.95  0 0 0 0 0.12  0 0 0 0 0.09  0 0 0 1.45 0" result="l3" />
-          <feGaussianBlur in="SourceAlpha" stdDeviation="60" result="b4" />
-          <feColorMatrix in="b4" type="matrix" values="0 0 0 0 0.86  0 0 0 0 0.09  0 0 0 0 0.07  0 0 0 1.2 0" result="l4" />
+          <feGaussianBlur in="SourceAlpha" stdDeviation={style.haloBlurPx[0]} result="b1" />
+          <feColorMatrix
+            in="b1"
+            type="matrix"
+            values={style.haloColorMatrix[0]}
+            result="l1"
+          />
+          <feGaussianBlur in="SourceAlpha" stdDeviation={style.haloBlurPx[1]} result="b2" />
+          <feColorMatrix
+            in="b2"
+            type="matrix"
+            values={style.haloColorMatrix[1]}
+            result="l2"
+          />
+          <feGaussianBlur in="SourceAlpha" stdDeviation={style.haloBlurPx[2]} result="b3" />
+          <feColorMatrix
+            in="b3"
+            type="matrix"
+            values={style.haloColorMatrix[2]}
+            result="l3"
+          />
+          <feGaussianBlur in="SourceAlpha" stdDeviation={style.haloBlurPx[3]} result="b4" />
+          <feColorMatrix
+            in="b4"
+            type="matrix"
+            values={style.haloColorMatrix[3]}
+            result="l4"
+          />
           <feMerge>
             <feMergeNode in="l4" />
             <feMergeNode in="l3" />
@@ -122,41 +140,54 @@ export function PieMark({ className = "" }: { className?: string }) {
       </defs>
       <g className="pie-halo-level">
         <g filter={`url(#${haloId})`}>
-          <Tubes stroke="#ff3a24" tubes={[PIE_TUBE.ring]} />
+          <Tubes stroke={style.tubeHalo} tubes={[PIE_TUBE.ring]} />
         </g>
         <g className="pie-halo" filter={`url(#${haloId})`}>
-          <Tubes stroke="#ff3a24" tubes={[PIE_TUBE.slice, PIE_TUBE.crust]} />
+          <Tubes stroke={style.tubeHalo} tubes={[PIE_TUBE.slice, PIE_TUBE.crust]} />
         </g>
       </g>
       <svg viewBox="0 0 286 320" x="0" y="0" width="286" height="320" overflow="visible" filter={`url(#${glowId})`}>
         <Tubes stroke={`url(#${glassId})`} />
         {BENDS.map(([x, y]) => (
-          <circle key={`${x}-${y}`} cx={x} cy={y} r={5 * WEIGHT} fill="#ff241c" opacity="0.55" />
+          <circle
+            key={`${x}-${y}`}
+            cx={x}
+            cy={y}
+            r={5 * WEIGHT}
+            fill={style.bendHot}
+            opacity={style.bendHotOpacity}
+          />
         ))}
       </svg>
       <g className="pie-core">
-        <Tubes stroke={`url(#${filamentId})`} width={3.15} />
+        <Tubes stroke={`url(#${filamentId})`} width={style.coreStrokeWidth} />
         {BENDS.map(([x, y]) => (
-          <circle key={`${x}-${y}`} cx={x} cy={y} r={1.7 * WEIGHT} fill="#ffd6d0" />
+          <circle key={`${x}-${y}`} cx={x} cy={y} r={1.7 * WEIGHT} fill={style.coreBendFill} />
         ))}
       </g>
       <g className="pie-highlight">
         <g transform={`translate(${-2.8 * WEIGHT} ${-2.8 * WEIGHT})`}>
-          <g opacity="0.55">
-            <Tubes stroke="#f7fcff" width={2} />
+          <g opacity={style.highlightOpacity}>
+            <Tubes stroke={NEON_HIGHLIGHT} width={style.highlightStrokeWidth} />
           </g>
           <path
             className="pie-glint"
             d={PIE_TUBE.ring.d}
             fill="none"
-            stroke="#fff"
+            stroke={style.glintStroke}
             strokeWidth={4 * WEIGHT}
             strokeLinecap="round"
             strokeDasharray="36 780"
           />
         </g>
       </g>
-      <g className="pie-flicker" fill="none" stroke="#2a0408" strokeLinecap="round" strokeLinejoin="round">
+      <g
+        className="pie-flicker"
+        fill="none"
+        stroke={style.flickerStroke}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
         <path d={PIE_TUBE.slice.d} strokeWidth={14 * WEIGHT} />
         <path d={PIE_TUBE.crust.d} strokeWidth={16 * WEIGHT} />
       </g>
