@@ -266,7 +266,7 @@ export function hoursLabel(hours: Hours) {
   return [...open, ...closed].join(" · ");
 }
 
-/** Status-line text before the clock is read, e.g. "every day, 4–9". */
+/** Weekly-hours summary, e.g. "every day, 4–9". */
 export function hoursShort(hours: Hours) {
   const { open, closed } = parts(hours);
   return open.length ? open.join("; ") : closed.join("; ");
