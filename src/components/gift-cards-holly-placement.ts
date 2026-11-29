@@ -10,6 +10,6 @@ export const HOLLY_PHOTO_ANCHOR_Y = 1.5;
 
 export const HOLLY_PHOTO_H = 27;
 export const HOLLY_PHOTO_W = Math.round(HOLLY_PHOTO_H * (735 / 752));
-/** Nudge right: sprig barely kisses the top-right of the final “s”. */
-export const HOLLY_PHOTO_X = 10.75;
+/** Halfway between heavy overlap and clear gap: leaf tip kisses the “s” curve. */
+export const HOLLY_PHOTO_X = (10.75 - HOLLY_PHOTO_W * 0.62) / 2;
 export const HOLLY_PHOTO_Y = -11.5;
