@@ -180,6 +180,22 @@ export function GiftCardsHolidayDecor({
         filterId={berryFilter}
         flicker="c"
       />
+      {geom.berryGlints?.length ? (
+        <g className="reserve-highlight" opacity={0.85}>
+          {geom.berryGlints.map((s) => (
+            <path
+              key={s.id}
+              d={s.d}
+              className="reserve-letter"
+              fill="none"
+              stroke={NEON_HIGHLIGHT}
+              strokeWidth={0.35}
+              strokeLinecap="round"
+              data-flick="c"
+            />
+          ))}
+        </g>
+      ) : null}
     </g>
   );
 }

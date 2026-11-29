@@ -3,7 +3,7 @@
 }
 
 .gift-cards-holiday .reserve-halo-level {
-  opacity: calc(0.28 + 0.52 * (1 - var(--lamps)));
+  opacity: calc(0.24 + 0.46 * (1 - var(--lamps)));
 }
 
 /* Gift-cards holiday tubing: its own worn flicker, offset from the i (a) and s (b). */
