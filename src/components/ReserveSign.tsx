@@ -11,7 +11,7 @@ export const VIEWBOX = {
   x: -6,
   y: -9,
   w: placed.viewW,
-  h: 34,
+  h: 40,
 };
 
 export function ReserveSign() {

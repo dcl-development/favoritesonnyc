@@ -47,9 +47,9 @@ export const NEON_GLYPHS: Record<string, NeonGlyph> = {
 
 export const NEON_GAP = 3.2;
 export const NEON_VIEW_TOP = -9;
-export const NEON_VIEW_H = 34;
-/** Gift cards “g” descender — taller viewBox, link height scaled to match letter cap size. */
-export const NEON_VIEW_H_DESCENDER = 40;
+/** Shared canvas height (fits g descender); both neon links scale to the same px per unit. */
+export const NEON_VIEW_H = 40;
+export const NEON_VIEW_H_DESCENDER = NEON_VIEW_H;
 export const NEON_VIEW_PAD = 6;
 
 export type PlacedLetter = {

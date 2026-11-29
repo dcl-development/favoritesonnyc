@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import { Footer } from "@/components/Footer";
 import { PieStrip } from "@/components/PieStrip";
-import { GiftCardsSign, GIFT_VIEW_H, GIFT_VIEW_W } from "@/components/GiftCardsSign";
+import { GiftCardsSign, GIFT_VIEW_W } from "@/components/GiftCardsSign";
 import { RESERVE_VIEW_W, ReserveSign } from "@/components/ReserveSign";
 import { NightVeil } from "@/components/NightVeil";
 import { Reveal } from "@/components/Reveal";
@@ -47,6 +47,12 @@ export default async function Home() {
             target="_blank"
             rel="noopener"
             aria-label="reservations"
+            style={
+              {
+                "--neon-reserve-view-w": RESERVE_VIEW_W,
+                "--neon-view-w": RESERVE_VIEW_W,
+              } as CSSProperties
+            }
           >
             <ReserveSign />
           </a>
@@ -59,7 +65,6 @@ export default async function Home() {
             style={
               {
                 "--neon-view-w": GIFT_VIEW_W,
-                "--neon-view-h": GIFT_VIEW_H,
                 "--neon-reserve-view-w": RESERVE_VIEW_W,
               } as CSSProperties
             }
