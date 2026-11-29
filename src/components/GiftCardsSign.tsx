@@ -10,7 +10,7 @@ export function GiftCardsSign() {
       segments={["gift", "cards"]}
       filterId="gift-cards-halo"
       flickerAt={[1, 8]}
-      highlight={false}
+      highlight
     />
   );
 }
