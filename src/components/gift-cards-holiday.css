@@ -1,0 +1,41 @@
+.home-gift-cards-link {
+  overflow: visible;
+}
+
+/* Physical holly ornament: dim under the night veil, no neon spill. */
+.gift-cards-holiday-photo image {
+  opacity: calc(0.58 + 0.42 * var(--lamps));
+  filter: saturate(calc(0.86 + 0.14 * var(--lamps)));
+}
+
+.gift-cards-holiday-photo {
+  transform-box: fill-box;
+  transform-origin: 54% 46%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion-ready] .gift-cards-holiday-photo {
+    animation: holly-ornament-swing 1.85s ease-out 1s 1 forwards;
+  }
+}
+
+@keyframes holly-ornament-swing {
+  0% {
+    transform: rotate(0deg);
+  }
+  14% {
+    transform: rotate(-8deg);
+  }
+  34% {
+    transform: rotate(6deg);
+  }
+  54% {
+    transform: rotate(-3deg);
+  }
+  74% {
+    transform: rotate(1.5deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}

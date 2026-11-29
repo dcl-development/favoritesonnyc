@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   NEON_VIEW_H,
   NEON_VIEW_PAD,
@@ -16,6 +17,8 @@ export type NeonWordSignProps = {
   flickerAt?: readonly [number, number];
   /** Cursor-tracking tube glint (reservations only). */
   highlight?: boolean;
+  /** Extra neon art inside the same viewBox (e.g. holiday decor on gift cards). */
+  decor?: ReactNode;
 };
 
 function Layer({
@@ -67,6 +70,7 @@ export function NeonWordSign({
   viewH = NEON_VIEW_H,
   flickerAt,
   highlight = false,
+  decor,
 }: NeonWordSignProps) {
   const { letters, width, viewW } = placeNeonText(segments, wordGap);
   const filamentId = `${filterId}-filament`;
@@ -76,6 +80,7 @@ export function NeonWordSign({
     <svg
       className="reserve-art"
       viewBox={`${-NEON_VIEW_PAD} ${NEON_VIEW_TOP} ${viewW} ${viewH}`}
+      overflow="visible"
       fill="none"
       aria-hidden="true"
     >
@@ -198,6 +203,7 @@ export function NeonWordSign({
             </g>
           </g>
         ) : null}
+        {decor}
       </g>
     </svg>
   );
