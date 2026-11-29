@@ -58,14 +58,15 @@ export const GREEN_NEON = {
   tube: "#39ff5c",
   edge: "#0a7a1c",
   edgeOpacity: 0.92,
-  tubeWidth: 1.9,
-  edgeWidth: 2.3,
-  haloStrokeWidth: 2,
-  coreWidth: 0.5,
-  highlightWidth: 0.4,
-  highlightOpacity: 0.5,
+  tubeWidth: 2.2,
+  edgeWidth: 2.8,
+  haloStrokeWidth: 2.1,
+  coreWidth: 0.58,
+  highlightWidth: 0.45,
+  highlightOpacity: 0.48,
   filamentStops: GREEN_FILAMENT_STOPS,
-  haloBlurPx: [0.5, 1.4, 3.85, 9.5] as const,
+  /** Tighter than word signs so leaf edges stay crisp at small sizes. */
+  haloBlurPx: [0.35, 1.05, 2.75, 7] as const,
   haloColorMatrix: [
     "0 0 0 0 0.22  0 0 0 0 1  0 0 0 0 0.36  0 0 0 0.85 0",
     "0 0 0 0 0.12  0 0 0 0 0.95  0 0 0 0 0.22  0 0 0 1.25 0",
@@ -79,10 +80,10 @@ export const MISTLETOE_BERRY_NEON = {
   tube: "#f4fff6",
   edge: "#8aa892",
   edgeOpacity: 0.85,
-  tubeWidth: 1.5,
-  edgeWidth: 1.85,
-  haloStrokeWidth: 1.55,
-  coreWidth: 0.45,
+  tubeWidth: 1.9,
+  edgeWidth: 2.35,
+  haloStrokeWidth: 1.95,
+  coreWidth: 0.5,
   filamentStops: [
     { offset: "0%", stopColor: "#ffffff" },
     { offset: "50%", stopColor: "#f0fff4" },
@@ -108,4 +109,18 @@ export const WORD_NEON = {
   /** Tighter halos than pie default word filter (was 0.6 / 1.7 / 4.6 / 11.5). */
   haloBlurPx: [0.5, 1.4, 3.85, 9.5] as const,
   haloColorMatrix: PIE_NEON.haloColorMatrix,
+} as const;
+
+/** Holly berries: word-red tubing, modest halo at berry scale. */
+export const HOLIDAY_BERRY_NEON = {
+  tube: WORD_NEON.tube,
+  edge: WORD_NEON.edge,
+  edgeOpacity: WORD_NEON.edgeOpacity,
+  tubeWidth: 2,
+  edgeWidth: 2.5,
+  haloStrokeWidth: 2.05,
+  coreWidth: 0.52,
+  filamentStops: WORD_NEON.filamentStops,
+  haloBlurPx: GREEN_NEON.haloBlurPx,
+  haloColorMatrix: WORD_NEON.haloColorMatrix,
 } as const;

@@ -1,8 +1,8 @@
 import {
   GREEN_NEON,
+  HOLIDAY_BERRY_NEON,
   MISTLETOE_BERRY_NEON,
   NEON_HIGHLIGHT,
-  WORD_NEON,
 } from "./neon-style";
 import type { GiftCardsHolidayVariant } from "./gift-cards-holiday";
 import { giftCardsHolidayGeometry } from "./neon-holiday-geometry";
@@ -141,7 +141,7 @@ export function GiftCardsHolidayDecor({
   const greenFilter = `${filterPrefix}-holiday-green`;
   const greenFilament = `${filterPrefix}-holiday-green-core`;
   const berryStyle =
-    variant === "mistletoe" ? MISTLETOE_BERRY_NEON : WORD_NEON;
+    variant === "mistletoe" ? MISTLETOE_BERRY_NEON : HOLIDAY_BERRY_NEON;
   const berryFilter = `${filterPrefix}-holiday-berry`;
   const berryFilament = `${filterPrefix}-holiday-berry-core`;
 
@@ -175,11 +175,7 @@ export function GiftCardsHolidayDecor({
       />
       <StrokeLayers
         strokes={geom.berries}
-        style={
-          variant === "mistletoe"
-            ? MISTLETOE_BERRY_NEON
-            : { ...WORD_NEON, highlightWidth: undefined, highlightOpacity: undefined }
-        }
+        style={variant === "mistletoe" ? MISTLETOE_BERRY_NEON : HOLIDAY_BERRY_NEON}
         filamentId={berryFilament}
         filterId={berryFilter}
         flicker="c"

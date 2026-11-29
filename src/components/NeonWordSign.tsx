@@ -80,6 +80,7 @@ export function NeonWordSign({
     <svg
       className="reserve-art"
       viewBox={`${-NEON_VIEW_PAD} ${NEON_VIEW_TOP} ${viewW} ${viewH}`}
+      overflow="visible"
       fill="none"
       aria-hidden="true"
     >
