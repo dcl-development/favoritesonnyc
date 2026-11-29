@@ -610,7 +610,8 @@ button:focus-visible {
     transform: rotate(-2.5deg);
   }
 
-  .home-reserve:has(.home-reserve-link:hover) .reserve-tip,
+  /* Anywhere in the reserve block except gift cards — keeps the tip reachable below reservations. */
+  .home-reserve:hover:not(:has(.home-gift-cards-link:hover)) .reserve-tip,
   .home-reserve:has(.home-reserve-link:focus-visible) .reserve-tip,
   .reserve-tip:hover,
   .reserve-tip:focus-visible {
