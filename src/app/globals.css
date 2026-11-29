@@ -230,7 +230,7 @@ button:focus-visible {
   gap: 0.7rem;
   width: 100%;
   margin: 0 auto;
-  padding: 3.1rem 0 0.5rem;
+  padding: calc(3.1rem - 10px) 0 0.5rem;
 }
 
 .sign-papers {
@@ -1533,6 +1533,14 @@ body:has(dialog.notice[open]) {
   opacity: calc(0.32 + 0.68 * (1 - var(--lamps)));
 }
 
+.gift-cards-core {
+  opacity: calc(0.2 + 0.8 * (1 - var(--lamps)));
+}
+
+.gift-cards-halo-level {
+  opacity: calc(0.32 + 0.68 * (1 - var(--lamps)));
+}
+
 .pie-mark-tiny .pie-halo-level {
   display: none;
 }
@@ -1734,7 +1742,8 @@ body:has(dialog.notice[open]) {
       .pie-flicker,
       .pie-glint,
       .pie-halo,
-      .reserve-letter[data-flick]
+      .reserve-letter[data-flick],
+      .gift-cards-letter[data-flick]
     ) {
     animation: none !important;
   }
@@ -1833,6 +1842,48 @@ body:has(dialog.notice[open]) {
   animation-delay: calc(var(--i) * 45ms);
 }
 
+/* [gift cards] neon lettering — same glow recipe as reservations, own spill-flicker cadence. */
+.home-gift-cards-link {
+  position: relative;
+  display: block;
+  width: min(18rem, 80vw);
+  aspect-ratio: 143.6 / 36;
+  margin-top: 0.2rem;
+  padding: 0.2rem 0;
+  filter: saturate(1.25);
+}
+
+.gift-cards-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.gift-cards-letter[data-flick] {
+  animation: spill-flicker-half 14.2s step-end infinite;
+}
+
+.gift-cards-letter[data-flick="a"] {
+  animation-delay: calc(2s - 14.2s * 0.3647);
+}
+
+.gift-cards-letter[data-flick="b"] {
+  animation-delay: calc(6s - 14.2s * 0.3647);
+}
+
+.home-gift-cards-link:focus-visible {
+  outline: 2px dashed var(--ink);
+  outline-offset: 6px;
+}
+
+.home-gift-cards-link:hover .gift-cards-letter,
+.home-gift-cards-link:focus-visible .gift-cards-letter {
+  animation: neon-flicker 460ms steps(1);
+  animation-delay: calc(var(--i) * 45ms);
+}
+
 @keyframes neon-flicker {
   0% {
     opacity: 1;
@@ -1862,7 +1913,9 @@ body:has(dialog.notice[open]) {
   .sign-lamp-btn:focus-visible .sign-lamp-art,
   .pie-halo,
   .reserve-letter,
-  .reserve-letter[data-flick] {
+  .reserve-letter[data-flick],
+  .gift-cards-letter,
+  .gift-cards-letter[data-flick] {
     animation: none !important;
   }
 }
@@ -1948,7 +2001,7 @@ body:has(.home) {
 
   .wall-region-hero .sign {
     /* Less top air on phones; WallAlign slack above the stack is smaller with the shorter hero piece. */
-    padding-top: calc(1.15rem - 0.875rem);
+    padding-top: calc(1.15rem - 0.875rem - 10px);
   }
 }
 

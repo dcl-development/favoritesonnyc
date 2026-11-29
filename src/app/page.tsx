@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Footer } from "@/components/Footer";
 import { PieStrip } from "@/components/PieStrip";
+import { GiftCardsSign } from "@/components/GiftCardsSign";
 import { ReserveSign } from "@/components/ReserveSign";
 import { NightVeil } from "@/components/NightVeil";
 import { Reveal } from "@/components/Reveal";
@@ -47,6 +48,15 @@ export default async function Home() {
             aria-label="reservations"
           >
             <ReserveSign />
+          </a>
+          <a
+            className="home-gift-cards-link"
+            href={restaurant.giftCards}
+            target="_blank"
+            rel="noopener"
+            aria-label="gift cards"
+          >
+            <GiftCardsSign />
           </a>
           <a className="reserve-tip" href={`tel:${restaurant.phoneTel}`}>
             <span>
