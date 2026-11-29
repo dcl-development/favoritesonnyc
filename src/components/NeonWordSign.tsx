@@ -5,6 +5,7 @@ import {
   type PlacedLetter,
   placeNeonText,
 } from "./neon-glyphs";
+import { NEON_HIGHLIGHT, WORD_NEON } from "./neon-style";
 
 export type NeonWordSignProps = {
   segments: readonly string[];
@@ -68,6 +69,8 @@ export function NeonWordSign({
   highlight = false,
 }: NeonWordSignProps) {
   const { letters, width, viewW } = placeNeonText(segments, wordGap);
+  const filamentId = `${filterId}-filament`;
+  const style = WORD_NEON;
 
   return (
     <svg
@@ -77,6 +80,18 @@ export function NeonWordSign({
       aria-hidden="true"
     >
       <defs>
+        <linearGradient
+          id={filamentId}
+          gradientUnits="userSpaceOnUse"
+          x1={-NEON_VIEW_PAD}
+          y1={NEON_VIEW_TOP}
+          x2={viewW}
+          y2={viewH}
+        >
+          {style.filamentStops.map((s) => (
+            <stop key={s.offset} offset={s.offset} stopColor={s.stopColor} />
+          ))}
+        </linearGradient>
         <filter
           id={filterId}
           x="-90"
@@ -86,32 +101,48 @@ export function NeonWordSign({
           filterUnits="userSpaceOnUse"
           colorInterpolationFilters="sRGB"
         >
-          <feGaussianBlur in="SourceAlpha" stdDeviation="0.6" result="b1" />
+          <feGaussianBlur
+            in="SourceAlpha"
+            stdDeviation={style.haloBlurPx[0]}
+            result="b1"
+          />
           <feColorMatrix
             in="b1"
             type="matrix"
-            values="0 0 0 0 1  0 0 0 0 0.6  0 0 0 0 0.46  0 0 0 0.85 0"
+            values={style.haloColorMatrix[0]}
             result="l1"
           />
-          <feGaussianBlur in="SourceAlpha" stdDeviation="1.7" result="b2" />
+          <feGaussianBlur
+            in="SourceAlpha"
+            stdDeviation={style.haloBlurPx[1]}
+            result="b2"
+          />
           <feColorMatrix
             in="b2"
             type="matrix"
-            values="0 0 0 0 1  0 0 0 0 0.24  0 0 0 0 0.16  0 0 0 1.25 0"
+            values={style.haloColorMatrix[1]}
             result="l2"
           />
-          <feGaussianBlur in="SourceAlpha" stdDeviation="4.6" result="b3" />
+          <feGaussianBlur
+            in="SourceAlpha"
+            stdDeviation={style.haloBlurPx[2]}
+            result="b3"
+          />
           <feColorMatrix
             in="b3"
             type="matrix"
-            values="0 0 0 0 0.95  0 0 0 0 0.12  0 0 0 0 0.09  0 0 0 1.45 0"
+            values={style.haloColorMatrix[2]}
             result="l3"
           />
-          <feGaussianBlur in="SourceAlpha" stdDeviation="11.5" result="b4" />
+          <feGaussianBlur
+            in="SourceAlpha"
+            stdDeviation={style.haloBlurPx[3]}
+            result="b4"
+          />
           <feColorMatrix
             in="b4"
             type="matrix"
-            values="0 0 0 0 0.86  0 0 0 0 0.09  0 0 0 0 0.07  0 0 0 1.2 0"
+            values={style.haloColorMatrix[3]}
             result="l4"
           />
           <feMerge>
@@ -125,20 +156,45 @@ export function NeonWordSign({
       <g className="reserve-tube">
         <g className="reserve-halo-level">
           <g filter={`url(#${filterId})`}>
-            <Layer letters={letters} stroke="#ff2a3c" width={2.4} flickerAt={flickerAt} />
+            <Layer
+              letters={letters}
+              stroke={style.tube}
+              width={style.haloStrokeWidth}
+              flickerAt={flickerAt}
+            />
           </g>
         </g>
-        <g opacity={0.8}>
-          <Layer letters={letters} stroke="#7a0712" width={2.9} flickerAt={flickerAt} />
+        <g opacity={style.edgeOpacity}>
+          <Layer
+            letters={letters}
+            stroke={style.edge}
+            width={style.edgeWidth}
+            flickerAt={flickerAt}
+          />
         </g>
-        <Layer letters={letters} stroke="#e0101e" width={2.3} flickerAt={flickerAt} />
+        <Layer
+          letters={letters}
+          stroke={style.tube}
+          width={style.tubeWidth}
+          flickerAt={flickerAt}
+        />
         <g className="reserve-core">
-          <Layer letters={letters} stroke="#ffc4b8" width={0.8} flickerAt={flickerAt} />
+          <Layer
+            letters={letters}
+            stroke={`url(#${filamentId})`}
+            width={style.coreWidth}
+            flickerAt={flickerAt}
+          />
         </g>
         {highlight ? (
           <g className="reserve-highlight">
-            <g transform="translate(-0.5 -0.5)" opacity={0.6}>
-              <Layer letters={letters} stroke="#f7fcff" width={0.5} flickerAt={flickerAt} />
+            <g transform="translate(-0.5 -0.5)" opacity={style.highlightOpacity}>
+              <Layer
+                letters={letters}
+                stroke={NEON_HIGHLIGHT}
+                width={style.highlightWidth}
+                flickerAt={flickerAt}
+              />
             </g>
           </g>
         ) : null}
