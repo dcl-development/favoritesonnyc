@@ -16,7 +16,7 @@ export function GiftCardsHollyPhoto() {
     >
       <g className="gift-cards-holiday-photo">
         <image
-          href="/holiday/holly-reference@2x.webp"
+          href="/holiday/holly-reference.webp"
           x={HOLLY_PHOTO_X}
           y={HOLLY_PHOTO_Y}
           width={HOLLY_PHOTO_W}
