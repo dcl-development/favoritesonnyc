@@ -2,13 +2,12 @@
 
 import { useEffect, useRef } from "react";
 import { PIE_TUBE } from "@/marks/pie-geometry";
-import { letters, VIEWBOX } from "./ReserveSign";
 
 /**
  * Switches the page between "lit" and "moonlight". With the lights on this tint is nearly
  * clear, so the whole page is lit and easy to read. When the sign is tapped off, the tint
  * fades to a cool night colour over everything, with soft holes cut out around the one light
- * that never go out, the neon pie and the neon reservations lettering, plus a faint moon in the top corner. Dark text stays
+ * that never go out, the neon pie and every neon word sign, plus a faint moon in the top corner. Dark text stays
  * dark because the tint only multiplies. The pie is measured from the page, so it follows
  * the layout at any size.
  */
@@ -34,9 +33,10 @@ export function NightVeil() {
       // the tubes themselves (the pie's rings, the lettering), blurred in three widths, so the
       // glow wraps each letter instead of bursting from a centre.
       const pieEl = home.querySelector(".pie-mark-home");
-      const wordEl = home.querySelector(".reserve-art");
       const pieBox = pieEl?.getBoundingClientRect();
-      const wordBox = wordEl?.getBoundingClientRect();
+      const wordEls = home.querySelectorAll(
+        ".home-reserve-link .reserve-art, .home-gift-cards-link .reserve-art",
+      );
       // Two things are drawn from the tube paths, in screen pixels:
       //  - a tight hole in the tint, so the tubes themselves stay bright;
       //  - a red glow laid on top of the dark (screen blend), wide to narrow, so the light
@@ -81,23 +81,33 @@ export function NightVeil() {
           nested(`p${tag}`, pieBox, "0 0 286 320", 286 / pieBox.width, 11 * 1.125, paths, levels, color),
         );
       }
-      if (wordBox && wordBox.width) {
-        const paths = letters
-          .map((l) => `<path transform="translate(${l.x} 0)" d="${l.d}"/>`)
+      wordEls.forEach((wordEl, wordIndex) => {
+        const wordBox = wordEl.getBoundingClientRect();
+        if (!wordBox.width) return;
+        const svg = wordEl as SVGSVGElement;
+        const vb = svg.viewBox.baseVal;
+        const paths = Array.from(wordEl.querySelectorAll("path.reserve-letter"))
+          .map((p) => {
+            const d = p.getAttribute("d");
+            const t = p.getAttribute("transform");
+            if (!d) return "";
+            return t ? `<path transform="${t}" d="${d}"/>` : `<path d="${d}"/>`;
+          })
           .join("");
+        if (!paths) return;
         signs.push((levels, color, tag) =>
           nested(
-            `w${tag}`,
+            `w${wordIndex}${tag}`,
             wordBox,
-            `${VIEWBOX.x} ${VIEWBOX.y} ${VIEWBOX.w} ${VIEWBOX.h}`,
-            VIEWBOX.w / wordBox.width,
+            `${vb.x} ${vb.y} ${vb.width} ${vb.height}`,
+            vb.width / wordBox.width,
             2.6,
             paths,
             levels,
             color,
           ),
         );
-      }
+      });
       const w = Math.round(base.width);
       const h = Math.round(base.height);
       const asImage = (svg: string) => `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
