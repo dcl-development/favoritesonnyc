@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { homeMotionReady, subscribeHomeMotion } from "@/lib/home-motion";
 import { restaurant } from "@/content/site";
-import { PieMark } from "./PieMark";
+import { PieMarkLampSwitch } from "./PieMarkLampSwitch";
 import { SignLamps } from "./SignLamps";
 import { keepTogether } from "@/lib/hours";
 import { tearStyle } from "@/lib/tear";
@@ -205,7 +205,7 @@ export function SignStrips() {
 
   return (
     <div className="sign">
-      <PieMark className="pie-mark pie-mark-home" />
+      <PieMarkLampSwitch />
       <div className="sign-board" ref={board}>
         <SignLamps />
         <div className="sign-papers">
