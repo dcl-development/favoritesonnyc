@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { hoursShort, keepTogether, serviceStatus, type ServiceStatus } from "@/lib/hours";
-import { useHours } from "./HoursProvider";
+import { keepTogether, serviceStatus, type ServiceStatus } from "@/lib/hours";
+import { useHours, useServiceStatusAtRender } from "./HoursProvider";
 
 /** Live status from the hours, refreshed every minute (New York time). */
 export function useServiceStatus(): ServiceStatus {
   const hours = useHours();
-  const [status, setStatus] = useState<ServiceStatus>(() => ({ status: hoursShort(hours) }));
+  const atRender = useServiceStatusAtRender();
+  const [status, setStatus] = useState<ServiceStatus>(() => atRender);
 
   useEffect(() => {
     const update = () => setStatus(serviceStatus(hours));

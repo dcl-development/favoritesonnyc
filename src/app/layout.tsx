@@ -7,6 +7,7 @@ import { getHours } from "@/lib/cms";
 import {
   hoursSentence,
   openingHoursSpecification,
+  serviceStatus,
   specialOpeningHoursSpecification,
   type Hours,
 } from "@/lib/hours";
@@ -97,6 +98,7 @@ const structuredData = (hours: Hours) => ({
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const hours = await getHours();
+  const statusAtRender = serviceStatus(hours);
   return (
     <html lang="en" className={`reveal-ready ${cutive.variable}`}>
       <body>
@@ -115,7 +117,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <a className="skip" href="#content">
           skip to content
         </a>
-        <HoursProvider hours={hours}>
+        <HoursProvider hours={hours} serviceStatus={statusAtRender}>
           <PieLight />
           <HomeMotionBoot />
           <StickyBar />
