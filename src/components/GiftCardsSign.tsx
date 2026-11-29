@@ -1,4 +1,4 @@
-import { NEON_VIEW_H, placeNeonText } from "./neon-glyphs";
+import { placeNeonText } from "./neon-glyphs";
 import { NeonWordSign } from "./NeonWordSign";
 import { GIFT_CARDS_HOLIDAY_DECOR } from "./gift-cards-holiday";
 import { GiftCardsHollyPhoto } from "./GiftCardsHollyPhoto";
