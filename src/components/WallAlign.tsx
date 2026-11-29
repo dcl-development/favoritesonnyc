@@ -10,7 +10,7 @@ import { alignHomeWall } from "@/lib/wall-align";
  * tall means every row of blocks ends cleanly at the band above and below it. The section's
  * content is centred in its piece (CSS), so equal space sits above and below it.
  *
- * Only min-height changes, set from the content's own height, so this does not retrigger itself.
+ * Only min-height changes, measured from children (not by zeroing min-height), so resize loops stay broken.
  */
 export function WallAlign() {
   useLayoutEffect(() => {

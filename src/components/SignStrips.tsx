@@ -79,10 +79,9 @@ export function SignStrips() {
       const nextPx = stripes * period - gap;
       const next = `${nextPx}px`;
       const current = Number.parseFloat(getComputedStyle(node).height);
-      if (Math.abs(current - nextPx) > 0.5) {
+      // Keep the snapped inline height; dropping back to authored CSS height re-enters the loop.
+      if (!Number.isFinite(current) || Math.abs(current - nextPx) > 0.25) {
         node.style.height = next;
-      } else if (node.style.height) {
-        node.style.removeProperty("height");
       }
       alignHomeWall();
     };
