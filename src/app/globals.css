@@ -463,8 +463,9 @@ button:focus-visible {
 }
 
 .home {
-  --home-gap: 0.75rem;
-  --home-group: 1.5rem;
+  /* Tight row rhythm in the nav / neon / copy stack (~half the old fixed gaps, scales with viewport). */
+  --home-gap: clamp(0.3rem, 0.22rem + 0.5vw, 0.4rem);
+  --home-group: clamp(0.52rem, 0.38rem + 1vw, 0.76rem);
 }
 
 .home .sign {
@@ -609,8 +610,10 @@ button:focus-visible {
     transform: rotate(-2.5deg);
   }
 
-  .home-reserve:hover .reserve-tip,
-  .home-reserve:focus-within .reserve-tip {
+  .home-reserve:has(.home-reserve-link:hover) .reserve-tip,
+  .home-reserve:has(.home-reserve-link:focus-visible) .reserve-tip,
+  .reserve-tip:hover,
+  .reserve-tip:focus-visible {
     visibility: visible;
   }
 }
@@ -1841,7 +1844,7 @@ body:has(dialog.notice[open]) {
 }
 
 .home-gift-cards-link {
-  margin-top: 0.2rem;
+  margin-top: 0.1rem;
   height: calc(min(20rem, 84vw) * 40 / var(--neon-reserve-view-w, 188.2));
   width: calc(
     min(20rem, 84vw) * var(--neon-view-w, 140) / var(--neon-reserve-view-w, 188.2)
