@@ -1,0 +1,5 @@
+/* Gift-cards holiday tubing: its own worn flicker, offset from the i (a) and s (b). */
+.home-gift-cards-link .reserve-letter[data-flick="c"] {
+  animation: spill-flicker-half 14.2s step-end infinite;
+  animation-delay: calc(3.5s - 14.2s * 0.3647);
+}
