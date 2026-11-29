@@ -1,4 +1,2 @@
-/** Toggle holiday decor on the gift-cards neon sign (set `false` to remove after the season). */
-export const GIFT_CARDS_HOLIDAY_DECOR = "holly" as const;
-
-export type GiftCardsHolidayVariant = "mistletoe" | "holly";
+/** Toggle holiday holly on the gift-cards sign (`false` removes it after the season). */
+export const GIFT_CARDS_HOLIDAY_DECOR = true;
