@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { Footer } from "@/components/Footer";
 import { PieStrip } from "@/components/PieStrip";
-import { GiftCardsSign } from "@/components/GiftCardsSign";
-import { ReserveSign } from "@/components/ReserveSign";
+import { GiftCardsSign, GIFT_VIEW_W } from "@/components/GiftCardsSign";
+import { RESERVE_VIEW_W, ReserveSign } from "@/components/ReserveSign";
 import { NightVeil } from "@/components/NightVeil";
 import { Reveal } from "@/components/Reveal";
 import { SignStrips } from "@/components/SignStrips";
@@ -55,6 +56,12 @@ export default async function Home() {
             target="_blank"
             rel="noopener"
             aria-label="gift cards"
+            style={
+              {
+                "--neon-view-w": GIFT_VIEW_W,
+                "--neon-reserve-view-w": RESERVE_VIEW_W,
+              } as CSSProperties
+            }
           >
             <GiftCardsSign />
           </a>
