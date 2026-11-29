@@ -1,4 +1,4 @@
-/** Typewriter slab neon tube paths — baseline y=14, x-height y=4, ascender y=0. */
+/** Typewriter slab neon tube paths — baseline y=14, x-height y=4, ascender y=0, descender ~18. */
 
 export type NeonGlyph = { w: number; d: string };
 
@@ -29,24 +29,27 @@ export const NEON_GLYPHS: Record<string, NeonGlyph> = {
   },
   c: {
     w: 11,
-    d: "M10.2 6.2 C8.8 4.4 7.2 4 5.4 4 C2.6 4 1.2 6 1.2 9 C1.2 12 2.6 14 5.4 14 C7.2 14 8.8 13 10.2 11.2",
+    d: "M10.4 6 C9 4.4 7.4 4 5.8 4 C3 4 1.2 6 1.2 9 C1.2 12 3 14 5.8 14 C7.4 14 8.8 13 10.2 11.2",
   },
   f: {
-    w: 11,
-    d: "M5.4 0.2 V14 M1.2 14 H9.2 M1.2 4.2 H9.4 M5.4 0.2 C5.2 0.8 5.8 1.2 6.8 0.6",
+    w: 12,
+    d: "M5.2 14 V1 M5.2 1 H8.8 V2.6 M1.2 4.2 H10 M1.4 14 H9",
   },
   g: {
     w: 12,
-    d: "M1.8 4.4 L5 4 V14 M1.2 14 H8.2 M2 5.6 C3.2 4.4 4.6 4 6 4 C8.6 4 9.8 5.4 9.8 7.8 V11.2 M9.8 11.2 V14 M9.8 14 V17.6 C9.8 16.4 9 15.2 7.4 15.2 C5.8 15.2 4.6 16.2 3.6 17.4",
+    d: "M6 4 C3 4 1.2 6 1.2 9 C1.2 12 3 14 6 14 C9 14 10.8 12 10.8 9 C10.8 6 9 4 6 4 Z M6 14 V18.2 C4.6 18.8 3.2 17.6 2.6 16.2",
   },
   d: {
-    w: 12,
-    d: "M1.8 4.4 L5 4 V14 M1.2 14 H8.4 M2 5.6 C3.2 4.4 4.6 4 6 4 C8.6 4 9.8 5.4 9.8 7.8 V14 M9.6 4.2 L9.2 4 V14",
+    w: 14,
+    d: "M1.2 14 H8 M10.2 6.2 C8.8 4.4 7.2 4 5.6 4 C3 4 1.2 6 1.2 9 C1.2 12 3 14 5.6 14 M9.6 4.4 L9.2 4 V14 M8.6 14 H12",
   },
 };
 
 export const NEON_GAP = 3.2;
+export const NEON_VIEW_TOP = -9;
 export const NEON_VIEW_H = 34;
+/** Gift cards “g” descender — taller viewBox, link height scaled to match letter cap size. */
+export const NEON_VIEW_H_DESCENDER = 40;
 export const NEON_VIEW_PAD = 6;
 
 export type PlacedLetter = {

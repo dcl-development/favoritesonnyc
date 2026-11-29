@@ -1,6 +1,7 @@
 import {
   NEON_VIEW_H,
   NEON_VIEW_PAD,
+  NEON_VIEW_TOP,
   type PlacedLetter,
   placeNeonText,
 } from "./neon-glyphs";
@@ -9,6 +10,7 @@ export type NeonWordSignProps = {
   segments: readonly string[];
   wordGap?: number;
   filterId: string;
+  viewH?: number;
   /** Indices of letters that get data-flick a and b. */
   flickerAt?: readonly [number, number];
   /** Cursor-tracking tube glint (reservations only). */
@@ -61,16 +63,16 @@ export function NeonWordSign({
   segments,
   wordGap = 6,
   filterId,
+  viewH = NEON_VIEW_H,
   flickerAt,
   highlight = false,
 }: NeonWordSignProps) {
   const { letters, width, viewW } = placeNeonText(segments, wordGap);
-  const viewY = -9;
 
   return (
     <svg
       className="reserve-art"
-      viewBox={`${-NEON_VIEW_PAD} ${viewY} ${viewW} ${NEON_VIEW_H}`}
+      viewBox={`${-NEON_VIEW_PAD} ${NEON_VIEW_TOP} ${viewW} ${viewH}`}
       fill="none"
       aria-hidden="true"
     >
@@ -80,7 +82,7 @@ export function NeonWordSign({
           x="-90"
           y="-90"
           width={width + 180}
-          height="214"
+          height={viewH + 180}
           filterUnits="userSpaceOnUse"
           colorInterpolationFilters="sRGB"
         >

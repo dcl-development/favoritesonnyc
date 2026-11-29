@@ -1840,7 +1840,7 @@ body:has(dialog.notice[open]) {
   margin-top: 0.2rem;
   padding: 0.25rem 0;
   filter: saturate(1.25);
-  height: calc(min(20rem, 84vw) * 34 / var(--neon-reserve-view-w, 188.2));
+  height: calc(min(20rem, 84vw) * var(--neon-view-h, 34) / var(--neon-reserve-view-w, 188.2));
   width: calc(
     min(20rem, 84vw) * var(--neon-view-w, 140) / var(--neon-reserve-view-w, 188.2)
   );
