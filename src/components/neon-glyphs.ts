@@ -33,7 +33,7 @@ export const NEON_GLYPHS: Record<string, NeonGlyph> = {
   },
   f: {
     w: 12,
-    d: "M5.2 14 V1 M5.2 1 H8.8 V2.6 M1.2 4.2 H10 M1.4 14 H9",
+    d: "M5.2 14 V2.8 M5.2 2.8 H8.4 V1.2 M1.2 4.2 H9.6 M1.4 14 H9",
   },
   g: {
     w: 12,
