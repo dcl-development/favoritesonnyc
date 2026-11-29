@@ -463,8 +463,9 @@ button:focus-visible {
 }
 
 .home {
-  --home-gap: 0.75rem;
-  --home-group: 1.5rem;
+  /* Tight row rhythm in the nav / neon / copy stack (~half the old fixed gaps, scales with viewport). */
+  --home-gap: clamp(0.3rem, 0.22rem + 0.5vw, 0.4rem);
+  --home-group: clamp(0.52rem, 0.38rem + 1vw, 0.76rem);
 }
 
 .home .sign {
@@ -609,8 +610,11 @@ button:focus-visible {
     transform: rotate(-2.5deg);
   }
 
-  .home-reserve:hover .reserve-tip,
-  .home-reserve:focus-within .reserve-tip {
+  /* Anywhere in the reserve block except gift cards — keeps the tip reachable below reservations. */
+  .home-reserve:hover:not(:has(.home-gift-cards-link:hover)) .reserve-tip,
+  .home-reserve:has(.home-reserve-link:focus-visible) .reserve-tip,
+  .reserve-tip:hover,
+  .reserve-tip:focus-visible {
     visibility: visible;
   }
 }
@@ -1841,7 +1845,7 @@ body:has(dialog.notice[open]) {
 }
 
 .home-gift-cards-link {
-  margin-top: 0.2rem;
+  margin-top: 0.1rem;
   height: calc(min(20rem, 84vw) * 40 / var(--neon-reserve-view-w, 188.2));
   width: calc(
     min(20rem, 84vw) * var(--neon-view-w, 140) / var(--neon-reserve-view-w, 188.2)
@@ -1997,6 +2001,16 @@ body:has(.home) {
 
 .wall-region .home-stack {
   margin: 0 auto;
+}
+
+/* Nav / neon / copy: modest air at the ledges (WallAlign evens text-to-ledge gaps). */
+.wall-region-stack {
+  --wall-stack-pad-block: clamp(
+    0.33rem,
+    0.15rem + 0.63vw,
+    calc(0.63 * var(--wall-course))
+  );
+  padding-block: var(--wall-stack-pad-block);
 }
 
 .wall-region .home-foot {
