@@ -10,6 +10,6 @@ export const HOLLY_PHOTO_ANCHOR_Y = 1.5;
 
 export const HOLLY_PHOTO_H = 27;
 export const HOLLY_PHOTO_W = Math.round(HOLLY_PHOTO_H * (735 / 752));
-/** Shift left so foliage covers the “s” corner; tip can extend past the word. */
-export const HOLLY_PHOTO_X = -HOLLY_PHOTO_W * 0.62;
+/** Nudge right: sprig barely kisses the top-right of the final “s”. */
+export const HOLLY_PHOTO_X = 10.75;
 export const HOLLY_PHOTO_Y = -11.5;
