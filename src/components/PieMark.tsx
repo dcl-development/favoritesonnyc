@@ -7,6 +7,7 @@ import { NEON_HIGHLIGHT, PIE_NEON } from "./neon-style";
 // Stroke, core, halo, and highlight are 12.5% heavier than the locked widths.
 const WEIGHT = 1.125;
 const TUBES = [PIE_TUBE.ring, PIE_TUBE.slice, PIE_TUBE.crust] as const;
+const SLICE_CRUST = [PIE_TUBE.slice, PIE_TUBE.crust] as const;
 
 // Corners and open ends run a little hotter than the straight runs.
 const BENDS = [
@@ -147,28 +148,37 @@ export function PieMark({ className = "" }: { className?: string }) {
         </g>
       </g>
       <svg viewBox="0 0 286 320" x="0" y="0" width="286" height="320" overflow="visible" filter={`url(#${glowId})`}>
-        <Tubes stroke={`url(#${glassId})`} />
-        {BENDS.map(([x, y]) => (
-          <circle
-            key={`${x}-${y}`}
-            cx={x}
-            cy={y}
-            r={5 * WEIGHT}
-            fill={style.bendHot}
-            opacity={style.bendHotOpacity}
-          />
-        ))}
+        <Tubes stroke={`url(#${glassId})`} tubes={[PIE_TUBE.ring]} />
+        <g className="pie-flicker">
+          <Tubes stroke={`url(#${glassId})`} tubes={SLICE_CRUST} />
+          {BENDS.map(([x, y]) => (
+            <circle
+              key={`${x}-${y}`}
+              cx={x}
+              cy={y}
+              r={5 * WEIGHT}
+              fill={style.bendHot}
+              opacity={style.bendHotOpacity}
+            />
+          ))}
+        </g>
       </svg>
       <g className="pie-core">
-        <Tubes stroke={`url(#${filamentId})`} width={style.coreStrokeWidth} />
-        {BENDS.map(([x, y]) => (
-          <circle key={`${x}-${y}`} cx={x} cy={y} r={1.7 * WEIGHT} fill={style.coreBendFill} />
-        ))}
+        <Tubes stroke={`url(#${filamentId})`} width={style.coreStrokeWidth} tubes={[PIE_TUBE.ring]} />
+        <g className="pie-flicker">
+          <Tubes stroke={`url(#${filamentId})`} width={style.coreStrokeWidth} tubes={SLICE_CRUST} />
+          {BENDS.map(([x, y]) => (
+            <circle key={`${x}-${y}`} cx={x} cy={y} r={1.7 * WEIGHT} fill={style.coreBendFill} />
+          ))}
+        </g>
       </g>
       <g className="pie-highlight">
         <g transform={`translate(${-2.8 * WEIGHT} ${-2.8 * WEIGHT})`}>
           <g opacity={style.highlightOpacity}>
-            <Tubes stroke={NEON_HIGHLIGHT} width={style.highlightStrokeWidth} />
+            <Tubes stroke={NEON_HIGHLIGHT} width={style.highlightStrokeWidth} tubes={[PIE_TUBE.ring]} />
+            <g className="pie-flicker">
+              <Tubes stroke={NEON_HIGHLIGHT} width={style.highlightStrokeWidth} tubes={SLICE_CRUST} />
+            </g>
           </g>
           <path
             className="pie-glint"
@@ -180,16 +190,6 @@ export function PieMark({ className = "" }: { className?: string }) {
             strokeDasharray="36 780"
           />
         </g>
-      </g>
-      <g
-        className="pie-flicker"
-        fill="none"
-        stroke={style.flickerStroke}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d={PIE_TUBE.slice.d} strokeWidth={14 * WEIGHT} />
-        <path d={PIE_TUBE.crust.d} strokeWidth={16 * WEIGHT} />
       </g>
     </svg>
   );
