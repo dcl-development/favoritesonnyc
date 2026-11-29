@@ -1004,6 +1004,26 @@ button:focus-visible {
   margin: 0.75rem auto 2.5rem;
 }
 
+/* SSR/ISR seed keeps width; client reveals after live serviceStatus (StatusLine). */
+.hours-status-pending {
+  visibility: hidden;
+}
+
+.hours-status-live {
+  visibility: visible;
+  animation: hours-status-in 220ms ease-out both;
+}
+
+@keyframes hours-status-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
 .sticky-bar {
   position: fixed;
   top: 0;
@@ -1338,9 +1358,14 @@ body:has(.studio-root) .skip {
   .site-nav a > span[aria-hidden],
   .home-pages a > span[aria-hidden],
   .home-reserve-link > span[aria-hidden],
-  .bracket-link > span[aria-hidden] {
+  .bracket-link > span[aria-hidden],
+  .hours-status-live {
     animation: none;
     transition: none;
+  }
+
+  .hours-status-live {
+    opacity: 1;
   }
 
   .pie-strip {
