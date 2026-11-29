@@ -2003,6 +2003,15 @@ body:has(.home) {
   margin: 0 auto;
 }
 
+/* Nav / neon / copy: sit close to the stone bands with ≤ half a block course of air. */
+.wall-region-stack {
+  padding-block: clamp(
+    0.22rem,
+    0.1rem + 0.42vw,
+    calc(0.42 * var(--wall-course))
+  );
+}
+
 .wall-region .home-foot {
   margin-top: 0;
 }

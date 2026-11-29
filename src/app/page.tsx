@@ -29,7 +29,7 @@ export default async function Home() {
         <SignStrips />
       </div>
       <StoneBand />
-      <div className="wall-region">
+      <div className="wall-region wall-region-stack">
         <div className="home-stack">
         <nav className="home-pages" aria-label="pages">
           {nav.map((item) => (

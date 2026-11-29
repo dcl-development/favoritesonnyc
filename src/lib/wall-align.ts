@@ -17,6 +17,18 @@ function wallRegionContentHeight(region: HTMLElement): number {
   return region.scrollHeight;
 }
 
+function snapWholeCourses(natural: number, course: number): number {
+  const courses = Math.max(1, Math.ceil(natural / course - 1e-3));
+  return courses * course;
+}
+
+/** Half-course steps keep the brick grid (course = one row) while avoiding a full extra course of slack. */
+function snapStackRegionHeight(natural: number, course: number): number {
+  const half = course / 2;
+  const steps = Math.max(2, Math.ceil(natural / half - 1e-3));
+  return steps * half;
+}
+
 export function alignHomeWall(): void {
   const home = document.querySelector<HTMLElement>(".home");
   if (!home) return;
@@ -28,8 +40,9 @@ export function alignHomeWall(): void {
   const regions = Array.from(home.querySelectorAll<HTMLElement>(".wall-region"));
   for (const region of regions) {
     const natural = wallRegionContentHeight(region);
-    const courses = Math.max(1, Math.ceil(natural / course - 1e-3));
-    const nextPx = courses * course;
+    const nextPx = region.classList.contains("wall-region-stack")
+      ? snapStackRegionHeight(natural, course)
+      : snapWholeCourses(natural, course);
     const currentPx = Number.parseFloat(getComputedStyle(region).minHeight);
     if (!Number.isFinite(currentPx) || Math.abs(currentPx - nextPx) > 0.25) {
       region.style.minHeight = `${nextPx}px`;
