@@ -395,7 +395,9 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
       <ul
         className="pie-track"
         style={
-          { "--pie-tall": `calc(var(--pw) / ${tallestRatio(photos).toFixed(4)})` } as React.CSSProperties
+          {
+            "--pie-tall": `calc(var(--pw) / ${Math.sqrt(tallestRatio(photos)).toFixed(4)})`,
+          } as React.CSSProperties
         }
       >
         {loopPhotos.map((photo, index) => {
@@ -411,6 +413,12 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
           return (
             <li
               className="pie-frame"
+              style={
+                {
+                  "--k": Math.sqrt(ratioOf(photo)).toFixed(4),
+                  "--maxw": longestWord(photo.label),
+                } as React.CSSProperties
+              }
               key={`${photo.src}-${index}`}
               aria-hidden={index >= count ? true : undefined}
               data-sag-a={hang.a}
@@ -481,6 +489,11 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
    the string at that point, plus a little wobble of its own. Everything comes from a hash of
    the photo, so a photo always hangs the same way and server and client agree. */
 
+/** Length of the longest word in a caption, so a narrow card can size its text to fit it. */
+function longestWord(label: string) {
+  return Math.max(1, ...label.split(/\s+/).map((word) => word.length));
+}
+
 /** Photos keep their own shape, but never wider than 4:3 or taller than 3:4. */
 const MIN_RATIO = 3 / 4;
 const MAX_RATIO = 4 / 3;
@@ -490,7 +503,13 @@ function ratioOf(photo: Photo) {
   return Math.min(MAX_RATIO, Math.max(MIN_RATIO, ratio));
 }
 
-/** The tallest card sets the strip's height; shorter ones just hang with more air below. */
+/**
+ * Halfway between "every card the same width" and "every card the same height": a card's width is
+ * the base width times the square root of its photo's shape, and its height the base width over
+ * that root, so every print has the same area. Portraits come out narrower and landscapes wider,
+ * and nothing gets very tall. The tallest card sets the strip's height; shorter ones just hang
+ * with more air below.
+ */
 function tallestRatio(photos: Photo[]) {
   return photos.reduce((lowest, photo) => Math.min(lowest, ratioOf(photo)), MAX_RATIO);
 }

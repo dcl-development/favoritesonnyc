@@ -738,7 +738,7 @@ button:focus-visible {
   /* Room above the string for the pin handles, which stand up past it. */
   --string-top: 22px;
   position: relative;
-  width: calc(var(--pw) + var(--pie-pad) * 2);
+  width: calc(var(--pw) * var(--k, 1) + var(--pie-pad) * 2);
   height: calc(var(--pie-tall, var(--pw)) + var(--pie-extra) + 22px);
   flex: none;
   scroll-snap-align: start;
@@ -803,8 +803,8 @@ button:focus-visible {
   position: absolute;
   left: var(--clip-x);
   top: calc(var(--string-top) + var(--clip-y) + var(--clip-y-flex, 0px) - 30px);
-  width: var(--pw);
-  margin-left: calc(var(--pw) / -2);
+  width: calc(var(--pw) * var(--k, 1));
+  margin-left: calc(var(--pw) * var(--k, 1) / -2);
   transform-origin: 50% 30px;
   rotate: var(--tilt);
   transition: rotate 600ms cubic-bezier(0.3, 1.5, 0.5, 1);
@@ -961,7 +961,12 @@ button:focus-visible {
   .pie-polaroid figcaption {
     min-height: 1.75rem;
     padding: 0.15rem 0.05rem;
-    font-size: 0.66rem;
+    /* Normally 0.66rem. A narrow card with a long word in its caption (a portrait photo labelled
+       "stracciatella") sizes the text down just enough for that word to fit on one line. */
+    font-size: min(
+      0.66rem,
+      max(0.5rem, calc((var(--pw) * var(--k, 1) - 0.7rem) / (var(--maxw, 8) * 0.64)))
+    );
     line-height: 1.1;
     overflow-wrap: anywhere;
   }
