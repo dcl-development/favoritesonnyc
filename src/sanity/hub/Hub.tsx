@@ -43,7 +43,7 @@ type Task = {
 const TASKS: Task[] = [
   {
     title: "Hide or show a menu item",
-    hint: "86 a dish, wine, or drink. One tap, saves right away.",
+    hint: "Sold out or off tonight? Hide it with one tap.",
     icon: EyeClosedIcon,
     to: "tonight",
   },
