@@ -25,6 +25,7 @@ import { HOURS_QUERY } from "../lib/queries";
 import { apiVersion } from "../env";
 import { Tonight } from "./Tonight";
 import { Menu } from "./Menu";
+import { Unpublished } from "./Unpublished";
 import { backOnHub, leaveHub } from "./returnTo";
 import { DRINKS, FOOD } from "./menuData";
 
@@ -159,6 +160,8 @@ export function Hub() {
             <Card padding={4} radius={3} tone="primary" border>
               <TonightLine hours={hours} />
             </Card>
+
+            <Unpublished />
 
             <Stack gap={3}>
               {TASKS.map((task) => (
