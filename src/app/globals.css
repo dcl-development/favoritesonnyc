@@ -1052,17 +1052,35 @@ button:focus-visible {
   margin: 0.75rem auto 2.5rem;
 }
 
-/* SSR/ISR seed keeps width; client reveals after live serviceStatus (StatusLine). */
-.hours-status-pending {
-  visibility: hidden;
+/* Stacked layers crossfade when live status replaces the ISR seed (StatusLine). */
+.hours-status {
+  display: inline-grid;
+  vertical-align: baseline;
 }
 
-.hours-status-live {
-  visibility: visible;
-  animation: hours-status-in 220ms ease-out both;
+.hours-status-layer {
+  grid-area: 1 / 1;
 }
 
-@keyframes hours-status-in {
+.hours-status-out {
+  animation: hours-status-fade-out 180ms ease both;
+}
+
+.hours-status-in {
+  animation: hours-status-fade-in 180ms ease both;
+}
+
+@keyframes hours-status-fade-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes hours-status-fade-in {
   from {
     opacity: 0;
   }
@@ -1741,13 +1759,10 @@ body:has(.studio-root) .skip {
   .home-pages a > span[aria-hidden],
   .home-reserve-link > span[aria-hidden],
   .bracket-link > span[aria-hidden],
-  .hours-status-live {
+  .hours-status-out,
+  .hours-status-in {
     animation: none;
     transition: none;
-  }
-
-  .hours-status-live {
-    opacity: 1;
   }
 
   .pie-strip {
