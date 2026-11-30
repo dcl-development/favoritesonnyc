@@ -915,13 +915,13 @@ button:focus-visible {
 .pie-polaroid figcaption {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   min-height: 2.6rem;
-  padding: 0.2rem 0.3rem;
+  padding: 0.2rem 0.1rem 0.2rem 0.15rem;
   font-size: 0.95rem;
   color: #3d332b;
   opacity: 0.88;
-  text-align: center;
+  text-align: left;
   line-height: 1.15;
 }
 
