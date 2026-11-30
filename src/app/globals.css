@@ -1220,7 +1220,7 @@ html.reveal-ready [data-reveal].is-in {
   }
 }
 
-/* Worn tube loop: 38s; pie 0s, gift 5.5s, reserve 13s */
+/* Neon flicker loop (hand-maintained): 38s cycle; pie 0s, gift 5.5s, reserve 13s; dim 0.45 via --neon-flicker-dim. */
 @keyframes neon-flicker-cycle-pie {
   0% {
     opacity: var(--neon-flicker-dim);
