@@ -39,21 +39,39 @@ export function Unpublished() {
 
   useEffect(() => {
     let active = true;
-    client
-      .fetch<{ drafts: Draft[]; live: string[] }>(QUERY, { types: TYPES }, { perspective: "raw" })
-      .then(({ drafts, live }) => {
-        if (!active) return;
-        const published = new Set(live);
-        setRows(
-          drafts.map((draft) => {
-            const id = draft._id.slice("drafts.".length);
-            return { id, type: draft._type, label: label(draft), isNew: !published.has(id) };
-          }),
-        );
-      })
-      .catch(() => undefined);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    const load = () =>
+      client
+        .fetch<{ drafts: Draft[]; live: string[] }>(QUERY, { types: TYPES }, { perspective: "raw" })
+        .then(({ drafts, live }) => {
+          if (!active) return;
+          const published = new Set(live);
+          setRows(
+            drafts.map((draft) => {
+              const id = draft._id.slice("drafts.".length);
+              return { id, type: draft._type, label: label(draft), isNew: !published.has(id) };
+            }),
+          );
+        })
+        .catch(() => undefined);
+
+    void load();
+
+    // One listener (not one per document). A change can arrive a moment before queries see it,
+    // so wait briefly, then look again. Without this, Home right after Publish still shows the
+    // draft until a refresh.
+    const sub = client
+      .listen(`*[_type in $types]`, { types: TYPES }, { includeResult: false, visibility: "query" })
+      .subscribe(() => {
+        clearTimeout(timer);
+        timer = setTimeout(() => void load(), 500);
+      });
+
     return () => {
       active = false;
+      clearTimeout(timer);
+      sub.unsubscribe();
     };
   }, [client]);
 
