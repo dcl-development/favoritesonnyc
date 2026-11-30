@@ -228,7 +228,7 @@ button:focus-visible {
 }
 
 .pie-flicker {
-  animation: neon-flicker-cycle-pie var(--neon-flicker-cycle) step-end infinite;
+  animation: neon-flicker-cycle-pie var(--neon-flicker-cycle) var(--pie-flicker-delay, 0s) step-end infinite;
 }
 
 .pie-mark-tiny .pie-flicker {
@@ -547,11 +547,27 @@ button:focus-visible {
   margin: 0;
 }
 
-.home-copy,
-.home-reserve {
-  flex-direction: column;
-  align-items: center;
+/* The two small lines under the links share a line when they fit, and stack when they do not. */
+.home-copy {
+  flex-flow: row wrap;
+  align-items: baseline;
+  gap: 0 0.5em;
 }
+
+/* The three neon links (menu, reservations, gift cards) share one row at every width. They are
+   all sized from --neon-scale, the width of the reservations lettering, which follows the screen
+   width (36vw) until it reaches its full size at about 600px, and the gap between them narrows
+   the same way, so the row always fits. */
+.home-stack {
+  --neon-scale: min(13rem, 36vw);
+}
+
+.home-reserve {
+  flex-flow: row wrap;
+  align-items: center;
+  gap: var(--home-gap) clamp(0.5rem, 3vw, 1.75rem);
+}
+
 
 .home-reserve {
   position: relative;
@@ -560,6 +576,16 @@ button:focus-visible {
 .home-copy p,
 .reserve-tip {
   margin: 0;
+}
+
+.home-copy {
+  /* Smaller type, and never so large that the longer line (about 19 em) breaks: it is capped by
+     the width the stack has, so each line stays on one line down to a 320px phone. */
+  font-size: min(0.95rem, calc((100vw - 2rem) / 19.8));
+}
+
+.home-copy p {
+  text-wrap: balance;
 }
 
 .home-pages a,
@@ -659,7 +685,7 @@ button:focus-visible {
   }
 
   /* Anywhere in the reserve block except gift cards — keeps the tip reachable below reservations. */
-  .home-reserve:hover:not(:has(.home-gift-cards-link:hover)) .reserve-tip,
+  .home-reserve:hover:not(:has(.home-gift-cards-link:hover, .home-menu-link:hover)) .reserve-tip,
   .home-reserve:has(.home-reserve-link:focus-visible) .reserve-tip,
   .reserve-tip:hover,
   .reserve-tip:focus-visible {
@@ -687,7 +713,7 @@ button:focus-visible {
   margin-top: 1.75rem;
   overflow-x: auto;
   overflow-y: hidden;
-  scroll-snap-type: x mandatory;
+  scroll-snap-type: x proximity;
   scroll-behavior: smooth;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
@@ -700,7 +726,8 @@ button:focus-visible {
   display: none;
 }
 
-.pie-strip.is-free {
+.pie-strip.is-free,
+.pie-strip.is-conveyor {
   scroll-snap-type: none;
   scroll-behavior: auto;
 }
@@ -720,35 +747,261 @@ button:focus-visible {
 }
 
 .pie-track {
+  /* Card width and the string gap beside it shrink smoothly with the screen, so a phone shows
+     two or three photos at once; from about 600px up they are full size. */
+  --pw: clamp(5.5rem, 25vw - 10px, 13.5rem);
+  --pie-pad: clamp(0.75rem, 5.5vw - 0.6rem, 2.5rem);
+  --pie-extra: 7.75rem;
   display: flex;
-  gap: 0.75rem;
   width: max-content;
-  padding-right: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
+/* One span of string with one polaroid on it. Slides butt together so the string is unbroken. */
 .pie-frame {
+  /* Room above the string for the pin handles, which stand up past it. */
+  --string-top: 22px;
   position: relative;
-  width: min(72vw, 17.5rem);
-  height: 15.5rem;
-  margin: 0;
+  width: calc(var(--pw) * var(--k, 1) + var(--pie-pad) * 2);
+  height: calc(var(--pie-tall, var(--pw)) + var(--pie-extra) + 22px);
   flex: none;
   scroll-snap-align: start;
   scroll-snap-stop: normal;
-  background: var(--paper);
 }
 
-.pie-frame img {
+.pie-string {
+  position: absolute;
+  inset: var(--string-top) 0 auto 0;
+  width: 100%;
+  height: 72px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.pie-string-line,
+.pie-string-shadow {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+}
+
+.pie-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* Twine: a brown core with lighter twists running along it. */
+.pie-string-line {
+  stroke: #6a4d33;
+  stroke-width: 2.1;
+}
+
+.pie-string-twist {
+  fill: none;
+  stroke: rgba(196, 162, 120, 0.75);
+  stroke-width: 0.8;
+  stroke-dasharray: 2.4 1.3;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.pie-string-shadow {
+  stroke: rgba(26, 20, 15, 0.13);
+  stroke-width: 2;
+}
+
+.pie-nail {
+  stroke: #2f2a25;
+  stroke-width: 0.6;
+  vector-effect: non-scaling-stroke;
+}
+
+.pie-nail-shadow {
+  fill: rgba(26, 20, 15, 0.2);
+}
+
+/* The hang point is where the clothespin bites the string. The card swings from there. */
+.pie-hang {
+  position: absolute;
+  left: var(--clip-x);
+  top: calc(var(--string-top) + var(--clip-y) + var(--clip-y-flex, 0px) - 30px);
+  width: calc(var(--pw) * var(--k, 1));
+  margin-left: calc(var(--pw) * var(--k, 1) / -2);
+  transform-origin: 50% 30px;
+  rotate: var(--tilt);
+  transition: rotate 600ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+/* Padding, not the card's margin, makes the gap under the pin: a margin would collapse
+   through this box and shift the pin whenever the sway transform makes this its container. */
+.pie-sway {
+  position: relative;
+  padding-top: 33px;
+  transform-origin: 50% 30px;
+  animation: pie-sway var(--sway-dur) ease-in-out var(--sway-delay) infinite;
+}
+
+/* A light breeze, kept flat: the gust leans each card downwind a touch, then it eases past centre
+   and settles. Rotation only, no 3D, so the prints stay crisp while they move. */
+@keyframes pie-sway {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  34% {
+    transform: rotate(var(--sway-rz));
+  }
+  58% {
+    transform: rotate(calc(var(--sway-rz) * -0.4));
+  }
+  80% {
+    transform: rotate(calc(var(--sway-rz) * 0.1));
+  }
+}
+
+.pie-frame:hover .pie-hang {
+  rotate: calc(var(--tilt) * 0.3);
+}
+
+/* The string runs through the notch just under the spring; the jaw tips hold the card. */
+.pie-pin {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 50%;
+  width: 13px;
+  height: 46px;
+  margin-left: -6.5px;
+  overflow: visible;
+  filter: drop-shadow(0.6px 2.2px 1.4px rgba(26, 20, 15, 0.35));
+  pointer-events: none;
+}
+
+.pie-pin-leg {
+  stroke: #7f5a33;
+  stroke-width: 0.5;
+}
+
+.pie-pin-grain {
+  fill: none;
+  stroke: rgba(120, 80, 40, 0.32);
+  stroke-width: 0.45;
+}
+
+.pie-pin-seam {
+  stroke: rgba(70, 44, 20, 0.7);
+  stroke-width: 0.7;
+}
+
+.pie-pin-wire {
+  fill: none;
+  stroke: #5c6266;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+
+.pie-pin-wire-glint {
+  stroke: rgba(240, 244, 246, 0.7);
+  stroke-width: 0.4;
+}
+
+.pie-pin-coil {
+  stroke: #3f4448;
+  stroke-width: 0.5;
+}
+
+.pie-pin-turns {
+  stroke: rgba(40, 44, 47, 0.55);
+  stroke-width: 0.55;
+}
+
+.pie-polaroid {
+  position: relative;
+  margin: 0;
+  padding: 0.65rem 0.65rem 0;
+  background-color: #f9f6ee;
+  /* Paper grain, then a soft light falloff toward the bottom where the card bows off the wall. */
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.38 0 0 0 0 0.28 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(172deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 45%, rgba(196, 182, 156, 0.22));
+  /* The two thin lines under the card are the paper's edge, so it has some thickness. */
+  box-shadow:
+    0 0 0 0.5px rgba(26, 20, 15, 0.08),
+    0 1px 0 #ddd5c4,
+    0 2px 0 #cfc6b3,
+    1px 3px 3px rgba(26, 20, 15, 0.14),
+    3px 13px 18px -8px rgba(26, 20, 15, 0.38);
+  transition: box-shadow 300ms ease;
+}
+
+.pie-photo {
+  position: relative;
+  /* Each print is the shape of its photo (width over height), so polaroids differ in height. */
+  aspect-ratio: var(--ratio, 1);
+  overflow: hidden;
+  background: #2a2420;
+}
+
+.pie-photo img {
   object-fit: cover;
 }
 
-.pie-frame figcaption {
+/* Faint sheen on the print. */
+.pie-photo::after {
+  content: "";
   position: absolute;
-  left: 0.45rem;
-  bottom: 0.45rem;
-  max-width: calc(100% - 0.9rem);
-  padding: 0.15rem 0.4rem;
-  background: var(--paper);
-  font-size: 0.92rem;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), transparent 38%);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.35),
+    inset 0 0 0 1px rgba(26, 20, 15, 0.1);
+  pointer-events: none;
+}
+
+.pie-polaroid figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 2.6rem;
+  padding: 0.2rem 0.1rem 0.2rem 0.15rem;
+  font-size: 0.95rem;
+  color: #3d332b;
+  opacity: 0.88;
+  text-align: left;
+  line-height: 1.15;
+}
+
+@media (max-width: 599px) {
+  .pie-track {
+    --pie-extra: 5.1rem;
+  }
+
+  .pie-polaroid {
+    padding: 0.3rem 0.3rem 0;
+  }
+
+  .pie-polaroid figcaption {
+    min-height: 1.75rem;
+    padding: 0.15rem 0.05rem;
+    /* Normally 0.66rem. A narrow card with a long word in its caption (a portrait photo labelled
+       "stracciatella") sizes the text down just enough for that word to fit on one line. */
+    font-size: min(
+      0.66rem,
+      max(0.5rem, calc((var(--pw) * var(--k, 1) - 0.7rem) / (var(--maxw, 8) * 0.64)))
+    );
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+
+  /* Shrink the pin about its notch, so it still grips the string at the same spot. */
+  .pie-pin {
+    scale: 0.78;
+    transform-origin: 50% 30px;
+  }
 }
 
 .sheet {
@@ -1049,7 +1302,70 @@ button:focus-visible {
 
 .footer-links {
   display: flex;
-  gap: 1rem;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+/* Two sides: hours, address, phone, Instagram and email run down the left; visit and our story
+   are right-aligned on the right, with the maker's mark at the bottom right. Where the email
+   and "our story" cannot share a line (a very narrow phone) the right side drops below. */
+.footer-cols {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.footer-col-right {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.footer-col-right .footer-links {
+  align-items: flex-end;
+}
+
+@media (min-width: 370px) {
+  .footer-cols {
+    grid-template-columns: 1fr auto;
+    gap: 0 1rem;
+    align-items: stretch;
+  }
+}
+
+.footer-col-right .footer-links a {
+  white-space: nowrap;
+}
+
+/* A touch smaller on phones, so the email and "our story" share a line on a 370-430px screen. */
+@media (min-width: 370px) and (max-width: 430px) {
+  .footer-cols {
+    font-size: 0.92em;
+  }
+}
+
+/* The maker's mark: bottom right, quiet until you point at it. */
+.footer-mark {
+  display: flex;
+  margin: 0.9rem 0 0;
+  margin-top: auto;
+  padding-top: 0.9rem;
+  opacity: 0.7;
+  transition: opacity 150ms ease;
+}
+
+.footer-mark:hover,
+.footer-mark:focus-visible {
+  opacity: 1;
+}
+
+.footer-mark img {
+  display: block;
+  width: 70px;
+  height: auto;
+}
+
+.footer-mark:hover,
+.footer-mark:focus-visible {
+  opacity: 1;
 }
 
 .home-foot {
@@ -1243,54 +1559,119 @@ html.reveal-ready [data-reveal].is-in {
   }
 }
 
-/* Neon flicker loop (hand-maintained): 38s cycle; pie 0s, gift 5.5s, reserve 13s; dim 0.45 via --neon-flicker-dim. */
+/* Neon flicker loop (hand-maintained): 38s cycle; pie 0s (+ --pie-flicker-delay), gift 5.5s, reserve 13s.
+   The pie opens with a harsh, twitchy burst, dropping nearly dark in short irregular strobes, then
+   twitches twice more later in the cycle (about 20.5s and 29.2s, clear of the lettering's turns).
+   --neon-flicker-dim is the older, gentler dip the letters still use. */
 @keyframes neon-flicker-cycle-pie {
   0% {
-    opacity: var(--neon-flicker-dim);
+    opacity: 0.1;
   }
-  0.28% {
+  0.158% {
     opacity: 1;
   }
-  0.666% {
-    opacity: var(--neon-flicker-dim);
+  0.263% {
+    opacity: 0.25;
   }
-  0.824% {
+  0.342% {
     opacity: 1;
   }
-  1.171% {
-    opacity: var(--neon-flicker-dim);
+  0.395% {
+    opacity: 0.06;
   }
-  1.419% {
+  0.5% {
+    opacity: 0.85;
+  }
+  0.566% {
+    opacity: 0.2;
+  }
+  0.684% {
     opacity: 1;
   }
-  1.609% {
-    opacity: var(--neon-flicker-dim);
+  1.105% {
+    opacity: 0.35;
   }
-  1.748% {
+  1.184% {
     opacity: 1;
   }
-  2.171% {
-    opacity: var(--neon-flicker-dim);
+  1.684% {
+    opacity: 0.08;
   }
-  2.483% {
+  1.816% {
     opacity: 1;
   }
-  2.748% {
-    opacity: var(--neon-flicker-dim);
+  1.895% {
+    opacity: 0.5;
   }
-  2.92% {
+  1.961% {
     opacity: 1;
   }
-  3.307% {
-    opacity: var(--neon-flicker-dim);
+  2% {
+    opacity: 0.05;
   }
-  3.515% {
+  2.184% {
+    opacity: 0.9;
+  }
+  2.237% {
+    opacity: 0.15;
+  }
+  2.342% {
     opacity: 1;
   }
-  3.673% {
-    opacity: var(--neon-flicker-dim);
+  2.895% {
+    opacity: 0.3;
   }
-  3.97%,
+  2.974% {
+    opacity: 1;
+  }
+  3.053% {
+    opacity: 0.1;
+  }
+  3.132% {
+    opacity: 1;
+  }
+  3.684% {
+    opacity: 0.55;
+  }
+  3.763% {
+    opacity: 1;
+  }
+  53.947% {
+    opacity: 0.2;
+  }
+  54.079% {
+    opacity: 1;
+  }
+  54.237% {
+    opacity: 0.06;
+  }
+  54.421% {
+    opacity: 1;
+  }
+  54.526% {
+    opacity: 0.4;
+  }
+  54.632% {
+    opacity: 1;
+  }
+  76.842% {
+    opacity: 0.1;
+  }
+  76.947% {
+    opacity: 1;
+  }
+  77.105% {
+    opacity: 0.5;
+  }
+  77.263% {
+    opacity: 1;
+  }
+  77.421% {
+    opacity: 0.05;
+  }
+  77.553% {
+    opacity: 1;
+  }
   100% {
     opacity: 1;
   }
@@ -1774,6 +2155,14 @@ body:has(.studio-root) .skip {
     scroll-behavior: auto;
   }
 
+  .pie-sway {
+    animation: none;
+  }
+
+  .pie-hang {
+    transition: none;
+  }
+
   html.reveal-ready [data-reveal],
   html.reveal-ready [data-reveal].is-in {
     opacity: 1 !important;
@@ -1931,6 +2320,8 @@ body:has(dialog.notice[open]) {
 :root {
   --neon-flicker-cycle: 38s;
   --neon-flicker-dim: 0.45;
+  /* The pie's first flicker waits this long after the page loads. */
+  --pie-flicker-delay: 3s;
 }
 
 .sign {
@@ -1942,7 +2333,7 @@ body:has(dialog.notice[open]) {
 /* Neon spill off the slice and crust tubes only (ring halo stays steady in PieMark). Flickers
    on the same schedule as the slice/crust tube dim (see .pie-flicker). */
 .pie-halo {
-  animation: neon-flicker-cycle-pie var(--neon-flicker-cycle) step-end infinite;
+  animation: neon-flicker-cycle-pie var(--neon-flicker-cycle) var(--pie-flicker-delay, 0s) step-end infinite;
 }
 
 /* Neon is dimmer against a lit wall and at full strength in the dark (lamps off). */
@@ -2120,9 +2511,13 @@ body:has(dialog.notice[open]) {
 }
 
 .home-menu-link {
-  height: calc(min(20rem, 84vw) * 40 / var(--neon-reserve-view-w, 188.2));
+  min-height: 44px;
+}
+
+.home-menu-link {
+  height: calc(var(--neon-scale) * 40 / var(--neon-reserve-view-w, 188.2));
   width: calc(
-    min(20rem, 84vw) * var(--neon-view-w, 140) / var(--neon-reserve-view-w, 188.2)
+    var(--neon-scale) * var(--neon-view-w, 140) / var(--neon-reserve-view-w, 188.2)
   );
   text-decoration: none;
 }
@@ -2138,8 +2533,8 @@ body:has(dialog.notice[open]) {
 }
 
 .home-reserve-link {
-  width: min(20rem, 84vw);
-  height: calc(min(20rem, 84vw) * 40 / var(--neon-reserve-view-w, 188.2));
+  width: var(--neon-scale);
+  height: calc(var(--neon-scale) * 40 / var(--neon-reserve-view-w, 188.2));
 }
 
 .home-reserve-link .reserve-tube-off {
@@ -2179,10 +2574,10 @@ body:has(dialog.notice[open]) {
 }
 
 .home-gift-cards-link {
-  margin-top: 0.1rem;
-  height: calc(min(20rem, 84vw) * 40 / var(--neon-reserve-view-w, 188.2));
+  min-height: 44px;
+  height: calc(var(--neon-scale) * 40 / var(--neon-reserve-view-w, 188.2));
   width: calc(
-    min(20rem, 84vw) * var(--neon-view-w, 140) / var(--neon-reserve-view-w, 188.2)
+    var(--neon-scale) * var(--neon-view-w, 140) / var(--neon-reserve-view-w, 188.2)
   );
 }
 
@@ -2293,6 +2688,20 @@ body:has(.home) {
   }
 }
 
+/* The photo strip's piece of wall: less air around the strip, and its height rounds to half a
+   course (see wall-align.ts) so up to half a row less bare wall sits between the stone bands. */
+.wall-region-photos {
+  /* The strip has more room under its cards than above its pins on wide screens, and the
+     reverse on phones, so the padding leans the other way to even out what you see. */
+  padding-block: 14px 2px;
+}
+
+@media (max-width: 599px) {
+  .wall-region-photos {
+    padding-block: 0 16px;
+  }
+}
+
 .wall-region-hero {
   /* The sign casts a shadow below it, so the first stone band needs real room under it. The
      region is rounded up to whole block rows, which left anywhere from ~21px to ~70px below the
@@ -2345,8 +2754,8 @@ body:has(.home) {
 /* Nav / neon / copy: modest air at the ledges (WallAlign evens text-to-ledge gaps). */
 .wall-region-stack {
   --wall-stack-pad-block: clamp(
-    0.33rem,
-    0.15rem + 0.63vw,
+    0.5rem,
+    0.4rem + 1.2vw,
     calc(0.63 * var(--wall-course))
   );
   padding-block: var(--wall-stack-pad-block);
@@ -2442,7 +2851,7 @@ html[data-lights="off"] {
 
 /* Flickering tubes keep their wall spill in step with .pie-flicker / worn letters. */
 html.lamps-off .night-glow-pie-flicker {
-  animation: neon-flicker-cycle-pie var(--neon-flicker-cycle) step-end infinite;
+  animation: neon-flicker-cycle-pie var(--neon-flicker-cycle) var(--pie-flicker-delay, 0s) step-end infinite;
 }
 
 html.lamps-off .night-glow-letter-flick[data-sign="gift"] {

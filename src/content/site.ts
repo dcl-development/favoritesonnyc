@@ -49,6 +49,8 @@ export type Photo = {
   src: string;
   alt: string;
   label: string;
+  /** Width over height of the original photo, so a polaroid can match it. Square when unknown. */
+  ratio?: number;
 };
 
 /** Popup shown once per browser session (see ReservationNotice). */

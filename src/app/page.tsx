@@ -32,22 +32,22 @@ export default async function Home() {
       <StoneBand />
       <div className="wall-region wall-region-stack">
         <div className="home-stack">
-        <nav className="home-menu" aria-label="pages">
-          <Link
-            className="home-menu-link"
-            href={menuLink.href}
-            aria-label={menuLink.label}
-            style={
-              {
-                "--neon-view-w": MENU_VIEW_W,
-                "--neon-reserve-view-w": RESERVE_VIEW_W,
-              } as CSSProperties
-            }
-          >
-            <MenuSign />
-          </Link>
-        </nav>
         <div className="home-reserve">
+          <nav className="home-menu" aria-label="pages">
+            <Link
+              className="home-menu-link"
+              href={menuLink.href}
+              aria-label={menuLink.label}
+              style={
+                {
+                  "--neon-view-w": MENU_VIEW_W,
+                  "--neon-reserve-view-w": RESERVE_VIEW_W,
+                } as CSSProperties
+              }
+            >
+              <MenuSign />
+            </Link>
+          </nav>
           <a
             className="home-reserve-link"
             data-flicker-at="2"
@@ -87,7 +87,7 @@ export default async function Home() {
           </a>
         </div>
         <div className="home-copy">
-          <p>whole pies, 14 inches, cut into six.</p>
+          <p>14-inch sourdough pies.</p>
           <p>{restaurant.notice.title}.</p>
         </div>
         </div>
@@ -95,7 +95,7 @@ export default async function Home() {
       {photos.length > 0 ? (
         <>
           <StoneBand />
-          <div className="wall-region">
+          <div className="wall-region wall-region-photos">
             <Reveal>
               <PieStrip photos={photos} />
             </Reveal>
