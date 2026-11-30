@@ -33,6 +33,11 @@ export function restoreLights() {
   apply(off);
 }
 
+/** Accessible name for a lamps switch control, matching SignLamps. */
+export function lampSwitchLabel(off: boolean) {
+  return off ? "turn the barn lamps on" : "turn the barn lamps off";
+}
+
 /** Flip the lamps. */
 export function toggleLights() {
   const off = !lampsOff();

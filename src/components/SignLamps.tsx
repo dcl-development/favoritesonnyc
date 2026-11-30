@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { homeMotionReady, subscribeHomeMotion } from "@/lib/home-motion";
-import { lampsOff, subscribeLights, toggleLights } from "@/lib/lights";
+import { lampsOff, lampSwitchLabel, subscribeLights, toggleLights } from "@/lib/lights";
 
 /** Gooseneck barn lamps over the sign board, each throwing a cone of light down the ribs.
  *  The lamps are the lights switch: tapping either one turns every lamp off (and back on), and
@@ -88,7 +88,7 @@ export function SignLamps() {
             type="button"
             className="sign-lamp-btn"
             aria-pressed={!off}
-            aria-label={off ? "turn the barn lamps on" : "turn the barn lamps off"}
+            aria-label={lampSwitchLabel(off)}
             onClick={(event) => {
               playJiggle(event.currentTarget);
               toggleLights();
