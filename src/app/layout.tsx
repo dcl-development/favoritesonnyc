@@ -108,7 +108,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           }}
         />
         <noscript>
-          <style>{`[data-reveal]{opacity:1!important;transform:none!important}.hours-status-pending{visibility:visible!important;opacity:1!important;animation:none!important}`}</style>
+          <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
         </noscript>
         <script
           type="application/ld+json"
