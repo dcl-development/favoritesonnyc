@@ -245,6 +245,19 @@ button:focus-visible {
   display: none;
 }
 
+/* Dead glass only during dips (inverse of the worn letter's opacity curve). */
+.reserve-tube-off {
+  opacity: 0;
+}
+
+.home-reserve-link .reserve-tube-off {
+  animation: neon-flicker-unlit-reserve 14.2s step-end infinite;
+}
+
+.home-gift-cards-link .reserve-tube-off {
+  animation: neon-flicker-unlit-gift 14.2s step-end infinite;
+}
+
 
 .pie-highlight {
   transform: translate(var(--pie-lx, 0px), var(--pie-ly, 0px));
@@ -1324,6 +1337,58 @@ html.reveal-ready [data-reveal].is-in {
   }
 }
 
+@keyframes neon-flicker-unlit-gift {
+  0%,
+  14.084%,
+  14.555%,
+  15.47%,
+  16.47%,
+  17.025%,
+  18.26%,
+  18.995%,
+  19.995%,
+  20.76%,
+  100% {
+    opacity: 0;
+  }
+  14.085%,
+  15.205%,
+  16.055%,
+  16.79%,
+  17.735%,
+  18.705%,
+  19.645%,
+  20.26% {
+    opacity: 1;
+  }
+}
+
+@keyframes neon-flicker-unlit-reserve {
+  0%,
+  21.126%,
+  21.597%,
+  22.512%,
+  23.512%,
+  24.067%,
+  25.302%,
+  26.037%,
+  27.037%,
+  27.802%,
+  100% {
+    opacity: 0;
+  }
+  21.127%,
+  22.247%,
+  23.097%,
+  23.832%,
+  24.777%,
+  25.747%,
+  26.687%,
+  27.302% {
+    opacity: 1;
+  }
+}
+
 @keyframes neon-flicker-cycle-reserve {
   0%,
   21.126% {
@@ -1808,7 +1873,8 @@ body:has(dialog.notice[open]) {
       .pie-flicker,
       .pie-glint,
       .pie-halo,
-      .reserve-scheduled-flick
+      .reserve-flicker-path,
+      .reserve-tube-off
     ) {
     animation: none !important;
   }
@@ -1883,12 +1949,12 @@ body:has(dialog.notice[open]) {
   overflow: visible;
 }
 
-/* Worn tube: one scheduled-flick stack on the shared 14.2s loop. */
-.home-gift-cards-link .reserve-scheduled-flick {
+/* Worn tube: every lit layer of the scheduled letter shares one opacity curve. */
+.home-gift-cards-link .reserve-flicker-path {
   animation: neon-flicker-cycle-gift 14.2s step-end infinite;
 }
 
-.home-reserve-link .reserve-scheduled-flick {
+.home-reserve-link .reserve-flicker-path {
   animation: neon-flicker-cycle-reserve 14.2s step-end infinite;
 }
 
@@ -1901,10 +1967,10 @@ body:has(dialog.notice[open]) {
 /* On hover a flicker ripples through the word: each letter keeps its normal glow until its
    turn, then stutters briefly and settles. Nothing ever switches off first (no fill-mode, so
    a letter that is waiting for its turn is untouched). */
-.home-reserve-link:hover .reserve-letter,
-.home-reserve-link:focus-visible .reserve-letter,
-.home-gift-cards-link:hover .reserve-letter,
-.home-gift-cards-link:focus-visible .reserve-letter {
+.home-reserve-link:hover .reserve-letter:not(.reserve-flicker-path),
+.home-reserve-link:focus-visible .reserve-letter:not(.reserve-flicker-path),
+.home-gift-cards-link:hover .reserve-letter:not(.reserve-flicker-path),
+.home-gift-cards-link:focus-visible .reserve-letter:not(.reserve-flicker-path),
   animation: neon-flicker 460ms steps(1);
   animation-delay: calc(var(--i) * 45ms);
 }
@@ -1946,7 +2012,8 @@ body:has(dialog.notice[open]) {
   .sign-lamp-btn:focus-visible .sign-lamp-art,
   .pie-halo,
   .reserve-letter,
-  .reserve-scheduled-flick,
+  .reserve-flicker-path,
+  .reserve-tube-off,
   .night-glow-pie-flicker,
   .night-glow-letter-flick {
     animation: none !important;

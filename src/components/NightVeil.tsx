@@ -32,7 +32,8 @@ function letterPathsByStack(wordEl: Element, scheduled: boolean): string {
   const bits: string[] = [];
   wordEl.querySelectorAll("path.reserve-letter").forEach((node) => {
     if (!(node instanceof SVGPathElement)) return;
-    if (Boolean(node.closest(".reserve-scheduled-flick")) !== scheduled) return;
+    const isScheduled = node.classList.contains("reserve-flicker-path");
+    if (isScheduled !== scheduled) return;
     const d = node.getAttribute("d");
     if (!d) return;
     const transform = node.getAttribute("transform") ?? "";
