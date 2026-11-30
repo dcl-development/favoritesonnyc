@@ -547,16 +547,18 @@ button:focus-visible {
   margin: 0;
 }
 
+/* The two small lines under the links share a line when they fit, and stack when they do not. */
 .home-copy {
-  flex-direction: column;
-  align-items: center;
+  flex-flow: row wrap;
+  align-items: baseline;
+  gap: 0 0.5em;
 }
 
 /* The three neon links (menu, reservations, gift cards) sit together: one row on a wide screen,
    and on a phone menu and reservations share a row with gift cards below. They are all sized from
    --neon-scale, the width of the reservations lettering. */
 .home-stack {
-  --neon-scale: min(10rem, 42vw);
+  --neon-scale: min(13rem, 46vw);
 }
 
 .home-reserve {
@@ -2319,7 +2321,7 @@ body:has(dialog.notice[open]) {
   --neon-flicker-cycle: 38s;
   --neon-flicker-dim: 0.45;
   /* The pie's first flicker waits this long after the page loads. */
-  --pie-flicker-delay: 1s;
+  --pie-flicker-delay: 3s;
 }
 
 .sign {
@@ -2752,8 +2754,8 @@ body:has(.home) {
 /* Nav / neon / copy: modest air at the ledges (WallAlign evens text-to-ledge gaps). */
 .wall-region-stack {
   --wall-stack-pad-block: clamp(
-    0.33rem,
-    0.15rem + 0.63vw,
+    0.5rem,
+    0.4rem + 1.2vw,
     calc(0.63 * var(--wall-course))
   );
   padding-block: var(--wall-stack-pad-block);
