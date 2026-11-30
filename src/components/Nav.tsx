@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { nav } from "@/content/site";
+import { nav, navLinks } from "@/content/site";
 
 export function Nav() {
   const path = usePathname();
@@ -19,6 +19,13 @@ export function Nav() {
           <span className="nav-label">{item.label}</span>
           <span aria-hidden="true"> ]</span>
         </Link>
+      ))}
+      {navLinks.map((item) => (
+        <a key={item.href} href={item.href} target="_blank" rel="noopener">
+          <span aria-hidden="true">[ </span>
+          <span className="nav-label">{item.label}</span>
+          <span aria-hidden="true"> ]</span>
+        </a>
       ))}
     </nav>
   );
