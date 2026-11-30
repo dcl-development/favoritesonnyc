@@ -121,7 +121,7 @@ Use these when writing or editing public copy. The published Sanity menu already
 
 ## Sanity
 
-Studio config is `sanity.config.ts`. Project `gdzx3zp3`, dataset `production`, API version `2026-09-26`. The desk is titled “Edit the website” (`src/sanity/structure.ts`).
+Studio config is `sanity.config.ts`. Project `gdzx3zp3`, dataset `production`, API version `2026-09-26`. The desk is titled “All content” (`src/sanity/structure.ts`). The Studio opens on the Home hub (`src/sanity/hub/`), which is how Danny edits. Menu items (hide/show switches, a short edit sheet, Add per section, arrows to reorder) and homepage photos (an album: add from the camera roll, label, move, remove) save straight to the published documents, with no Publish step. Hours have their own hub screen too (holidays and days off first, then the week; same checks as the Studio form, shared in `src/sanity/schemaTypes/hoursRules.ts`), also saving straight to the site. Only Our Story still uses the Sanity form and Publish; a notice on Home lists any unpublished drafts. The "All content" desk shows the full lists only to the Sanity user ids in `FULL_STRUCTURE_USERS` (`src/sanity/structure.ts`; on the free plan everyone is an Administrator, so roles can't be used). Everyone else sees only Our Story there. The Studio is always light (`scheme="light"` in `Studio.tsx`).
 
 The owner can edit:
 
