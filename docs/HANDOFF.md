@@ -121,7 +121,7 @@ Use these when writing or editing public copy. The published Sanity menu already
 
 ## Sanity
 
-Studio config is `sanity.config.ts`. Project `gdzx3zp3`, dataset `production`, API version `2026-09-26`. The desk is titled “Edit the website” (`src/sanity/structure.ts`).
+Studio config is `sanity.config.ts`. Project `gdzx3zp3`, dataset `production`, API version `2026-09-26`. The desk is titled “All content” (`src/sanity/structure.ts`). The Studio opens on the Home hub (`src/sanity/hub/`), which is how Danny edits: hide/show items, the food and drinks menus (tap to edit, arrows to reorder, Add per section), hours, photos, and Our Story. The Studio is always light (`scheme="light"` in `Studio.tsx`).
 
 The owner can edit:
 

@@ -67,7 +67,7 @@ function pourList(
 
 export const structure: StructureResolver = (S) =>
   S.list()
-    .title("Edit the website")
+    .title("All content")
     .items([
       S.listItem()
         .title("Opening hours")
@@ -79,6 +79,7 @@ export const structure: StructureResolver = (S) =>
       S.listItem()
         .title("Food menu")
         .icon(LemonIcon)
+        .id("food")
         .child(
           S.list()
             .title("Food menu")
@@ -92,6 +93,7 @@ export const structure: StructureResolver = (S) =>
       S.listItem()
         .title("Wine & drinks")
         .icon(BottleIcon)
+        .id("drinks")
         .child(
           S.list()
             .title("Wine & drinks")
@@ -108,6 +110,7 @@ export const structure: StructureResolver = (S) =>
       S.listItem()
         .title("Homepage photos")
         .icon(ImageIcon)
+        .id("photos")
         .schemaType("photo")
         .child(
           S.documentTypeList("photo")

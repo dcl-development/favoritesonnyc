@@ -83,6 +83,8 @@ export const wine = defineType({
       type: "number",
       description: "Lower number = higher on the list. 0, then 1, then 2…",
       initialValue: 0,
+      // Set by the up/down arrows in the hub, so it stays out of the form.
+      hidden: true,
       validation: (rule) => rule.required().integer(),
     }),
   ],
