@@ -5,6 +5,7 @@ import { Footer } from "@/components/Footer";
 import { PieStrip } from "@/components/PieStrip";
 import { GiftCardsSign, GIFT_VIEW_W } from "@/components/GiftCardsSign";
 import { RESERVE_VIEW_W, ReserveSign } from "@/components/ReserveSign";
+import { MENU_VIEW_W, MenuSign } from "@/components/MenuSign";
 import { NightVeil } from "@/components/NightVeil";
 import { Reveal } from "@/components/Reveal";
 import { SignStrips } from "@/components/SignStrips";
@@ -31,11 +32,19 @@ export default async function Home() {
       <StoneBand />
       <div className="wall-region wall-region-stack">
         <div className="home-stack">
-        <nav className="home-pages" aria-label="pages">
-          <Link href={menuLink.href}>
-            <span aria-hidden="true">[ </span>
-            <span className="home-label">{menuLink.label}</span>
-            <span aria-hidden="true"> ]</span>
+        <nav className="home-menu" aria-label="pages">
+          <Link
+            className="home-menu-link"
+            href={menuLink.href}
+            aria-label={menuLink.label}
+            style={
+              {
+                "--neon-view-w": MENU_VIEW_W,
+                "--neon-reserve-view-w": RESERVE_VIEW_W,
+              } as CSSProperties
+            }
+          >
+            <MenuSign />
           </Link>
         </nav>
         <div className="home-reserve">
