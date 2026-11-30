@@ -2922,15 +2922,15 @@ html[data-lights="off"] {
 }
 
 /* Flickering tubes keep their wall spill in step with .pie-flicker / worn letters. */
-html.lamps-off .night-glow-pie-flicker {
+html[data-lights="off"] .night-glow-pie-flicker {
   animation: neon-flicker-cycle-pie var(--neon-flicker-cycle) var(--pie-flicker-delay, 0s) step-end infinite;
 }
 
-html.lamps-off .night-glow-letter-flick[data-sign="gift"] {
+html[data-lights="off"] .night-glow-letter-flick[data-sign="gift"] {
   animation: neon-flicker-letter-gift var(--neon-flicker-cycle) step-end infinite;
 }
 
-html.lamps-off .night-glow-letter-flick[data-sign="reserve"] {
+html[data-lights="off"] .night-glow-letter-flick[data-sign="reserve"] {
   animation: neon-flicker-letter-reserve var(--neon-flicker-cycle) step-end infinite;
 }
 
