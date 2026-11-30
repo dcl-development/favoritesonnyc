@@ -434,7 +434,13 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
     );
     observer.observe(node);
 
+    const syncTabHidden = () => {
+      document.documentElement.toggleAttribute("data-tab-hidden", document.hidden);
+    };
+    syncTabHidden();
+
     const onVisibility = () => {
+      syncTabHidden();
       if (document.hidden) stopMotion();
       else if (inView.current) startMotion();
     };

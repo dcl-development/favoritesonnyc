@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { PIE_TUBE } from "@/marks/pie-geometry";
+import { lampsOff, subscribeLights } from "@/lib/lights";
 
 /**
  * Switches the page between "lit" and "moonlight". With the lights on this tint is nearly
@@ -64,6 +65,9 @@ export function NightVeil() {
     if (!node || !home) return;
 
     let frame = 0;
+    let built = false;
+    let idleId: number | undefined;
+    let idleTimeout: ReturnType<typeof setTimeout> | undefined;
 
     const paint = () => {
       frame = 0;
@@ -251,11 +255,39 @@ export function NightVeil() {
       node.style.setProperty("-webkit-mask-repeat", "no-repeat");
     };
 
+    const ensureBuilt = () => {
+      if (built) return;
+      built = true;
+      if (idleId != null && "cancelIdleCallback" in window) {
+        window.cancelIdleCallback(idleId);
+        idleId = undefined;
+      }
+      if (idleTimeout != null) {
+        clearTimeout(idleTimeout);
+        idleTimeout = undefined;
+      }
+      paint();
+    };
+
     const schedule = () => {
+      if (!built) return;
       if (!frame) frame = requestAnimationFrame(paint);
     };
 
-    paint();
+    const unsubLights = subscribeLights(() => {
+      if (lampsOff()) ensureBuilt();
+    });
+
+    if (lampsOff()) {
+      ensureBuilt();
+    } else {
+      const whenIdle = () => ensureBuilt();
+      if ("requestIdleCallback" in window) {
+        idleId = window.requestIdleCallback(whenIdle);
+      }
+      idleTimeout = setTimeout(whenIdle, 2000);
+    }
+
     const observer = new ResizeObserver(schedule);
     observer.observe(home);
     window.addEventListener("resize", schedule);
@@ -264,6 +296,11 @@ export function NightVeil() {
     document.fonts?.ready.then(schedule);
 
     return () => {
+      unsubLights();
+      if (idleId != null && "cancelIdleCallback" in window) {
+        window.cancelIdleCallback(idleId);
+      }
+      if (idleTimeout != null) clearTimeout(idleTimeout);
       cancelAnimationFrame(frame);
       observer.disconnect();
       window.removeEventListener("resize", schedule);
