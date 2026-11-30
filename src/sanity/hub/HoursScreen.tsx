@@ -19,7 +19,7 @@ import { useToast } from "@sanity/ui/toast";
 import { AddIcon } from "@sanity/icons/Add";
 import { ArrowLeftIcon } from "@sanity/icons/ArrowLeft";
 import { ArrowRightIcon } from "@sanity/icons/ArrowRight";
-import { TrashIcon } from "@sanity/icons/Trash";
+import { ConfirmButton } from "./ConfirmButton";
 import { nyNow } from "@/lib/hours";
 import { SYNC_NOTE } from "../components/DayHoursInput";
 import { TIME_OPTIONS } from "../schemaTypes/hoursOptions";
@@ -245,13 +245,12 @@ function SpecialSheet({
           />
 
           {onDelete ? (
-            <Button
-              icon={TrashIcon}
+            <ConfirmButton
               text="Remove this date"
-              mode="bleed"
-              tone="critical"
+              question="Remove this date? The usual hours come back for it."
+              confirmText="Yes, remove"
               disabled={busy}
-              onClick={() => {
+              onConfirm={() => {
                 setBusy(true);
                 void onDelete().finally(() => setBusy(false));
               }}
@@ -385,12 +384,6 @@ export function HoursScreen({ onBack }: { onBack: () => void }) {
   };
 
   const removeSpecial = async (entry: Special) => {
-    if (
-      !window.confirm(
-        `Remove ${prettyRange(entry.date, entry.until)}? Its usual hours come back.`,
-      )
-    )
-      return;
     const next = specials.filter((s) => s._key !== entry._key);
     try {
       await write(savedWeek, next);

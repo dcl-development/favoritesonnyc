@@ -17,7 +17,7 @@ import { useToast } from "@sanity/ui/toast";
 import { AddIcon } from "@sanity/icons/Add";
 import { ArrowLeftIcon } from "@sanity/icons/ArrowLeft";
 import { ArrowRightIcon } from "@sanity/icons/ArrowRight";
-import { TrashIcon } from "@sanity/icons/Trash";
+import { ConfirmButton } from "./ConfirmButton";
 import { apiVersion } from "../env";
 import { patchAll } from "./menuData";
 
@@ -197,7 +197,6 @@ export function Photos({ onBack }: { onBack: () => void }) {
 
   const remove = async () => {
     if (!current) return;
-    if (!window.confirm("Take this photo off the homepage? This can’t be undone.")) return;
     setBusy(true);
     try {
       const tx = client.transaction();
@@ -346,13 +345,12 @@ export function Photos({ onBack }: { onBack: () => void }) {
                 />
               </Flex>
 
-              <Button
-                icon={TrashIcon}
+              <ConfirmButton
                 text="Take off the homepage"
-                mode="bleed"
-                tone="critical"
+                question="Take this photo off the homepage? This can’t be undone."
+                confirmText="Yes, take it off"
                 disabled={busy}
-                onClick={() => void remove()}
+                onConfirm={() => void remove()}
               />
             </Stack>
           </Box>

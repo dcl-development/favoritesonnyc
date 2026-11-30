@@ -15,7 +15,7 @@ import {
   TextInput,
 } from "@sanity/ui";
 import { useToast } from "@sanity/ui/toast";
-import { TrashIcon } from "@sanity/icons/Trash";
+import { ConfirmButton } from "./ConfirmButton";
 import { apiVersion } from "../env";
 import type { Item, MenuType, Section } from "./menuData";
 
@@ -203,7 +203,6 @@ export function ItemSheet({
 
   const remove = async () => {
     if (!item) return;
-    if (!window.confirm(`Delete “${item.name}” from the menu for good? To take it off for now, turn off Show on the menu instead.`)) return;
     setBusy(true);
     try {
       const tx = client.transaction();
@@ -291,13 +290,12 @@ export function ItemSheet({
           />
 
           {item ? (
-            <Button
-              icon={TrashIcon}
+            <ConfirmButton
               text="Delete for good"
-              mode="bleed"
-              tone="critical"
+              question={`Delete “${item.name}” for good? To take it off for now, turn off Show on the menu instead.`}
+              confirmText="Yes, delete"
               disabled={busy}
-              onClick={() => void remove()}
+              onConfirm={() => void remove()}
             />
           ) : null}
         </Stack>
