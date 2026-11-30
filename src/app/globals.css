@@ -228,7 +228,7 @@ button:focus-visible {
 }
 
 .pie-flicker {
-  animation: neon-flicker-cycle-pie var(--neon-flicker-cycle) step-end infinite;
+  animation: neon-flicker-cycle-pie var(--neon-flicker-cycle) var(--pie-flicker-delay, 0s) step-end infinite;
 }
 
 .pie-mark-tiny .pie-flicker {
@@ -547,10 +547,34 @@ button:focus-visible {
   margin: 0;
 }
 
-.home-copy,
-.home-reserve {
+.home-copy {
   flex-direction: column;
   align-items: center;
+}
+
+/* The three neon links (menu, reservations, gift cards) sit together: one row on a wide screen,
+   and on a phone menu and reservations share a row with gift cards below. They are all sized from
+   --neon-scale, the width of the reservations lettering. */
+.home-stack {
+  --neon-scale: min(10rem, 42vw);
+}
+
+.home-reserve {
+  flex-flow: row wrap;
+  align-items: center;
+  gap: var(--home-gap) clamp(1rem, 4vw, 1.75rem);
+}
+
+.home-signs-break {
+  display: none;
+}
+
+@media (max-width: 599px) {
+  .home-signs-break {
+    display: block;
+    flex-basis: 100%;
+    height: 0;
+  }
 }
 
 .home-reserve {
@@ -659,7 +683,7 @@ button:focus-visible {
   }
 
   /* Anywhere in the reserve block except gift cards — keeps the tip reachable below reservations. */
-  .home-reserve:hover:not(:has(.home-gift-cards-link:hover)) .reserve-tip,
+  .home-reserve:hover:not(:has(.home-gift-cards-link:hover, .home-menu-link:hover)) .reserve-tip,
   .home-reserve:has(.home-reserve-link:focus-visible) .reserve-tip,
   .reserve-tip:hover,
   .reserve-tip:focus-visible {
@@ -1470,54 +1494,119 @@ html.reveal-ready [data-reveal].is-in {
   }
 }
 
-/* Neon flicker loop (hand-maintained): 38s cycle; pie 0s, gift 5.5s, reserve 13s; dim 0.45 via --neon-flicker-dim. */
+/* Neon flicker loop (hand-maintained): 38s cycle; pie 0s (+ --pie-flicker-delay), gift 5.5s, reserve 13s.
+   The pie opens with a harsh, twitchy burst, dropping nearly dark in short irregular strobes, then
+   twitches twice more later in the cycle (about 20.5s and 29.2s, clear of the lettering's turns).
+   --neon-flicker-dim is the older, gentler dip the letters still use. */
 @keyframes neon-flicker-cycle-pie {
   0% {
-    opacity: var(--neon-flicker-dim);
+    opacity: 0.1;
   }
-  0.28% {
+  0.158% {
     opacity: 1;
   }
-  0.666% {
-    opacity: var(--neon-flicker-dim);
+  0.263% {
+    opacity: 0.25;
   }
-  0.824% {
+  0.342% {
     opacity: 1;
   }
-  1.171% {
-    opacity: var(--neon-flicker-dim);
+  0.395% {
+    opacity: 0.06;
   }
-  1.419% {
+  0.5% {
+    opacity: 0.85;
+  }
+  0.566% {
+    opacity: 0.2;
+  }
+  0.684% {
     opacity: 1;
   }
-  1.609% {
-    opacity: var(--neon-flicker-dim);
+  1.105% {
+    opacity: 0.35;
   }
-  1.748% {
+  1.184% {
     opacity: 1;
   }
-  2.171% {
-    opacity: var(--neon-flicker-dim);
+  1.684% {
+    opacity: 0.08;
   }
-  2.483% {
+  1.816% {
     opacity: 1;
   }
-  2.748% {
-    opacity: var(--neon-flicker-dim);
+  1.895% {
+    opacity: 0.5;
   }
-  2.92% {
+  1.961% {
     opacity: 1;
   }
-  3.307% {
-    opacity: var(--neon-flicker-dim);
+  2% {
+    opacity: 0.05;
   }
-  3.515% {
+  2.184% {
+    opacity: 0.9;
+  }
+  2.237% {
+    opacity: 0.15;
+  }
+  2.342% {
     opacity: 1;
   }
-  3.673% {
-    opacity: var(--neon-flicker-dim);
+  2.895% {
+    opacity: 0.3;
   }
-  3.97%,
+  2.974% {
+    opacity: 1;
+  }
+  3.053% {
+    opacity: 0.1;
+  }
+  3.132% {
+    opacity: 1;
+  }
+  3.684% {
+    opacity: 0.55;
+  }
+  3.763% {
+    opacity: 1;
+  }
+  53.947% {
+    opacity: 0.2;
+  }
+  54.079% {
+    opacity: 1;
+  }
+  54.237% {
+    opacity: 0.06;
+  }
+  54.421% {
+    opacity: 1;
+  }
+  54.526% {
+    opacity: 0.4;
+  }
+  54.632% {
+    opacity: 1;
+  }
+  76.842% {
+    opacity: 0.1;
+  }
+  76.947% {
+    opacity: 1;
+  }
+  77.105% {
+    opacity: 0.5;
+  }
+  77.263% {
+    opacity: 1;
+  }
+  77.421% {
+    opacity: 0.05;
+  }
+  77.553% {
+    opacity: 1;
+  }
   100% {
     opacity: 1;
   }
@@ -2166,6 +2255,8 @@ body:has(dialog.notice[open]) {
 :root {
   --neon-flicker-cycle: 38s;
   --neon-flicker-dim: 0.45;
+  /* The pie's first flicker waits this long after the page loads. */
+  --pie-flicker-delay: 1s;
 }
 
 .sign {
@@ -2177,7 +2268,7 @@ body:has(dialog.notice[open]) {
 /* Neon spill off the slice and crust tubes only (ring halo stays steady in PieMark). Flickers
    on the same schedule as the slice/crust tube dim (see .pie-flicker). */
 .pie-halo {
-  animation: neon-flicker-cycle-pie var(--neon-flicker-cycle) step-end infinite;
+  animation: neon-flicker-cycle-pie var(--neon-flicker-cycle) var(--pie-flicker-delay, 0s) step-end infinite;
 }
 
 /* Neon is dimmer against a lit wall and at full strength in the dark (lamps off). */
@@ -2355,9 +2446,13 @@ body:has(dialog.notice[open]) {
 }
 
 .home-menu-link {
-  height: calc(min(20rem, 84vw) * 40 / var(--neon-reserve-view-w, 188.2));
+  min-height: 44px;
+}
+
+.home-menu-link {
+  height: calc(var(--neon-scale) * 40 / var(--neon-reserve-view-w, 188.2));
   width: calc(
-    min(20rem, 84vw) * var(--neon-view-w, 140) / var(--neon-reserve-view-w, 188.2)
+    var(--neon-scale) * var(--neon-view-w, 140) / var(--neon-reserve-view-w, 188.2)
   );
   text-decoration: none;
 }
@@ -2373,8 +2468,8 @@ body:has(dialog.notice[open]) {
 }
 
 .home-reserve-link {
-  width: min(20rem, 84vw);
-  height: calc(min(20rem, 84vw) * 40 / var(--neon-reserve-view-w, 188.2));
+  width: var(--neon-scale);
+  height: calc(var(--neon-scale) * 40 / var(--neon-reserve-view-w, 188.2));
 }
 
 .home-reserve-link .reserve-tube-off {
@@ -2414,10 +2509,10 @@ body:has(dialog.notice[open]) {
 }
 
 .home-gift-cards-link {
-  margin-top: 0.1rem;
-  height: calc(min(20rem, 84vw) * 40 / var(--neon-reserve-view-w, 188.2));
+  min-height: 44px;
+  height: calc(var(--neon-scale) * 40 / var(--neon-reserve-view-w, 188.2));
   width: calc(
-    min(20rem, 84vw) * var(--neon-view-w, 140) / var(--neon-reserve-view-w, 188.2)
+    var(--neon-scale) * var(--neon-view-w, 140) / var(--neon-reserve-view-w, 188.2)
   );
 }
 
@@ -2691,7 +2786,7 @@ html[data-lights="off"] {
 
 /* Flickering tubes keep their wall spill in step with .pie-flicker / worn letters. */
 html.lamps-off .night-glow-pie-flicker {
-  animation: neon-flicker-cycle-pie var(--neon-flicker-cycle) step-end infinite;
+  animation: neon-flicker-cycle-pie var(--neon-flicker-cycle) var(--pie-flicker-delay, 0s) step-end infinite;
 }
 
 html.lamps-off .night-glow-letter-flick[data-sign="gift"] {
