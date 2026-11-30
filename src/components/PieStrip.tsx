@@ -304,6 +304,8 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
     };
   }, [photos]);
 
+  const ids = useSceneIds();
+
   if (photos.length === 0) return null;
 
   const count = photos.length;
@@ -321,6 +323,7 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
     >
+      <SceneDefs ids={ids} />
       <ul className="pie-track">
         {loopPhotos.map((photo, index) => {
           const next = loopPhotos[(index + 1) % loopPhotos.length];
@@ -347,7 +350,9 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
               >
                 <path className="pie-string-shadow" d={hang.path} transform="translate(0 4)" />
                 <path className="pie-string-line" d={hang.path} />
-                <circle className="pie-nail" cx="0" cy={hang.leftY} r="3.2" />
+                <path className="pie-string-twist" d={hang.path} />
+                <ellipse className="pie-nail-shadow" cx="1.2" cy={hang.leftY + 2.4} rx="3.6" ry="2.6" />
+                <circle cx="0" cy={hang.leftY} r="3.4" fill={`url(#${ids.nail})`} className="pie-nail" />
               </svg>
               <div
                 className="pie-hang"
@@ -363,7 +368,7 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
                 }
               >
                 <div className="pie-sway">
-                  <Clothespin />
+                  <Clothespin ids={ids} />
                   <figure className="pie-polaroid">
                     <div className="pie-photo">
                       {isSanityImageSrc(photo.src) ? (
@@ -446,34 +451,85 @@ function hangFor(photo: Photo, next: Photo) {
   };
 }
 
-function Clothespin() {
-  const id = useId();
-  const wood = `${id}-wood`;
-  const steel = `${id}-steel`;
+type SceneIds = ReturnType<typeof useSceneIds>;
+
+function useSceneIds() {
+  const base = useId();
+  return {
+    wood: `${base}-wood`,
+    woodBack: `${base}-wood-back`,
+    shade: `${base}-shade`,
+    steel: `${base}-steel`,
+    nail: `${base}-nail`,
+  };
+}
+
+/** Gradients shared by every pin and nail on the strip, defined once. */
+function SceneDefs({ ids }: { ids: SceneIds }) {
   return (
-    <svg className="pie-pin" viewBox="0 0 12 38" aria-hidden="true" focusable="false">
+    <svg className="pie-defs" width="0" height="0" aria-hidden="true" focusable="false">
       <defs>
-        <linearGradient id={wood} x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0" stopColor="#b98a55" />
-          <stop offset="0.35" stopColor="#dcb27c" />
-          <stop offset="0.65" stopColor="#d3a66e" />
-          <stop offset="1" stopColor="#a77745" />
+        {/* Across the leg: a rounded stick of wood, lit from the upper left. */}
+        <linearGradient id={ids.wood} x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stopColor="#a8773f" />
+          <stop offset="0.22" stopColor="#d9ac72" />
+          <stop offset="0.5" stopColor="#e3bc86" />
+          <stop offset="0.8" stopColor="#c8955a" />
+          <stop offset="1" stopColor="#93653a" />
         </linearGradient>
-        <linearGradient id={steel} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#c9ced1" />
-          <stop offset="0.5" stopColor="#8d9397" />
-          <stop offset="1" stopColor="#5f6569" />
+        <linearGradient id={ids.woodBack} x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stopColor="#7d552d" />
+          <stop offset="1" stopColor="#5f4024" />
         </linearGradient>
+        {/* Down the leg: a touch darker toward the jaw, which sits in the card's shadow. */}
+        <linearGradient id={ids.shade} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.12" />
+          <stop offset="0.55" stopColor="#000" stopOpacity="0" />
+          <stop offset="1" stopColor="#3a2410" stopOpacity="0.22" />
+        </linearGradient>
+        <linearGradient id={ids.steel} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="#e4e8ea" />
+          <stop offset="0.35" stopColor="#a9afb3" />
+          <stop offset="0.7" stopColor="#6c7276" />
+          <stop offset="1" stopColor="#4c5155" />
+        </linearGradient>
+        <radialGradient id={ids.nail} cx="0.35" cy="0.3" r="0.75">
+          <stop offset="0" stopColor="#c3bdb4" />
+          <stop offset="0.45" stopColor="#7c756c" />
+          <stop offset="1" stopColor="#3b3631" />
+        </radialGradient>
       </defs>
+    </svg>
+  );
+}
+
+/* A wooden clothespin seen from the front. Long handles on top (where you squeeze), the
+   steel spring as the pivot, then the short jaw. The string runs through the notch just
+   under the spring and the jaw tips bite the top edge of the card. Drawn 1:1 in px:
+   the notch (the hang point) is at y = PIN_NOTCH. */
+const LEG =
+  "M1.9 2.2 Q1.9 0.6 3.5 0.6 H9.5 Q11.1 0.6 11.1 2.2 L10.6 27.6 Q9.2 30 10.6 32.4 L10.1 42.2 Q9.9 44.6 7.7 44.6 H5.3 Q3.1 44.6 2.9 42.2 L2.4 32.4 Q3.8 30 2.4 27.6 Z";
+
+function Clothespin({ ids }: { ids: SceneIds }) {
+  return (
+    <svg className="pie-pin" viewBox="0 0 13 46" aria-hidden="true" focusable="false">
+      {/* The back leg, peeking out behind the front one. */}
+      <path d={LEG} transform="translate(0.9 0.5)" fill={`url(#${ids.woodBack})`} />
+      <path d={LEG} fill={`url(#${ids.wood})`} className="pie-pin-leg" />
+      <path d={LEG} fill={`url(#${ids.shade})`} />
+      {/* Grain. */}
       <path
-        d="M2 2.5 Q2 0.5 4 0.5 H8 Q10 0.5 10 2.5 L10.6 34 Q10.6 37.5 7.4 37.5 H4.6 Q1.4 37.5 1.4 34 Z"
-        fill={`url(#${wood})`}
-        className="pie-pin-body"
+        d="M4.4 2 C4.1 8 4.9 13 4.5 19 M8.7 2.4 C9 7 8.3 12 8.8 18.5 M6.3 34 C6.1 37 6.6 40 6.3 43"
+        className="pie-pin-grain"
       />
-      <path d="M6 1 V13.5 M6 20.5 V37.2" className="pie-pin-seam" />
-      <path d="M3.4 27 Q6 25.6 8.6 27" className="pie-pin-grain" />
-      <rect x="0.6" y="13.5" width="10.8" height="7" rx="1.6" fill={`url(#${steel})`} />
-      <path d="M1.2 15.8 H10.8 M1.2 18.2 H10.8" className="pie-pin-coil" />
+      {/* The seam where the two legs meet: open below the notch, where the jaw is. */}
+      <path d="M6.5 36 V44.4" className="pie-pin-seam" />
+      {/* The spring's arm lies in a groove up the handle and hooks over the top. */}
+      <path d="M6.5 22 V6.5 Q6.5 5 7.8 5" className="pie-pin-wire" />
+      <path d="M6.1 22 V6.8" className="pie-pin-wire-glint" />
+      {/* The coil, wrapped around both legs, sitting just above the notch. */}
+      <rect x="0.7" y="21.6" width="11.6" height="5.4" rx="2.2" fill={`url(#${ids.steel})`} className="pie-pin-coil" />
+      <path d="M1.4 23.2 L11.6 22.4 M1.4 25 L11.6 24.2 M1.4 26.8 L11.6 26" className="pie-pin-turns" />
     </svg>
   );
 }
