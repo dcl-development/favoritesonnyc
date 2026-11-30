@@ -578,6 +578,12 @@ button:focus-visible {
   margin: 0;
 }
 
+.home-copy {
+  /* Smaller type, and never so large that the longer line (about 19 em) breaks: it is capped by
+     the width the stack has, so each line stays on one line down to a 320px phone. */
+  font-size: min(0.95rem, calc((100vw - 2rem) / 19.8));
+}
+
 .home-copy p {
   text-wrap: balance;
 }
