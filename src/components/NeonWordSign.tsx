@@ -13,13 +13,36 @@ export type NeonWordSignProps = {
   wordGap?: number;
   filterId: string;
   viewH?: number;
-  /** Indices of letters that get data-flick a and b. */
-  flickerAt?: readonly [number, number];
+  /** Letter index that buzzes on the shared neon flicker schedule. */
+  flickerAt?: number;
   /** Cursor-tracking tube glint (reservations only). */
   highlight?: boolean;
   /** Extra neon art inside the same viewBox (e.g. holiday decor on gift cards). */
   decor?: ReactNode;
 };
+
+function UnlitLayer({
+  letters,
+  stroke,
+  width,
+}: {
+  letters: readonly PlacedLetter[];
+  stroke: string;
+  width: number;
+}) {
+  return (
+    <g fill="none" stroke={stroke} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round">
+      {letters.map((letter) => (
+        <path
+          key={letter.index}
+          d={letter.d}
+          transform={`translate(${letter.x} 0)`}
+          className="reserve-letter-off"
+        />
+      ))}
+    </g>
+  );
+}
 
 function Layer({
   letters,
@@ -28,11 +51,11 @@ function Layer({
   className,
   flickerAt,
 }: {
-  letters: PlacedLetter[];
+  letters: readonly PlacedLetter[];
   stroke: string;
   width: number;
   className?: string;
-  flickerAt?: readonly [number, number];
+  flickerAt?: number;
 }) {
   return (
     <g
@@ -48,15 +71,12 @@ function Layer({
           key={letter.index}
           d={letter.d}
           transform={`translate(${letter.x} 0)`}
-          className="reserve-letter"
-          style={{ ["--i" as string]: letter.index }}
-          data-flick={
-            flickerAt && letter.index === flickerAt[0]
-              ? "a"
-              : flickerAt && letter.index === flickerAt[1]
-                ? "b"
-                : undefined
+          className={
+            flickerAt !== undefined && letter.index === flickerAt
+              ? "reserve-letter reserve-worn-tube"
+              : "reserve-letter"
           }
+          style={{ ["--i" as string]: letter.index }}
         />
       ))}
     </g>
@@ -75,6 +95,8 @@ export function NeonWordSign({
   const { letters, width, viewW } = placeNeonText(segments, wordGap);
   const filamentId = `${filterId}-filament`;
   const style = WORD_NEON;
+  const flickerLetter =
+    flickerAt !== undefined ? letters.find((l) => l.index === flickerAt) : undefined;
 
   return (
     <svg
@@ -106,44 +128,28 @@ export function NeonWordSign({
           filterUnits="userSpaceOnUse"
           colorInterpolationFilters="sRGB"
         >
-          <feGaussianBlur
-            in="SourceAlpha"
-            stdDeviation={style.haloBlurPx[0]}
-            result="b1"
-          />
+          <feGaussianBlur in="SourceAlpha" stdDeviation={style.haloBlurPx[0]} result="b1" />
           <feColorMatrix
             in="b1"
             type="matrix"
             values={style.haloColorMatrix[0]}
             result="l1"
           />
-          <feGaussianBlur
-            in="SourceAlpha"
-            stdDeviation={style.haloBlurPx[1]}
-            result="b2"
-          />
+          <feGaussianBlur in="SourceAlpha" stdDeviation={style.haloBlurPx[1]} result="b2" />
           <feColorMatrix
             in="b2"
             type="matrix"
             values={style.haloColorMatrix[1]}
             result="l2"
           />
-          <feGaussianBlur
-            in="SourceAlpha"
-            stdDeviation={style.haloBlurPx[2]}
-            result="b3"
-          />
+          <feGaussianBlur in="SourceAlpha" stdDeviation={style.haloBlurPx[2]} result="b3" />
           <feColorMatrix
             in="b3"
             type="matrix"
             values={style.haloColorMatrix[2]}
             result="l3"
           />
-          <feGaussianBlur
-            in="SourceAlpha"
-            stdDeviation={style.haloBlurPx[3]}
-            result="b4"
-          />
+          <feGaussianBlur in="SourceAlpha" stdDeviation={style.haloBlurPx[3]} result="b4" />
           <feColorMatrix
             in="b4"
             type="matrix"
@@ -159,47 +165,27 @@ export function NeonWordSign({
         </filter>
       </defs>
       <g className="reserve-tube">
+        {flickerLetter ? (
+          <g className="reserve-tube-off">
+            <UnlitLayer letters={[flickerLetter]} stroke={style.unlitGlass} width={style.tubeWidth} />
+          </g>
+        ) : null}
         <g className="reserve-halo-level">
           <g filter={`url(#${filterId})`}>
-            <Layer
-              letters={letters}
-              stroke={style.tube}
-              width={style.haloStrokeWidth}
-              flickerAt={flickerAt}
-            />
+            <Layer letters={letters} stroke={style.tube} width={style.haloStrokeWidth} flickerAt={flickerAt} />
           </g>
         </g>
         <g opacity={style.edgeOpacity}>
-          <Layer
-            letters={letters}
-            stroke={style.edge}
-            width={style.edgeWidth}
-            flickerAt={flickerAt}
-          />
+          <Layer letters={letters} stroke={style.edge} width={style.edgeWidth} flickerAt={flickerAt} />
         </g>
-        <Layer
-          letters={letters}
-          stroke={style.tube}
-          width={style.tubeWidth}
-          flickerAt={flickerAt}
-        />
+        <Layer letters={letters} stroke={style.tube} width={style.tubeWidth} flickerAt={flickerAt} />
         <g className="reserve-core">
-          <Layer
-            letters={letters}
-            stroke={`url(#${filamentId})`}
-            width={style.coreWidth}
-            flickerAt={flickerAt}
-          />
+          <Layer letters={letters} stroke={`url(#${filamentId})`} width={style.coreWidth} flickerAt={flickerAt} />
         </g>
         {highlight ? (
           <g className="reserve-highlight">
             <g transform="translate(-0.5 -0.5)" opacity={style.highlightOpacity}>
-              <Layer
-                letters={letters}
-                stroke={NEON_HIGHLIGHT}
-                width={style.highlightWidth}
-                flickerAt={flickerAt}
-              />
+              <Layer letters={letters} stroke={NEON_HIGHLIGHT} width={style.highlightWidth} flickerAt={flickerAt} />
             </g>
           </g>
         ) : null}

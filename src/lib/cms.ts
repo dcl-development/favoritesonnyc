@@ -210,8 +210,11 @@ export async function getPhotos(): Promise<Photo[]> {
     const photos = await client.fetch(PHOTOS_QUERY, {}, fetchOptions);
     if (!photos.length) return [];
     return photos.flatMap((photo: PHOTOS_QUERY_RESULT[number]) => {
-      if (!photo.src || !photo.caption || !photo.alt) return [];
-      return [{ src: photo.src, alt: photo.alt, label: photo.caption }];
+      if (!photo.src) return [];
+      // Label is optional (Danny adds photos from his phone). Alt falls back to the label.
+      const label = photo.caption?.trim() ?? "";
+      const alt = photo.alt?.trim() || (label ? `${label} at Favorite Son` : "Photo at Favorite Son");
+      return [{ src: photo.src, alt, label }];
     });
   } catch {
     return [];

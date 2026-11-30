@@ -13,22 +13,6 @@ export const pour = defineType({
   icon: IceCreamIcon,
   fields: [
     defineField({
-      name: "status",
-      title: "Available tonight?",
-      type: "string",
-      description:
-        "Don't show keeps the item here; delete it if it's off the menu for good.",
-      options: {
-        list: [
-          { title: "Yes — show on the menu", value: "on" },
-          { title: "No — don't show on the menu", value: "off" },
-        ],
-        layout: "radio",
-      },
-      initialValue: "on",
-      validation: (rule) => rule.required(),
-    }),
-    defineField({
       name: "name",
       title: "Name",
       type: "string",
@@ -65,7 +49,24 @@ export const pour = defineType({
       type: "number",
       description: "Lower number = higher on the list. 0, then 1, then 2…",
       initialValue: 0,
+      // Set by the up/down arrows in the hub, so it stays out of the form.
+      hidden: true,
       validation: (rule) => rule.required().integer(),
+    }),
+    defineField({
+      name: "status",
+      title: "Available?",
+      type: "string",
+      description: "No hides it from the site but keeps it here for later.",
+      options: {
+        list: [
+          { title: "Yes — show on the menu", value: "on" },
+          { title: "No — don't show on the menu", value: "off" },
+        ],
+        layout: "radio",
+      },
+      initialValue: "on",
+      validation: (rule) => rule.required(),
     }),
   ],
   preview: {

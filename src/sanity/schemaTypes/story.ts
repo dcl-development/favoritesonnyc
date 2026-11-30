@@ -11,7 +11,7 @@ export const story = defineType({
       name: "text",
       title: "Story",
       type: "array",
-      description: "The words on the Our Story page. Press Enter for a new paragraph. Bold, italic and links only.",
+      description: "Enter starts a new paragraph.",
       of: [
         defineArrayMember({
           type: "block",
@@ -48,15 +48,13 @@ export const story = defineType({
       title: "Photo",
       type: "image",
       options: { hotspot: true },
-      description:
-        "The photo at the top of Our Story. Leave it empty to keep the kitchen photo. After you upload, click the photo to choose what stays in the frame.",
+      description: "Optional. Empty keeps the kitchen photo.",
       fields: [
         defineField({
           name: "alt",
-          title: "Alt text",
+          title: "Describe the photo",
           type: "string",
-          description:
-            "Describe the photo for someone who can’t see it. Example: Danny and Graceanne in the kitchen.",
+          description: "For people who can’t see it. Example: Danny and Graceanne in the kitchen.",
           validation: (rule) =>
             rule.custom((alt, context) => {
               const parent = context.parent as { asset?: { _ref?: string } } | undefined;
