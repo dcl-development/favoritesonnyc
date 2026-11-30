@@ -36,6 +36,12 @@ export const nav = [
   { href: "/story", label: "our story" },
 ] as const;
 
+/** The two outside links that sit in the nav beside the pages (they open in a new tab). */
+export const navLinks = [
+  { href: restaurant.reserve, label: "reservations" },
+  { href: restaurant.giftCards, label: "gift cards" },
+] as const;
+
 /** Home page: menu is the top button; the rest live in the footer. */
 export const menuLink = nav[0];
 export const footerNav = [nav[1], nav[2]] as const;

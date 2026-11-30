@@ -43,6 +43,23 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
   const scrollPrev = useRef(0);
   const resumeMotionRef = useRef<() => void>(() => {});
 
+  // Tell each slide how much its string is scaled across and down, so the nails can be put back
+  // to round (see .pie-nail). This is about the picture, not the motion, so it runs for everyone,
+  // including visitors with reduced motion, and again when the screen is resized.
+  useEffect(() => {
+    const node = scroller.current;
+    if (!node) return;
+    const apply = () => {
+      node.querySelectorAll<HTMLElement>(".pie-frame").forEach((frame) => {
+        frame.style.setProperty("--str-sx", (frame.offsetWidth / SLOT).toFixed(3));
+        frame.style.setProperty("--str-sy", stringScaleY(frame.offsetWidth).toFixed(3));
+      });
+    };
+    apply();
+    window.addEventListener("resize", apply);
+    return () => window.removeEventListener("resize", apply);
+  }, [photos]);
+
   useEffect(
     () => () => {
       window.cancelAnimationFrame(coast.current);
@@ -238,51 +255,110 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
       }
     };
 
+    /**
+     * The strings sag a little differently as the strip moves, and each card rides its string.
+     * Everything this needs from the layout is read once (and again on resize), never inside the
+     * per-frame loop: reading a position after writing a string forces the browser to lay the
+     * page out again, once per card per frame. Only cards on screen are updated, and only when
+     * something visibly changed, so a still strip does no work at all.
+     */
+    type FlexFrame = {
+      left: number;
+      width: number;
+      a0: number;
+      b0: number;
+      c0: number;
+      phase0: number;
+      baseClip: number;
+      /** How much the string is scaled down in height for a narrow slot (1 on a wide one). */
+      scale: number;
+      lines: SVGPathElement[];
+      shadow: SVGPathElement | null;
+      nail: SVGCircleElement | null;
+      nailShadow: SVGEllipseElement | null;
+      hang: HTMLElement | null;
+      lastPath: string;
+      lastFlex: number;
+    };
+    let flexFrames: FlexFrame[] = [];
+    let viewW = 0;
+
+    const collectFlex = () => {
+      viewW = node.clientWidth;
+      flexFrames = Array.from(node.querySelectorAll<HTMLElement>(".pie-frame")).flatMap((frame) => {
+        const a0 = Number(frame.dataset.sagA);
+        if (Number.isNaN(a0)) return [];
+        return [
+          {
+            left: frame.offsetLeft,
+            width: frame.offsetWidth,
+            a0,
+            b0: Number(frame.dataset.sagB),
+            c0: Number(frame.dataset.sagC),
+            phase0: Number(frame.dataset.flexPhase),
+            baseClip: Number(frame.dataset.clipY),
+            scale: stringScaleY(frame.offsetWidth),
+            lines: Array.from(frame.querySelectorAll<SVGPathElement>(".pie-string-line, .pie-string-twist")),
+            shadow: frame.querySelector<SVGPathElement>(".pie-string-shadow"),
+            nail: frame.querySelector<SVGCircleElement>(".pie-nail"),
+            nailShadow: frame.querySelector<SVGEllipseElement>(".pie-nail-shadow"),
+            hang: frame.querySelector<HTMLElement>(".pie-hang"),
+            lastPath: "",
+            lastFlex: Number.NaN,
+          },
+        ];
+      });
+    };
+
     const flexStrings = () => {
-      const frames = node.querySelectorAll<HTMLElement>(".pie-frame");
       const scrollLeft = node.scrollLeft;
       const v = scrollVel.current;
+      const velBias = Math.max(-2.8, Math.min(2.8, v * 0.12));
 
-      frames.forEach((frame) => {
-        const a0 = Number(frame.dataset.sagA);
-        const b0 = Number(frame.dataset.sagB);
-        const c0 = Number(frame.dataset.sagC);
-        const phase0 = Number(frame.dataset.flexPhase);
-        if (Number.isNaN(a0)) return;
+      for (const f of flexFrames) {
+        // Off screen (with a little margin for the string's reach): leave it as it was.
+        if (f.left + f.width < scrollLeft - 60 || f.left > scrollLeft + viewW + 60) continue;
 
-        const along = (scrollLeft + frame.offsetLeft) * 0.0075 + phase0;
+        const along = (scrollLeft + f.left) * 0.0075 + f.phase0;
         const sagPulse = Math.sin(along) * 2.2 + Math.sin(along * 0.47 + 1.1) * 1.1;
         const nailPulse = Math.sin(along * 1.35) * 0.65;
-        const velBias = Math.max(-2.8, Math.min(2.8, v * 0.12));
 
-        const a = a0 + nailPulse * 0.35;
-        const b = b0 + Math.sin(along * 1.35 + 0.6) * 0.4;
-        const c = c0 + sagPulse + velBias;
+        const a = f.a0 + nailPulse * 0.35;
+        const b = f.b0 + Math.sin(along * 1.35 + 0.6) * 0.4;
+        const c = f.c0 + sagPulse + velBias;
         const path = buildPath(a, b, c);
 
-        frame.querySelectorAll<SVGPathElement>(".pie-string-line, .pie-string-twist").forEach((el) => {
-          el.setAttribute("d", path);
-        });
-        const shadow = frame.querySelector<SVGPathElement>(".pie-string-shadow");
-        if (shadow) shadow.setAttribute("d", path);
-
-        const nail = frame.querySelector<SVGCircleElement>(".pie-nail");
-        if (nail) nail.setAttribute("cy", String(a));
-
-        const nailShadow = frame.querySelector<SVGEllipseElement>(".pie-nail-shadow");
-        if (nailShadow) {
-          nailShadow.setAttribute("cy", String(a + 2.4));
+        if (path !== f.lastPath) {
+          f.lastPath = path;
+          for (const el of f.lines) el.setAttribute("d", path);
+          f.shadow?.setAttribute("d", path);
+          f.nail?.setAttribute("cy", String(a));
+          f.nailShadow?.setAttribute("cy", String(a + 2));
         }
 
-        const hang = frame.querySelector<HTMLElement>(".pie-hang");
-        if (hang) {
-          const t = 0.5;
-          const clipY = (1 - t) ** 2 * a + 2 * t * (1 - t) * c + t ** 2 * b;
-          const baseClip = Number(frame.dataset.clipY);
+        if (f.hang) {
+          const clipY = 0.25 * a + 0.5 * c + 0.25 * b;
           const clipFlex = Math.sin(along * 0.9) * 0.9 + velBias * 0.25;
-          hang.style.setProperty("--clip-y-flex", `${(clipY - baseClip + clipFlex).toFixed(2)}px`);
+          const flex = clipY - f.baseClip + clipFlex;
+          // A translate, not `top`: moving the card this way needs no layout and no repaint.
+          if (!(Math.abs(flex - f.lastFlex) < 0.03)) {
+            f.lastFlex = flex;
+            f.hang.style.translate = `0 ${(flex * f.scale).toFixed(2)}px`;
+          }
         }
-      });
+      }
+    };
+
+    // The sliver of a pixel the drift is between whole scroll positions, shown as a slide of the
+    // track (a compositor-only change: no layout, no repaint).
+    const track = node.querySelector<HTMLElement>(".pie-track");
+    let subpixel = "";
+    const setSubpixel = (frac: number) => {
+      if (!track) return;
+      const next = frac < 0.005 ? "" : `${(-frac).toFixed(3)}px 0`;
+      if (next === subpixel) return;
+      subpixel = next;
+      track.style.translate = next;
     };
 
     const motionTick = (now: number) => {
@@ -299,7 +375,10 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
         const from =
           Math.abs(node.scrollLeft - motionRead.current) <= 1.5 ? motionPos.current : node.scrollLeft;
         motionPos.current = from + DRIFT_PX_PER_S * dt;
-        node.scrollLeft = motionPos.current;
+        // scrollLeft only holds whole pixels (and a slow drift is under half a pixel a frame), so
+        // setting it alone moves the page in 1px hops about every third frame, which makes
+        // anything tilted shimmer. Scroll the whole part and slide the track the last fraction.
+        node.scrollLeft = Math.floor(motionPos.current);
         motionRead.current = node.scrollLeft;
         const beforeWrap = node.scrollLeft;
         normalizeLoop();
@@ -307,15 +386,23 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
           motionPos.current = node.scrollLeft;
           motionRead.current = node.scrollLeft;
         }
+        setSubpixel(motionPos.current - Math.floor(motionPos.current));
       } else {
         node.classList.remove("is-conveyor");
+        setSubpixel(0);
       }
 
       // Keep string flex in sync even while paused (drag / focus), from scroll nudges.
 
-      const delta = node.scrollLeft - scrollPrev.current;
-      scrollVel.current = scrollVel.current * 0.82 + (delta / Math.max(dt, 0.001)) * 0.18;
-      scrollPrev.current = node.scrollLeft;
+      // Speed of the strip, which sways the strings a little. While it drifts, use the drift's own
+      // exact position: scrollLeft is rounded to whole pixels, so a smooth 22px/s reads as a
+      // 0-or-1 pixel flicker every frame, and that noise was shaking every card up and down. A
+      // jump of more than half a screen is the loop wrapping round, not movement.
+      const pos = blocked ? node.scrollLeft : motionPos.current;
+      let delta = pos - scrollPrev.current;
+      if (Math.abs(delta) > 150) delta = 0;
+      scrollVel.current = scrollVel.current * 0.9 + (delta / Math.max(dt, 0.001)) * 0.1;
+      scrollPrev.current = pos;
 
       flexStrings();
       motionRaf.current = window.requestAnimationFrame(motionTick);
@@ -334,6 +421,7 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
       motionRaf.current = 0;
       motionLastT.current = 0;
       node.classList.remove("is-conveyor");
+      setSubpixel(0);
     };
 
     const observer = new IntersectionObserver(
@@ -383,7 +471,12 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
     node.addEventListener("wheel", onWheel, { passive: true });
 
     measureLoop();
-    window.addEventListener("resize", measureLoop);
+    collectFlex();
+    const onResize = () => {
+      measureLoop();
+      collectFlex();
+    };
+    window.addEventListener("resize", onResize);
     resumeMotionRef.current = () => {
       if (inView.current && !document.hidden) startMotion();
     };
@@ -407,7 +500,7 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
       node.removeEventListener("touchend", onTouchEnd);
       node.removeEventListener("touchcancel", onTouchEnd);
       node.removeEventListener("wheel", onWheel);
-      window.removeEventListener("resize", measureLoop);
+      window.removeEventListener("resize", onResize);
     };
   }, [photos]);
 
@@ -476,16 +569,15 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
                 <path className="pie-string-shadow" d={hang.path} transform="translate(0 4)" />
                 <path className="pie-string-line" d={hang.path} />
                 <path className="pie-string-twist" d={hang.path} />
-                <ellipse className="pie-nail-shadow" cx="1.2" cy={hang.leftY + 2.4} rx="3.6" ry="2.6" />
-                <circle cx="0" cy={hang.leftY} r="3.4" fill={`url(#${ids.nail})`} className="pie-nail" />
+                <ellipse className="pie-nail-shadow" cx="1" cy={hang.leftY + 2} rx="2.9" ry="2.1" />
+                <circle cx="0" cy={hang.leftY} r="2.7" fill={`url(#${ids.nail})`} className="pie-nail" />
               </svg>
               <div
                 className="pie-hang"
                 style={
                   {
                     "--clip-x": `${(hang.t * 100).toFixed(2)}%`,
-                    "--clip-y": `${hang.clipY.toFixed(1)}px`,
-                    "--clip-y-flex": "0px",
+                    "--clip-f": (hang.clipY / STRING_H).toFixed(4),
                     "--tilt": `${hang.tilt.toFixed(2)}deg`,
                     "--sway-dur": `${GUST_S}s`,
                     // The gust reaches each card a moment after the one before it. Copies of the
@@ -556,6 +648,21 @@ function tallestRatio(photos: Photo[]) {
 /** Seconds for one breeze to roll along the whole string and come round again. */
 const GUST_S = 9;
 
+/**
+ * The string is drawn on a canvas SLOT wide, then fitted to its slot. A phone's slot is much
+ * narrower than SLOT, and if only the width were squeezed the curve would get steep and droopy
+ * (and the nails would turn into thin ovals). So the string's height shrinks too, but not as
+ * fast as its width: it keeps a little extra droop on a narrow slot so it still looks hung.
+ * The height is STRING_H * min(1, (STRING_BASE_PX + STRING_PER_PX * slotWidth) / STRING_H),
+ * which is full height at SLOT wide and about 58% of it at a 112px phone slot. CSS does the same
+ * sum in `--str-h` (see .pie-string); this is the same number for the places that need it here.
+ */
+const STRING_BASE_PX = 23.8;
+const STRING_PER_PX = 0.1606;
+function stringScaleY(slotWidth: number) {
+  return Math.min(1, (STRING_BASE_PX + STRING_PER_PX * slotWidth) / STRING_H);
+}
+
 /** Slide width in SVG units. The SVG stretches to the real slide width. */
 const SLOT = 300;
 /** Height of the string band in px. The SVG is drawn 1:1 vertically. */
@@ -585,6 +692,15 @@ function nailY(photo: Photo) {
   return between(photo.src, "nail", 8, 20);
 }
 
+/**
+ * Each photo's resting angle is "random but permanent": it comes from a hash of the photo's own
+ * address, so a photo always hangs the same way (on every visit, device and reload, and wherever
+ * it sits in the order). This string is mixed into that hash. Change it to deal a new set of
+ * angles; the current one was picked by trying a few thousand and keeping the set where
+ * neighbours differ clearly, nothing is extreme and left and right are balanced.
+ */
+const ANGLE_SEED = "s970";
+
 function hangFor(photo: Photo, next: Photo) {
   const seed = photo.src;
   const a = nailY(photo);
@@ -602,7 +718,9 @@ function hangFor(photo: Photo, next: Photo) {
 
   // Rest angle: mostly hashed per photo (irregular), with a small nod to the string slope.
   const tilt =
-    between(seed, "tilt", -9, 9) + slope * 0.22 + between(seed, "nudge", -2.2, 2.2);
+    between(seed, "tilt" + ANGLE_SEED, -9, 9) +
+    slope * 0.22 +
+    between(seed, "nudge" + ANGLE_SEED, -2.2, 2.2);
 
   return {
     path,
