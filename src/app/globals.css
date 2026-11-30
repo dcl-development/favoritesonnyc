@@ -324,7 +324,7 @@ button:focus-visible {
   background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat, repeat;
   background-image:
     radial-gradient(
-      26rem 12rem at var(--sheen-x, 16%) var(--sheen-y, -6%),
+      26rem 12rem at var(--sheen-x, 50%) var(--sheen-y, -10%),
       rgba(255, 255, 255, 0.2),
       transparent 70%
     ),
@@ -851,7 +851,7 @@ button:focus-visible {
   height: 46px;
   margin-left: -6.5px;
   overflow: visible;
-  filter: drop-shadow(1.2px 2.2px 1.4px rgba(26, 20, 15, 0.35));
+  filter: drop-shadow(0.6px 2.2px 1.4px rgba(26, 20, 15, 0.35));
   pointer-events: none;
 }
 
@@ -907,8 +907,8 @@ button:focus-visible {
     0 0 0 0.5px rgba(26, 20, 15, 0.08),
     0 1px 0 #ddd5c4,
     0 2px 0 #cfc6b3,
-    2px 3px 3px rgba(26, 20, 15, 0.14),
-    6px 12px 16px -7px rgba(26, 20, 15, 0.38);
+    1px 3px 3px rgba(26, 20, 15, 0.14),
+    3px 13px 18px -8px rgba(26, 20, 15, 0.38);
   transition: box-shadow 300ms ease;
 }
 
@@ -929,7 +929,7 @@ button:focus-visible {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, rgba(255, 252, 240, calc(0.08 + 0.12 * var(--lamps))), transparent 38%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), transparent 38%);
   box-shadow:
     inset 0 1px 2px rgba(0, 0, 0, 0.35),
     inset 0 0 0 1px rgba(26, 20, 15, 0.1);
@@ -2622,9 +2622,7 @@ body:has(.home) {
   background-image: url("/textures/stone-band.svg");
   background-size: 816px 5.5px;
   background-repeat: repeat-x;
-  box-shadow:
-    0 -1px 0 rgba(255, 248, 228, calc(0.55 * var(--lamps))),
-    1px 2px 3px -1.5px rgba(40, 30, 20, 0.32);
+  box-shadow: 0 2px 3px -1.5px rgba(40, 30, 20, 0.32);
 }
 
 @media (max-width: 719px) {
@@ -2774,40 +2772,4 @@ html.lamps-off .night-glow-letter-flick[data-sign="reserve"] {
     display: inline-block;
     padding-block: 0.6rem;
   }
-}
-
-/* ---------- sunlight: one sun, low in the sky to the upper left ----------
-   Everything lit on the home page agrees on it: shadows fall down and to the right, shiny things
-   catch light on their upper-left, and a soft warm wash comes in across each piece of wall from
-   that side, with a little cool shade on the far side. It is plain alpha gradients, so there are
-   no blend modes, no animation and no 3D to shimmer, and it fades out with the barn lamps
-   (--lamps), which leaves the night look exactly as it was. */
-.wall-region::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(
-      112deg,
-      rgba(255, 226, 160, calc(0.3 * var(--lamps))) 0%,
-      rgba(255, 232, 175, calc(0.12 * var(--lamps))) 34%,
-      transparent 60%
-    ),
-    linear-gradient(112deg, transparent 55%, rgba(60, 74, 108, calc(0.07 * var(--lamps))) 100%);
-}
-
-/* The photo wall gets the sun as a beam as well: a soft slanted band of light that the polaroids
-   drift through, so each print brightens and warms as it crosses it. */
-.wall-region-photos::after {
-  background:
-    linear-gradient(
-      104deg,
-      transparent 12%,
-      rgba(255, 222, 150, calc(0.2 * var(--lamps))) 26%,
-      rgba(255, 240, 200, calc(0.3 * var(--lamps))) 38%,
-      rgba(255, 226, 160, calc(0.16 * var(--lamps))) 50%,
-      transparent 64%
-    ),
-    linear-gradient(112deg, transparent 58%, rgba(60, 74, 108, calc(0.09 * var(--lamps))) 100%);
 }
