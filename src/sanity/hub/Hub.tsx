@@ -211,8 +211,8 @@ export function Hub() {
 
             <Stack gap={3}>
               <Text size={1} muted>
-                After you edit something, press Publish at the bottom. The site updates within a
-                minute.
+                Changes save straight to the site and show up within a minute. Our Story is the one
+                exception: press Publish at the bottom there.
               </Text>
               <Text size={1} muted>
                 Changed hours? Update Google and Toast too. They don’t change from here.
