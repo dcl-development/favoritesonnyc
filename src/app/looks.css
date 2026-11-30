@@ -15,8 +15,8 @@
   opacity: var(--lamps);
 }
 
-html:is([data-look="golden"], [data-look="blue"]) .look-sky,
-html:is([data-look="golden"], [data-look="blue"]) .look-sun {
+html[data-look] .look-sky,
+html[data-look] .look-sun {
   display: block;
 }
 
@@ -102,58 +102,6 @@ html[data-look="blue"] .home .sign-cone {
 
 html[data-look="blue"] .home .reserve-core {
   opacity: 0.55;
-}
-
-/* ----- night, lit: the lamps-off moonlight, but the sign stays lit -----
-   The same cool night tint and red neon spill as tapping the lamps off, a little lighter, while
-   the barn lamps stay on: the sign board sits above the night in warm lamplight and the wall
-   around it is moonlit. Tapping the lamps off from here gives the usual full night. */
-
-html[data-look="night"] .night-veil {
-  background: color-mix(in srgb, #7885ab calc((1 - var(--lamps)) * 100%), #8e9ac2);
-  opacity: 1;
-}
-
-html[data-look="night"] .night-glow {
-  opacity: 1;
-}
-
-/* The neon at full night strength. */
-html[data-look="night"] .reserve-core,
-html[data-look="night"] .pie-halo-level,
-html[data-look="night"] .reserve-halo-level {
-  opacity: 1;
-}
-
-/* The sign (board, strips, lamps, pie) sits above the night tint, lit by its own lamps. With
-   the lamps off it drops back under it. */
-html[data-look="night"] .home .wall-region-hero .sign {
-  position: relative;
-  z-index: calc(5 - 3 * (1 - var(--lamps)));
-}
-
-/* Lamplight: warmer, brighter pools down the board and a warm cast over the whole face. */
-html[data-look="night"] .home .sign-cone {
-  height: 12rem;
-  width: 16rem;
-  background: linear-gradient(
-    rgba(255, 206, 130, calc(0.7 * var(--lamps))),
-    rgba(255, 196, 120, calc(0.26 * var(--lamps))) 55%,
-    transparent
-  );
-}
-
-html[data-look="night"] .home .sign-bulb {
-  filter: drop-shadow(0 0 3px rgba(255, 214, 140, var(--lamps)))
-    drop-shadow(0 0 10px rgba(255, 190, 110, calc(0.9 * var(--lamps))));
-}
-
-html[data-look="night"] .home .sign-board {
-  filter: sepia(calc(0.28 * var(--lamps))) brightness(calc(1 - 0.06 * var(--lamps)));
-  box-shadow:
-    0 1px 2px rgba(10, 12, 30, 0.5),
-    5px 14px 22px -6px rgba(10, 12, 30, 0.6),
-    0 0 70px -10px rgba(255, 190, 110, calc(0.45 * var(--lamps)));
 }
 
 /* ----- the picker (previews, local, or ?look= in production) ----- */

@@ -5,7 +5,6 @@
 
 export const LOOKS = [
   { id: "", label: "as built" },
-  { id: "night", label: "night, lit" },
   { id: "golden", label: "golden hour" },
   { id: "blue", label: "blue hour" },
 ] as const;
