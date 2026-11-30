@@ -260,6 +260,8 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
       const dt = Math.min(0.05, (now - motionLastT.current) / 1000);
       motionLastT.current = now;
 
+      if (loopWidth.current <= 0) measureLoop();
+
       const blocked = autoBlocked();
       if (!blocked) {
         node.classList.add("is-conveyor");
@@ -341,8 +343,14 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
     resumeMotionRef.current = () => {
       if (inView.current && !document.hidden) startMotion();
     };
-    if (inView.current) startMotion();
-    else observer.takeRecords();
+
+    const boot = () => {
+      const rect = node.getBoundingClientRect();
+      inView.current = rect.top < window.innerHeight && rect.bottom > 0;
+      if (inView.current) startMotion();
+    };
+    boot();
+    window.requestAnimationFrame(boot);
 
     return () => {
       resumeMotionRef.current = () => {};
