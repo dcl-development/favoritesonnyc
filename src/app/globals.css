@@ -1970,7 +1970,7 @@ body:has(dialog.notice[open]) {
 .home-reserve-link:hover .reserve-letter:not(.reserve-flicker-path),
 .home-reserve-link:focus-visible .reserve-letter:not(.reserve-flicker-path),
 .home-gift-cards-link:hover .reserve-letter:not(.reserve-flicker-path),
-.home-gift-cards-link:focus-visible .reserve-letter:not(.reserve-flicker-path),
+.home-gift-cards-link:focus-visible .reserve-letter:not(.reserve-flicker-path) {
   animation: neon-flicker 460ms steps(1);
   animation-delay: calc(var(--i) * 45ms);
 }
