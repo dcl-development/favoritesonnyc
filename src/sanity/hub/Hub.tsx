@@ -161,8 +161,6 @@ export function Hub() {
               <TonightLine hours={hours} />
             </Card>
 
-            <Unpublished />
-
             <Stack gap={3}>
               {TASKS.map((task) => (
                 <Card
@@ -201,6 +199,8 @@ export function Hub() {
                 </Card>
               ))}
             </Stack>
+
+            <Unpublished />
 
             <Stack gap={3}>
               <Text size={1} muted>
