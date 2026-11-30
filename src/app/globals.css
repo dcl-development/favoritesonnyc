@@ -872,6 +872,20 @@ button:focus-visible {
   animation: pie-sway var(--sway-dur) ease-in-out var(--sway-delay) infinite;
 }
 
+/* While the tab is in the background, pause decorative loops so hidden work does not
+   compete with first paint on other tabs. Visibility is toggled from PieStrip. */
+html[data-tab-hidden] .pie-sway,
+html[data-tab-hidden] .pie-flicker,
+html[data-tab-hidden] .pie-halo,
+html[data-tab-hidden] .home-reserve-link .reserve-tube-off,
+html[data-tab-hidden] .home-reserve-link path.reserve-worn-tube,
+html[data-tab-hidden] .home-gift-cards-link .reserve-tube-off,
+html[data-tab-hidden] .home-gift-cards-link path.reserve-worn-tube,
+html[data-tab-hidden][data-lights="off"] .night-glow-pie-flicker,
+html[data-tab-hidden][data-lights="off"] .night-glow-letter-flick {
+  animation-play-state: paused;
+}
+
 /* A light breeze, kept flat: the gust leans each card downwind a touch, then it eases past centre
    and settles. Rotation only, no 3D, so the prints stay crisp while they move. */
 @keyframes pie-sway {
@@ -2908,15 +2922,15 @@ html[data-lights="off"] {
 }
 
 /* Flickering tubes keep their wall spill in step with .pie-flicker / worn letters. */
-html.lamps-off .night-glow-pie-flicker {
+html[data-lights="off"] .night-glow-pie-flicker {
   animation: neon-flicker-cycle-pie var(--neon-flicker-cycle) var(--pie-flicker-delay, 0s) step-end infinite;
 }
 
-html.lamps-off .night-glow-letter-flick[data-sign="gift"] {
+html[data-lights="off"] .night-glow-letter-flick[data-sign="gift"] {
   animation: neon-flicker-letter-gift var(--neon-flicker-cycle) step-end infinite;
 }
 
-html.lamps-off .night-glow-letter-flick[data-sign="reserve"] {
+html[data-lights="off"] .night-glow-letter-flick[data-sign="reserve"] {
   animation: neon-flicker-letter-reserve var(--neon-flicker-cycle) step-end infinite;
 }
 
