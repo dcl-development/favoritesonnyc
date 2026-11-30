@@ -228,8 +228,7 @@ button:focus-visible {
 }
 
 .pie-flicker {
-  animation: neon-flicker-cycle-pie 14.2s step-end infinite;
-  /* Shared 14.2s loop: pie @0s, gift final s @2s, reservations first s @3s after motion-ready. */
+  animation: neon-flicker-cycle-pie var(--neon-flicker-cycle) step-end infinite;
 }
 
 .pie-mark-tiny .pie-flicker {
@@ -245,17 +244,10 @@ button:focus-visible {
   display: none;
 }
 
-/* Dead glass only during dips (inverse of the worn letter's opacity curve). */
+/* Dead glass under the worn letter only while the lit tube dips (keyframes hold opacity: 0 at rest). */
 .reserve-tube-off {
   opacity: 0;
-}
-
-.home-reserve-link .reserve-tube-off {
-  animation: neon-flicker-unlit-reserve 14.2s step-end infinite;
-}
-
-.home-gift-cards-link .reserve-tube-off {
-  animation: neon-flicker-unlit-gift 14.2s step-end infinite;
+  pointer-events: none;
 }
 
 
@@ -1228,218 +1220,390 @@ html.reveal-ready [data-reveal].is-in {
   }
 }
 
-/* Shared 14.2s neon loop (pie 0s, gift s 2s, reservations s 3s). Burst widths match old 11.3s/14.2s stutters. */
+/* Worn tube loop: 38s; pie 0s, gift 5.5s, reserve 13s */
 @keyframes neon-flicker-cycle-pie {
   0% {
     opacity: var(--neon-flicker-dim);
   }
-  0.748% {
+  0.28% {
     opacity: 1;
   }
-  1.783% {
+  0.666% {
     opacity: var(--neon-flicker-dim);
   }
-  2.204% {
+  0.824% {
     opacity: 1;
   }
-  3.135% {
+  1.171% {
     opacity: var(--neon-flicker-dim);
   }
-  3.796% {
+  1.419% {
     opacity: 1;
   }
-  4.305% {
+  1.609% {
     opacity: var(--neon-flicker-dim);
   }
-  4.679% {
+  1.748% {
     opacity: 1;
   }
-  5.809% {
+  2.171% {
     opacity: var(--neon-flicker-dim);
   }
-  6.645% {
+  2.483% {
     opacity: 1;
   }
-  7.353% {
+  2.748% {
     opacity: var(--neon-flicker-dim);
   }
-  7.815% {
+  2.92% {
     opacity: 1;
   }
-  8.849% {
+  3.307% {
     opacity: var(--neon-flicker-dim);
   }
-  9.406% {
+  3.515% {
     opacity: 1;
   }
-  9.828% {
+  3.673% {
     opacity: var(--neon-flicker-dim);
   }
-  10.624%,
+  3.97%,
   100% {
     opacity: 1;
   }
 }
-
-@keyframes neon-flicker-cycle-gift {
+@keyframes neon-flicker-worn-gift {
   0%,
-  14.084% {
-    opacity: 1;
+  14.473% {
+    stroke-opacity: 1;
   }
-  14.085% {
-    opacity: var(--neon-flicker-dim);
+  14.474% {
+    stroke-opacity: 0.45;
   }
-  14.555% {
-    opacity: 1;
+  14.649% {
+    stroke-opacity: 1;
   }
-  15.205% {
-    opacity: var(--neon-flicker-dim);
+  14.892% {
+    stroke-opacity: 0.45;
   }
-  15.47% {
-    opacity: 1;
+  14.991% {
+    stroke-opacity: 1;
   }
-  16.055% {
-    opacity: var(--neon-flicker-dim);
+  15.21% {
+    stroke-opacity: 0.45;
   }
-  16.47% {
-    opacity: 1;
+  15.365% {
+    stroke-opacity: 1;
   }
-  16.79% {
-    opacity: var(--neon-flicker-dim);
+  15.484% {
+    stroke-opacity: 0.45;
   }
-  17.025% {
-    opacity: 1;
+  15.572% {
+    stroke-opacity: 1;
   }
-  17.735% {
-    opacity: var(--neon-flicker-dim);
+  15.838% {
+    stroke-opacity: 0.45;
   }
-  18.26% {
-    opacity: 1;
+  16.034% {
+    stroke-opacity: 1;
   }
-  18.705% {
-    opacity: var(--neon-flicker-dim);
+  16.2% {
+    stroke-opacity: 0.45;
   }
-  18.995% {
-    opacity: 1;
+  16.308% {
+    stroke-opacity: 1;
   }
-  19.645% {
-    opacity: var(--neon-flicker-dim);
+  16.551% {
+    stroke-opacity: 0.45;
   }
-  19.995% {
-    opacity: 1;
+  16.682% {
+    stroke-opacity: 1;
   }
-  20.26% {
-    opacity: var(--neon-flicker-dim);
+  16.781% {
+    stroke-opacity: 0.45;
   }
-  20.76%,
+  16.968%,
+  16.969%,
   100% {
-    opacity: 1;
+    stroke-opacity: 1;
   }
 }
-
+@keyframes neon-flicker-worn-reserve {
+  0%,
+  34.21% {
+    stroke-opacity: 1;
+  }
+  34.211% {
+    stroke-opacity: 0.45;
+  }
+  34.386% {
+    stroke-opacity: 1;
+  }
+  34.629% {
+    stroke-opacity: 0.45;
+  }
+  34.728% {
+    stroke-opacity: 1;
+  }
+  34.947% {
+    stroke-opacity: 0.45;
+  }
+  35.102% {
+    stroke-opacity: 1;
+  }
+  35.221% {
+    stroke-opacity: 0.45;
+  }
+  35.309% {
+    stroke-opacity: 1;
+  }
+  35.574% {
+    stroke-opacity: 0.45;
+  }
+  35.771% {
+    stroke-opacity: 1;
+  }
+  35.937% {
+    stroke-opacity: 0.45;
+  }
+  36.045% {
+    stroke-opacity: 1;
+  }
+  36.288% {
+    stroke-opacity: 0.45;
+  }
+  36.419% {
+    stroke-opacity: 1;
+  }
+  36.518% {
+    stroke-opacity: 0.45;
+  }
+  36.705%,
+  36.706%,
+  100% {
+    stroke-opacity: 1;
+  }
+}
 @keyframes neon-flicker-unlit-gift {
   0%,
-  14.084%,
-  14.555%,
-  15.47%,
-  16.47%,
-  17.025%,
-  18.26%,
-  18.995%,
-  19.995%,
-  20.76%,
+  14.473% {
+    opacity: 0;
+  }
+  14.474% {
+    opacity: 1;
+  }
+  14.649% {
+    opacity: 0;
+  }
+  14.892% {
+    opacity: 1;
+  }
+  14.991% {
+    opacity: 0;
+  }
+  15.21% {
+    opacity: 1;
+  }
+  15.365% {
+    opacity: 0;
+  }
+  15.484% {
+    opacity: 1;
+  }
+  15.572% {
+    opacity: 0;
+  }
+  15.838% {
+    opacity: 1;
+  }
+  16.034% {
+    opacity: 0;
+  }
+  16.2% {
+    opacity: 1;
+  }
+  16.308% {
+    opacity: 0;
+  }
+  16.551% {
+    opacity: 1;
+  }
+  16.682% {
+    opacity: 0;
+  }
+  16.781% {
+    opacity: 1;
+  }
+  16.968%,
+  16.969%,
   100% {
     opacity: 0;
   }
-  14.085%,
-  15.205%,
-  16.055%,
-  16.79%,
-  17.735%,
-  18.705%,
-  19.645%,
-  20.26% {
-    opacity: 1;
-  }
 }
-
 @keyframes neon-flicker-unlit-reserve {
   0%,
-  21.126%,
-  21.597%,
-  22.512%,
-  23.512%,
-  24.067%,
-  25.302%,
-  26.037%,
-  27.037%,
-  27.802%,
+  34.21% {
+    opacity: 0;
+  }
+  34.211% {
+    opacity: 1;
+  }
+  34.386% {
+    opacity: 0;
+  }
+  34.629% {
+    opacity: 1;
+  }
+  34.728% {
+    opacity: 0;
+  }
+  34.947% {
+    opacity: 1;
+  }
+  35.102% {
+    opacity: 0;
+  }
+  35.221% {
+    opacity: 1;
+  }
+  35.309% {
+    opacity: 0;
+  }
+  35.574% {
+    opacity: 1;
+  }
+  35.771% {
+    opacity: 0;
+  }
+  35.937% {
+    opacity: 1;
+  }
+  36.045% {
+    opacity: 0;
+  }
+  36.288% {
+    opacity: 1;
+  }
+  36.419% {
+    opacity: 0;
+  }
+  36.518% {
+    opacity: 1;
+  }
+  36.705%,
+  36.706%,
   100% {
     opacity: 0;
   }
-  21.127%,
-  22.247%,
-  23.097%,
-  23.832%,
-  24.777%,
-  25.747%,
-  26.687%,
-  27.302% {
+}
+@keyframes neon-flicker-letter-gift {
+  0%,
+  14.473% {
+    opacity: 1;
+  }
+  14.474% {
+    opacity: var(--neon-flicker-dim);
+  }
+  14.649% {
+    opacity: 1;
+  }
+  14.892% {
+    opacity: var(--neon-flicker-dim);
+  }
+  14.991% {
+    opacity: 1;
+  }
+  15.21% {
+    opacity: var(--neon-flicker-dim);
+  }
+  15.365% {
+    opacity: 1;
+  }
+  15.484% {
+    opacity: var(--neon-flicker-dim);
+  }
+  15.572% {
+    opacity: 1;
+  }
+  15.838% {
+    opacity: var(--neon-flicker-dim);
+  }
+  16.034% {
+    opacity: 1;
+  }
+  16.2% {
+    opacity: var(--neon-flicker-dim);
+  }
+  16.308% {
+    opacity: 1;
+  }
+  16.551% {
+    opacity: var(--neon-flicker-dim);
+  }
+  16.682% {
+    opacity: 1;
+  }
+  16.781% {
+    opacity: var(--neon-flicker-dim);
+  }
+  16.968%,
+  16.969%,
+  100% {
     opacity: 1;
   }
 }
-
-@keyframes neon-flicker-cycle-reserve {
+@keyframes neon-flicker-letter-reserve {
   0%,
-  21.126% {
+  34.21% {
     opacity: 1;
   }
-  21.127% {
+  34.211% {
     opacity: var(--neon-flicker-dim);
   }
-  21.597% {
+  34.386% {
     opacity: 1;
   }
-  22.247% {
+  34.629% {
     opacity: var(--neon-flicker-dim);
   }
-  22.512% {
+  34.728% {
     opacity: 1;
   }
-  23.097% {
+  34.947% {
     opacity: var(--neon-flicker-dim);
   }
-  23.512% {
+  35.102% {
     opacity: 1;
   }
-  23.832% {
+  35.221% {
     opacity: var(--neon-flicker-dim);
   }
-  24.067% {
+  35.309% {
     opacity: 1;
   }
-  24.777% {
+  35.574% {
     opacity: var(--neon-flicker-dim);
   }
-  25.302% {
+  35.771% {
     opacity: 1;
   }
-  25.747% {
+  35.937% {
     opacity: var(--neon-flicker-dim);
   }
-  26.037% {
+  36.045% {
     opacity: 1;
   }
-  26.687% {
+  36.288% {
     opacity: var(--neon-flicker-dim);
   }
-  27.037% {
+  36.419% {
     opacity: 1;
   }
-  27.302% {
+  36.518% {
     opacity: var(--neon-flicker-dim);
   }
-  27.802%,
+  36.705%,
+  36.706%,
   100% {
     opacity: 1;
   }
@@ -1745,6 +1909,7 @@ body:has(dialog.notice[open]) {
 /* ---------- the sign at night: neon spill, barn lamps, lights that follow the hours ---------- */
 
 :root {
+  --neon-flicker-cycle: 38s;
   --neon-flicker-dim: 0.45;
 }
 
@@ -1757,7 +1922,7 @@ body:has(dialog.notice[open]) {
 /* Neon spill off the slice and crust tubes only (ring halo stays steady in PieMark). Flickers
    on the same schedule as the slice/crust tube dim (see .pie-flicker). */
 .pie-halo {
-  animation: neon-flicker-cycle-pie 14.2s step-end infinite;
+  animation: neon-flicker-cycle-pie var(--neon-flicker-cycle) step-end infinite;
 }
 
 /* Neon is dimmer against a lit wall and at full strength in the dark (lamps off). */
@@ -1873,7 +2038,8 @@ body:has(dialog.notice[open]) {
       .pie-flicker,
       .pie-glint,
       .pie-halo,
-      .reserve-flicker-path,
+      .home-reserve-link,
+      .home-gift-cards-link,
       .reserve-tube-off
     ) {
     animation: none !important;
@@ -1941,21 +2107,20 @@ body:has(dialog.notice[open]) {
   height: calc(min(20rem, 84vw) * 40 / var(--neon-reserve-view-w, 188.2));
 }
 
+.home-reserve-link .reserve-tube-off {
+  animation: neon-flicker-unlit-reserve var(--neon-flicker-cycle) step-end infinite;
+}
+
+.home-reserve-link path.reserve-worn-tube {
+  animation: neon-flicker-worn-reserve var(--neon-flicker-cycle) step-end infinite;
+}
+
 .reserve-art {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   overflow: visible;
-}
-
-/* Worn tube: every lit layer of the scheduled letter shares one opacity curve. */
-.home-gift-cards-link .reserve-flicker-path {
-  animation: neon-flicker-cycle-gift 14.2s step-end infinite;
-}
-
-.home-reserve-link .reserve-flicker-path {
-  animation: neon-flicker-cycle-reserve 14.2s step-end infinite;
 }
 
 .home-reserve-link:focus-visible,
@@ -1967,10 +2132,10 @@ body:has(dialog.notice[open]) {
 /* On hover a flicker ripples through the word: each letter keeps its normal glow until its
    turn, then stutters briefly and settles. Nothing ever switches off first (no fill-mode, so
    a letter that is waiting for its turn is untouched). */
-.home-reserve-link:hover .reserve-letter:not(.reserve-flicker-path),
-.home-reserve-link:focus-visible .reserve-letter:not(.reserve-flicker-path),
-.home-gift-cards-link:hover .reserve-letter:not(.reserve-flicker-path),
-.home-gift-cards-link:focus-visible .reserve-letter:not(.reserve-flicker-path) {
+.home-reserve-link:hover .reserve-letter:not(.reserve-worn-tube),
+.home-reserve-link:focus-visible .reserve-letter:not(.reserve-worn-tube),
+.home-gift-cards-link:hover .reserve-letter:not(.reserve-worn-tube),
+.home-gift-cards-link:focus-visible .reserve-letter:not(.reserve-worn-tube) {
   animation: neon-flicker 460ms steps(1);
   animation-delay: calc(var(--i) * 45ms);
 }
@@ -1981,6 +2146,14 @@ body:has(dialog.notice[open]) {
   width: calc(
     min(20rem, 84vw) * var(--neon-view-w, 140) / var(--neon-reserve-view-w, 188.2)
   );
+}
+
+.home-gift-cards-link .reserve-tube-off {
+  animation: neon-flicker-unlit-gift var(--neon-flicker-cycle) step-end infinite;
+}
+
+.home-gift-cards-link path.reserve-worn-tube {
+  animation: neon-flicker-worn-gift var(--neon-flicker-cycle) step-end infinite;
 }
 
 @keyframes neon-flicker {
@@ -2012,7 +2185,8 @@ body:has(dialog.notice[open]) {
   .sign-lamp-btn:focus-visible .sign-lamp-art,
   .pie-halo,
   .reserve-letter,
-  .reserve-flicker-path,
+  .home-reserve-link,
+  .home-gift-cards-link,
   .reserve-tube-off,
   .night-glow-pie-flicker,
   .night-glow-letter-flick {
@@ -2228,16 +2402,16 @@ html[data-lights="off"] {
 }
 
 /* Flickering tubes keep their wall spill in step with .pie-flicker / worn letters. */
-.night-glow-pie-flicker {
-  animation: neon-flicker-cycle-pie 14.2s step-end infinite;
+html.lamps-off .night-glow-pie-flicker {
+  animation: neon-flicker-cycle-pie var(--neon-flicker-cycle) step-end infinite;
 }
 
-.night-glow-letter-flick[data-sign="gift"] {
-  animation: neon-flicker-cycle-gift 14.2s step-end infinite;
+html.lamps-off .night-glow-letter-flick[data-sign="gift"] {
+  animation: neon-flicker-letter-gift var(--neon-flicker-cycle) step-end infinite;
 }
 
-.night-glow-letter-flick[data-sign="reserve"] {
-  animation: neon-flicker-cycle-reserve 14.2s step-end infinite;
+html.lamps-off .night-glow-letter-flick[data-sign="reserve"] {
+  animation: neon-flicker-letter-reserve var(--neon-flicker-cycle) step-end infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

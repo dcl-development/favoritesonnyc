@@ -48,14 +48,14 @@ function Layer({
   letters,
   stroke,
   width,
-  flickerAt,
   className,
+  flickerAt,
 }: {
   letters: readonly PlacedLetter[];
   stroke: string;
   width: number;
-  flickerAt?: number;
   className?: string;
+  flickerAt?: number;
 }) {
   return (
     <g
@@ -73,7 +73,7 @@ function Layer({
           transform={`translate(${letter.x} 0)`}
           className={
             flickerAt !== undefined && letter.index === flickerAt
-              ? "reserve-letter reserve-flicker-path"
+              ? "reserve-letter reserve-worn-tube"
               : "reserve-letter"
           }
           style={{ ["--i" as string]: letter.index }}
@@ -128,44 +128,28 @@ export function NeonWordSign({
           filterUnits="userSpaceOnUse"
           colorInterpolationFilters="sRGB"
         >
-          <feGaussianBlur
-            in="SourceAlpha"
-            stdDeviation={style.haloBlurPx[0]}
-            result="b1"
-          />
+          <feGaussianBlur in="SourceAlpha" stdDeviation={style.haloBlurPx[0]} result="b1" />
           <feColorMatrix
             in="b1"
             type="matrix"
             values={style.haloColorMatrix[0]}
             result="l1"
           />
-          <feGaussianBlur
-            in="SourceAlpha"
-            stdDeviation={style.haloBlurPx[1]}
-            result="b2"
-          />
+          <feGaussianBlur in="SourceAlpha" stdDeviation={style.haloBlurPx[1]} result="b2" />
           <feColorMatrix
             in="b2"
             type="matrix"
             values={style.haloColorMatrix[1]}
             result="l2"
           />
-          <feGaussianBlur
-            in="SourceAlpha"
-            stdDeviation={style.haloBlurPx[2]}
-            result="b3"
-          />
+          <feGaussianBlur in="SourceAlpha" stdDeviation={style.haloBlurPx[2]} result="b3" />
           <feColorMatrix
             in="b3"
             type="matrix"
             values={style.haloColorMatrix[2]}
             result="l3"
           />
-          <feGaussianBlur
-            in="SourceAlpha"
-            stdDeviation={style.haloBlurPx[3]}
-            result="b4"
-          />
+          <feGaussianBlur in="SourceAlpha" stdDeviation={style.haloBlurPx[3]} result="b4" />
           <feColorMatrix
             in="b4"
             type="matrix"
@@ -188,12 +172,7 @@ export function NeonWordSign({
         ) : null}
         <g className="reserve-halo-level">
           <g filter={`url(#${filterId})`}>
-            <Layer
-              letters={letters}
-              stroke={style.tube}
-              width={style.haloStrokeWidth}
-              flickerAt={flickerAt}
-            />
+            <Layer letters={letters} stroke={style.tube} width={style.haloStrokeWidth} flickerAt={flickerAt} />
           </g>
         </g>
         <g opacity={style.edgeOpacity}>
@@ -206,12 +185,7 @@ export function NeonWordSign({
         {highlight ? (
           <g className="reserve-highlight">
             <g transform="translate(-0.5 -0.5)" opacity={style.highlightOpacity}>
-              <Layer
-                letters={letters}
-                stroke={NEON_HIGHLIGHT}
-                width={style.highlightWidth}
-                flickerAt={flickerAt}
-              />
+              <Layer letters={letters} stroke={NEON_HIGHLIGHT} width={style.highlightWidth} flickerAt={flickerAt} />
             </g>
           </g>
         ) : null}

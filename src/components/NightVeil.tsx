@@ -27,12 +27,22 @@ function uniqueLetterPaths(wordEl: Element, selector: string): string {
   return bits.join("");
 }
 
+function flickerIndexFor(wordEl: Element): number | null {
+  const link = wordEl.closest(".home-reserve-link, .home-gift-cards-link");
+  const raw = link?.getAttribute("data-flicker-at");
+  if (raw == null) return null;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : null;
+}
+
 function letterPathsByStack(wordEl: Element, scheduled: boolean): string {
+  const flickerAt = flickerIndexFor(wordEl);
   const seen = new Set<string>();
   const bits: string[] = [];
   wordEl.querySelectorAll("path.reserve-letter").forEach((node) => {
     if (!(node instanceof SVGPathElement)) return;
-    const isScheduled = node.classList.contains("reserve-flicker-path");
+    const isScheduled =
+      flickerAt !== null && Number(node.style.getPropertyValue("--i")) === flickerAt;
     if (isScheduled !== scheduled) return;
     const d = node.getAttribute("d");
     if (!d) return;
@@ -176,7 +186,7 @@ export function NightVeil() {
           if (!wordBox.width) return;
           const svg = wordEl as SVGSVGElement;
           const vb = svg.viewBox.baseVal;
-          const steadyPaths = letterPathsByStack(wordEl, false);
+          const steadyPaths = uniqueLetterPaths(wordEl, "path.reserve-letter");
           if (steadyPaths) {
             steadyParts.push(
               nested(
