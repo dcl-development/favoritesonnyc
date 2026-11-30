@@ -426,7 +426,7 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
                 aria-hidden="true"
                 focusable="false"
               >
-                <path className="pie-string-shadow" d={hang.path} transform="translate(0 4)" />
+                <path className="pie-string-shadow" d={hang.path} transform="translate(2 4)" />
                 <path className="pie-string-line" d={hang.path} />
                 <path className="pie-string-twist" d={hang.path} />
                 <ellipse className="pie-nail-shadow" cx="1.2" cy={hang.leftY + 2.4} rx="3.6" ry="2.6" />
