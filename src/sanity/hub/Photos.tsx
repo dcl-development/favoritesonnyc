@@ -35,13 +35,7 @@ type Photo = {
   hasDraft: boolean;
 };
 
-const QUERY = `{
-  "photos": *[_type == "photo"]{ _id, caption, order, "url": image.asset->url },
-  "dishes": *[_type == "dish" && !(_id in path("drafts.**")) && status != "off"]{ name, section, order }
-}`;
-
-/** Pies first: most homepage photos are pies, labeled with the pie's menu name. */
-const SECTION_RANK: Record<string, number> = { redPies: 0, whitePies: 1, smallPlates: 2, desserts: 3 };
+const QUERY = `*[_type == "photo"]{ _id, caption, order, "url": image.asset->url }`;
 
 function merge(docs: Doc[]): Photo[] {
   const byId = new Map<string, { live?: Doc; draft?: Doc }>();
@@ -100,7 +94,6 @@ export function Photos({ onBack }: { onBack: () => void }) {
   const toast = useToast();
   const fileInput = useRef<HTMLInputElement>(null);
   const [photos, setPhotos] = useState<Photo[] | null>(null);
-  const [dishes, setDishes] = useState<string[]>([]);
   const [uploading, setUploading] = useState(0);
   const [openId, setOpenId] = useState<string | null>(null);
   const [label, setLabel] = useState("");
@@ -109,24 +102,10 @@ export function Photos({ onBack }: { onBack: () => void }) {
   const load = useCallback(
     () =>
       client
-        .fetch<{ photos: Doc[]; dishes: { name?: string; section?: string; order?: number }[] }>(
-          QUERY,
-          {},
-          { perspective: "raw" },
-        )
-        .then((result) => {
-          const list = merge(result.photos);
+        .fetch<Doc[]>(QUERY, {}, { perspective: "raw" })
+        .then((docs) => {
+          const list = merge(docs);
           setPhotos(list);
-          setDishes(
-            result.dishes
-              .filter((d) => d.name)
-              .sort(
-                (a, b) =>
-                  (SECTION_RANK[a.section ?? ""] ?? 9) - (SECTION_RANK[b.section ?? ""] ?? 9) ||
-                  (a.order ?? 0) - (b.order ?? 0),
-              )
-              .map((d) => d.name!.trim()),
-          );
           return list;
         })
         .catch(() => {
@@ -235,9 +214,6 @@ export function Photos({ onBack }: { onBack: () => void }) {
     }
   };
 
-  const used = new Set((photos ?? []).filter((p) => p.id !== openId).map((p) => p.caption.toLowerCase()));
-  const suggestions = dishes.filter((name) => !used.has(name.toLowerCase())).slice(0, 12);
-
   return (
     <Stack gap={5}>
       <Flex>
@@ -340,21 +316,6 @@ export function Photos({ onBack }: { onBack: () => void }) {
                   fontSize={2}
                   padding={3}
                 />
-                {suggestions.length ? (
-                  <Flex gap={2} wrap="wrap">
-                    {suggestions.map((name) => (
-                      <Button
-                        key={name}
-                        text={name}
-                        mode={label.trim().toLowerCase() === name.toLowerCase() ? "default" : "ghost"}
-                        tone="primary"
-                        fontSize={1}
-                        padding={2}
-                        onClick={() => setLabel(name)}
-                      />
-                    ))}
-                  </Flex>
-                ) : null}
               </Stack>
 
               <Button
