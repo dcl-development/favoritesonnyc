@@ -807,7 +807,6 @@ button:focus-visible {
   margin-left: calc(var(--pw) / -2);
   transform-origin: 50% 30px;
   rotate: var(--tilt);
-  perspective: 42rem;
   transition: rotate 600ms cubic-bezier(0.3, 1.5, 0.5, 1);
 }
 
@@ -817,29 +816,24 @@ button:focus-visible {
   position: relative;
   padding-top: 33px;
   transform-origin: 50% 30px;
-  transform-style: preserve-3d;
   animation: pie-sway var(--sway-dur) ease-in-out var(--sway-delay) infinite;
-  will-change: transform;
 }
 
-/* A light breeze: it leans each card downwind, turns its face a little and tips it back as the
-   gust arrives, then lets it ease past centre and settle. Transform only, so it runs on the
-   compositor and costs the page nothing. */
+/* A light breeze, kept flat: the gust leans each card downwind a touch, then it eases past centre
+   and settles. Rotation only, no 3D, so the prints stay crisp while they move. */
 @keyframes pie-sway {
   0%,
   100% {
-    transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg);
+    transform: rotate(0deg);
   }
   34% {
-    transform: rotateX(var(--sway-rx)) rotateY(var(--sway-ry)) rotateZ(var(--sway-rz));
+    transform: rotate(var(--sway-rz));
   }
   58% {
-    transform: rotateX(calc(var(--sway-rx) * -0.3)) rotateY(calc(var(--sway-ry) * -0.45))
-      rotateZ(calc(var(--sway-rz) * -0.4));
+    transform: rotate(calc(var(--sway-rz) * -0.4));
   }
   80% {
-    transform: rotateX(calc(var(--sway-rx) * 0.1)) rotateY(calc(var(--sway-ry) * 0.12))
-      rotateZ(calc(var(--sway-rz) * 0.1));
+    transform: rotate(calc(var(--sway-rz) * 0.1));
   }
 }
 
@@ -915,49 +909,7 @@ button:focus-visible {
     0 2px 0 #cfc6b3,
     1px 3px 3px rgba(26, 20, 15, 0.14),
     3px 13px 18px -8px rgba(26, 20, 15, 0.38);
-  overflow: hidden;
   transition: box-shadow 300ms ease;
-}
-
-/* Light slides across the print as the card turns in the breeze. It rides the same clock as the
-   sway, and moves with transform only. */
-.pie-polaroid::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -60%;
-  width: 220%;
-  background: linear-gradient(
-    100deg,
-    transparent 36%,
-    rgba(255, 255, 255, 0.34) 48%,
-    rgba(255, 255, 255, 0.1) 54%,
-    transparent 64%
-  );
-  mix-blend-mode: soft-light;
-  pointer-events: none;
-  animation: pie-glint var(--sway-dur) ease-in-out var(--sway-delay) infinite;
-}
-
-@keyframes pie-glint {
-  0%,
-  100% {
-    transform: translateX(-12%);
-  }
-  34% {
-    transform: translateX(14%);
-  }
-  58% {
-    transform: translateX(-4%);
-  }
-}
-
-.pie-frame:hover .pie-polaroid {
-  box-shadow:
-    0 0 0 0.5px rgba(26, 20, 15, 0.08),
-    1px 3px 4px rgba(26, 20, 15, 0.14),
-    4px 18px 26px -8px rgba(26, 20, 15, 0.4);
 }
 
 .pie-photo {
@@ -2044,8 +1996,7 @@ body:has(.studio-root) .skip {
     scroll-behavior: auto;
   }
 
-  .pie-sway,
-  .pie-polaroid::after {
+  .pie-sway {
     animation: none;
   }
 

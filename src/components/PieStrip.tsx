@@ -445,8 +445,6 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
                     // strip repeat the same order, and a full run of cards takes exactly one gust
                     // period, so the wave carries on unbroken where the loop wraps.
                     "--sway-delay": `${(-(index % count) * (GUST_S / count) + hang.swayDelay).toFixed(2)}s`,
-                    "--sway-rx": `${hang.swayRx.toFixed(2)}deg`,
-                    "--sway-ry": `${hang.swayRy.toFixed(2)}deg`,
                     "--sway-rz": `${hang.swayRz.toFixed(2)}deg`,
                   } as React.CSSProperties
                 }
@@ -560,9 +558,7 @@ function hangFor(photo: Photo, next: Photo) {
     flexPhase: between(seed, "flex", 0, Math.PI * 2),
     // A little give-or-take on when the breeze arrives and how hard it pushes this card.
     swayDelay: between(seed, "delay", -0.3, 0.3),
-    swayRx: between(seed, "rx", 1.6, 3),
-    swayRy: between(seed, "ry", 4.5, 7.5),
-    swayRz: between(seed, "rz", 0.9, 1.7),
+    swayRz: between(seed, "rz", 1.1, 2.2),
   };
 }
 
