@@ -147,6 +147,9 @@ export function PieMark({ className = "" }: { className?: string }) {
           <Tubes stroke={style.tubeHalo} tubes={[PIE_TUBE.slice, PIE_TUBE.crust]} />
         </g>
       </g>
+      <g className="pie-tube-off">
+        <Tubes stroke={style.unlitGlass} tubes={SLICE_CRUST} />
+      </g>
       <svg viewBox="0 0 286 320" x="0" y="0" width="286" height="320" overflow="visible" filter={`url(#${glowId})`}>
         <Tubes stroke={`url(#${glassId})`} tubes={[PIE_TUBE.ring]} />
         <g className="pie-flicker">

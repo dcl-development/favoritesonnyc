@@ -32,7 +32,9 @@ export const PIE_NEON = {
   highlightOpacity: 0.55,
   highlightStrokeWidth: 2,
   glintStroke: "#fff",
+  /** Unlit glass when the tube loses fill (shown under lit layers during flicker). */
   flickerStroke: "#2a0408",
+  unlitGlass: "#2a0408",
   glowFlood: [
     { blurScale: 3, color: "#8c0610", opacity: 0.4 },
     { blurScale: 6.5, color: "#c01018", opacity: 0.2 },
@@ -50,6 +52,7 @@ export const PIE_NEON = {
 /** Word signs: pie-style tube/core, tuned for crisper lettering. */
 export const WORD_NEON = {
   tube: NEON_TUBE,
+  unlitGlass: "#2a0408",
   /** Darker rim so thin strokes stay readable in daylight. */
   edge: "#b00810",
   edgeOpacity: 0.92,

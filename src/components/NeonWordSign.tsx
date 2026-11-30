@@ -13,13 +13,36 @@ export type NeonWordSignProps = {
   wordGap?: number;
   filterId: string;
   viewH?: number;
-  /** Indices of letters that get data-flick a and b. */
-  flickerAt?: readonly [number, number];
+  /** Letter index that buzzes on the shared neon flicker schedule (final s on each sign). */
+  flickerAt?: number;
   /** Cursor-tracking tube glint (reservations only). */
   highlight?: boolean;
   /** Extra neon art inside the same viewBox (e.g. holiday decor on gift cards). */
   decor?: ReactNode;
 };
+
+function UnlitLayer({
+  letters,
+  stroke,
+  width,
+}: {
+  letters: PlacedLetter[];
+  stroke: string;
+  width: number;
+}) {
+  return (
+    <g fill="none" stroke={stroke} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round">
+      {letters.map((letter) => (
+        <path
+          key={letter.index}
+          d={letter.d}
+          transform={`translate(${letter.x} 0)`}
+          className="reserve-letter-off"
+        />
+      ))}
+    </g>
+  );
+}
 
 function Layer({
   letters,
@@ -32,7 +55,7 @@ function Layer({
   stroke: string;
   width: number;
   className?: string;
-  flickerAt?: readonly [number, number];
+  flickerAt?: number;
 }) {
   return (
     <g
@@ -50,13 +73,7 @@ function Layer({
           transform={`translate(${letter.x} 0)`}
           className="reserve-letter"
           style={{ ["--i" as string]: letter.index }}
-          data-flick={
-            flickerAt && letter.index === flickerAt[0]
-              ? "a"
-              : flickerAt && letter.index === flickerAt[1]
-                ? "b"
-                : undefined
-          }
+          data-flick={flickerAt !== undefined && letter.index === flickerAt ? "" : undefined}
         />
       ))}
     </g>
@@ -159,6 +176,9 @@ export function NeonWordSign({
         </filter>
       </defs>
       <g className="reserve-tube">
+        <g className="reserve-tube-off" aria-hidden="true">
+          <UnlitLayer letters={letters} stroke={style.unlitGlass} width={style.edgeWidth} />
+        </g>
         <g className="reserve-halo-level">
           <g filter={`url(#${filterId})`}>
             <Layer

@@ -11,9 +11,24 @@ import { PIE_TUBE } from "@/marks/pie-geometry";
  * dark because the tint only multiplies. The pie is measured from the page, so it follows
  * the layout at any size.
  */
+function uniqueLetterPaths(wordEl: Element, selector: string): string {
+  const seen = new Set<string>();
+  const bits: string[] = [];
+  wordEl.querySelectorAll(selector).forEach((node) => {
+    if (!(node instanceof SVGPathElement)) return;
+    const d = node.getAttribute("d");
+    if (!d) return;
+    const transform = node.getAttribute("transform") ?? "";
+    const key = `${transform}\0${d}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    bits.push(transform ? `<path transform="${transform}" d="${d}"/>` : `<path d="${d}"/>`);
+  });
+  return bits.join("");
+}
+
 export function NightVeil() {
   const veil = useRef<HTMLDivElement>(null);
-  const glowRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const node = veil.current;
@@ -58,6 +73,7 @@ export function NightVeil() {
         levels: Lv[],
         color: string,
       ) => {
+        if (!paths) return "";
         const filters = levels
           .map(
             (l, i) =>
@@ -86,14 +102,7 @@ export function NightVeil() {
         if (!wordBox.width) return;
         const svg = wordEl as SVGSVGElement;
         const vb = svg.viewBox.baseVal;
-        const paths = Array.from(wordEl.querySelectorAll("path.reserve-letter"))
-          .map((p) => {
-            const d = p.getAttribute("d");
-            const t = p.getAttribute("transform");
-            if (!d) return "";
-            return t ? `<path transform="${t}" d="${d}"/>` : `<path d="${d}"/>`;
-          })
-          .join("");
+        const paths = uniqueLetterPaths(wordEl, "path.reserve-letter");
         if (!paths) return;
         signs.push((levels, color, tag) =>
           nested(
@@ -120,12 +129,88 @@ export function NightVeil() {
               `<rect width="${w}" height="${h}" fill="#000" mask="url(#m)"/></svg>`,
           ),
         );
-        if (glowRef.current) {
-          const glow = signs.map((draw) => draw(glowLevels, "#ff2a18", "g")).join("");
-          glowRef.current.style.backgroundImage = asImage(
-            `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${glow}</svg>`,
+
+        const glowSvg = (body: string) =>
+          asImage(
+            `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`,
           );
+
+        const steadyEl = home.querySelector<HTMLElement>(".night-glow-steady");
+        const pieFlickerEl = home.querySelector<HTMLElement>(".night-glow-pie-flicker");
+        const letterFlickerEls = home.querySelectorAll<HTMLElement>(".night-glow-letter-flick");
+
+        const steadyParts: string[] = [];
+        if (pieBox && pieBox.width) {
+          const ringPaths = `<path d="${PIE_TUBE.ring.d}"/>`;
+          steadyParts.push(
+            nested(`ps`, pieBox, "0 0 286 320", 286 / pieBox.width, 11 * 1.125, ringPaths, glowLevels, "#ff2a18"),
+          );
+          const flickerPaths = [PIE_TUBE.slice, PIE_TUBE.crust].map((t) => `<path d="${t.d}"/>`).join("");
+          if (pieFlickerEl) {
+            pieFlickerEl.style.backgroundImage = glowSvg(
+              nested(`pf`, pieBox, "0 0 286 320", 286 / pieBox.width, 11 * 1.125, flickerPaths, glowLevels, "#ff2a18"),
+            );
+          }
         }
+
+        wordEls.forEach((wordEl, wordIndex) => {
+          const wordBox = wordEl.getBoundingClientRect();
+          if (!wordBox.width) return;
+          const svg = wordEl as SVGSVGElement;
+          const vb = svg.viewBox.baseVal;
+          const steadyPaths = uniqueLetterPaths(wordEl, "path.reserve-letter:not([data-flick])");
+          if (steadyPaths) {
+            steadyParts.push(
+              nested(
+                `ws${wordIndex}`,
+                wordBox,
+                `${vb.x} ${vb.y} ${vb.width} ${vb.height}`,
+                vb.width / wordBox.width,
+                2.6,
+                steadyPaths,
+                glowLevels,
+                "#ff2a18",
+              ),
+            );
+          }
+        });
+
+        if (steadyEl && steadyParts.length) {
+          steadyEl.style.backgroundImage = glowSvg(steadyParts.join(""));
+        }
+
+        letterFlickerEls.forEach((el) => {
+          const sign = el.dataset.sign;
+          if (!sign) return;
+          const wordEl = home.querySelector(
+            sign === "gift" ? ".home-gift-cards-link .reserve-art" : ".home-reserve-link .reserve-art",
+          );
+          if (!wordEl) {
+            el.style.backgroundImage = "none";
+            return;
+          }
+          const wordBox = wordEl.getBoundingClientRect();
+          if (!wordBox.width) return;
+          const svg = wordEl as SVGSVGElement;
+          const vb = svg.viewBox.baseVal;
+          const paths = uniqueLetterPaths(wordEl, "path.reserve-letter[data-flick]");
+          if (!paths) {
+            el.style.backgroundImage = "none";
+            return;
+          }
+          el.style.backgroundImage = glowSvg(
+            nested(
+              `wl${sign}`,
+              wordBox,
+              `${vb.x} ${vb.y} ${vb.width} ${vb.height}`,
+              vb.width / wordBox.width,
+              2.6,
+              paths,
+              glowLevels,
+              "#ff2a18",
+            ),
+          );
+        });
       }
 
       // The moon: a faint cool wash from the top right, so nothing is ever pitch dark.
@@ -161,7 +246,10 @@ export function NightVeil() {
   return (
     <>
       <div ref={veil} className="night-veil" aria-hidden="true" />
-      <div ref={glowRef} className="night-glow" aria-hidden="true" />
+      <div className="night-glow night-glow-steady" aria-hidden="true" />
+      <div className="night-glow night-glow-pie-flicker" aria-hidden="true" />
+      <div className="night-glow night-glow-letter-flick" data-sign="reserve" aria-hidden="true" />
+      <div className="night-glow night-glow-letter-flick" data-sign="gift" aria-hidden="true" />
     </>
   );
 }
