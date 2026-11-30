@@ -88,7 +88,7 @@ export default async function Home() {
       {photos.length > 0 ? (
         <>
           <StoneBand />
-          <div className="wall-region">
+          <div className="wall-region wall-region-photos">
             <Reveal>
               <PieStrip photos={photos} />
             </Reveal>

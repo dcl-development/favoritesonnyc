@@ -2497,6 +2497,20 @@ body:has(.home) {
   }
 }
 
+/* The photo strip's piece of wall: less air around the strip, and its height rounds to half a
+   course (see wall-align.ts) so up to half a row less bare wall sits between the stone bands. */
+.wall-region-photos {
+  /* The strip has more room under its cards than above its pins on wide screens, and the
+     reverse on phones, so the padding leans the other way to even out what you see. */
+  padding-block: 14px 2px;
+}
+
+@media (max-width: 599px) {
+  .wall-region-photos {
+    padding-block: 0 16px;
+  }
+}
+
 .wall-region-hero {
   /* The sign casts a shadow below it, so the first stone band needs real room under it. The
      region is rounded up to whole block rows, which left anywhere from ~21px to ~70px below the

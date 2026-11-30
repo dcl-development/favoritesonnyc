@@ -71,7 +71,10 @@ export function alignHomeWall(): void {
   const regions = Array.from(home.querySelectorAll<HTMLElement>(".wall-region"));
   for (const region of regions) {
     const natural = wallRegionContentHeight(region);
-    const nextPx = region.classList.contains("wall-region-stack")
+    const halfCourse =
+      region.classList.contains("wall-region-stack") ||
+      region.classList.contains("wall-region-photos");
+    const nextPx = halfCourse
       ? snapStackRegionHeight(natural, course)
       : snapWholeCourses(natural, course);
     const currentPx = Number.parseFloat(getComputedStyle(region).minHeight);
