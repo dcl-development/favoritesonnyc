@@ -9,7 +9,13 @@ import { leaveHub } from "./returnTo";
 
 const TYPES = ["dish", "wine", "pour", "photo", "story", "hours"];
 
-const HUB_SCREEN: Record<string, string> = { dish: "food", wine: "drinks", pour: "drinks", photo: "photos" };
+const HUB_SCREEN: Record<string, string> = {
+  dish: "food",
+  wine: "drinks",
+  pour: "drinks",
+  photo: "photos",
+  hours: "hours",
+};
 
 const QUERY = `{
   "drafts": *[_id in path("drafts.**") && _type in $types]{ _id, _type, name, caption },
@@ -80,7 +86,7 @@ export function Unpublished() {
               padding={3}
               radius={2}
               onClick={() => {
-                // Menu items and photos are fixed in their hub page; hours and story in their form.
+                // Everything but Our Story is fixed on its hub page; Our Story in its form.
                 const screen = HUB_SCREEN[row.type];
                 if (screen) {
                   router.navigate({ screen });

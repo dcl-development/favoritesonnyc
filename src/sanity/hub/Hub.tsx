@@ -26,11 +26,12 @@ import { apiVersion } from "../env";
 import { Tonight } from "./Tonight";
 import { Menu } from "./Menu";
 import { Photos } from "./Photos";
+import { HoursScreen } from "./HoursScreen";
 import { Unpublished } from "./Unpublished";
 import { backOnHub, leaveHub } from "./returnTo";
 import { DRINKS, FOOD } from "./menuData";
 
-const SCREENS = ["tonight", "food", "drinks", "photos"] as const;
+const SCREENS = ["tonight", "food", "drinks", "photos", "hours"] as const;
 type Screen = (typeof SCREENS)[number];
 
 type Task = {
@@ -124,7 +125,8 @@ export function Hub() {
     return () => {
       live = false;
     };
-  }, [client]);
+    // Reload when he comes back to Home, so "Open today" reflects what he just changed.
+  }, [client, screen]);
 
   const open = (to: string) => {
     if (SCREENS.includes(to as Screen)) return show(to as Screen);
@@ -139,6 +141,8 @@ export function Hub() {
           <Tonight onBack={() => show()} />
         ) : screen === "food" ? (
           <Menu title="Food menu" sections={FOOD} onBack={() => show()} />
+        ) : screen === "hours" ? (
+          <HoursScreen onBack={() => show()} />
         ) : screen === "photos" ? (
           <Photos onBack={() => show()} />
         ) : screen === "drinks" ? (
