@@ -31,6 +31,10 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
   const loopWidth = useRef(0);
   const motionRaf = useRef(0);
   const motionLastT = useRef(0);
+  /** Where the drift wants the strip to be, in fractions of a pixel: browsers can round scrollLeft
+      to whole pixels, which swallows a per-frame step of under half a pixel and stalls the drift. */
+  const motionPos = useRef(0);
+  const motionRead = useRef(0);
   const scrollVel = useRef(0);
   const scrollPrev = useRef(0);
   const resumeMotionRef = useRef<() => void>(() => {});
@@ -263,8 +267,18 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
       const blocked = autoBlocked();
       if (!blocked) {
         node.classList.add("is-conveyor");
-        node.scrollLeft += DRIFT_PX_PER_S * dt;
+        // If something else moved the strip (a drag, a wrap), carry on from where it is now.
+        const from =
+          Math.abs(node.scrollLeft - motionRead.current) <= 1.5 ? motionPos.current : node.scrollLeft;
+        motionPos.current = from + DRIFT_PX_PER_S * dt;
+        node.scrollLeft = motionPos.current;
+        motionRead.current = node.scrollLeft;
+        const beforeWrap = node.scrollLeft;
         normalizeLoop();
+        if (node.scrollLeft !== beforeWrap) {
+          motionPos.current = node.scrollLeft;
+          motionRead.current = node.scrollLeft;
+        }
       } else {
         node.classList.remove("is-conveyor");
       }
@@ -320,7 +334,11 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
     };
 
     const onTouch = () => scheduleUserResume();
-    const onWheel = () => scheduleUserResume();
+    // Only a sideways scroll is the visitor moving the strip. Scrolling the page with the pointer
+    // resting over it should not stop the drift.
+    const onWheel = (event: WheelEvent) => {
+      if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) scheduleUserResume();
+    };
 
     node.addEventListener("focusin", onFocusIn);
     node.addEventListener("focusout", onFocusOut);
