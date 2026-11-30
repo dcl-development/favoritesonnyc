@@ -333,7 +333,7 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
           for (const el of f.lines) el.setAttribute("d", path);
           f.shadow?.setAttribute("d", path);
           f.nail?.setAttribute("cy", String(a));
-          f.nailShadow?.setAttribute("cy", String(a + 2.4));
+          f.nailShadow?.setAttribute("cy", String(a + 2));
         }
 
         if (f.hang) {
@@ -569,8 +569,8 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
                 <path className="pie-string-shadow" d={hang.path} transform="translate(0 4)" />
                 <path className="pie-string-line" d={hang.path} />
                 <path className="pie-string-twist" d={hang.path} />
-                <ellipse className="pie-nail-shadow" cx="1.2" cy={hang.leftY + 2.4} rx="3.6" ry="2.6" />
-                <circle cx="0" cy={hang.leftY} r="3.4" fill={`url(#${ids.nail})`} className="pie-nail" />
+                <ellipse className="pie-nail-shadow" cx="1" cy={hang.leftY + 2} rx="2.9" ry="2.1" />
+                <circle cx="0" cy={hang.leftY} r="2.7" fill={`url(#${ids.nail})`} className="pie-nail" />
               </svg>
               <div
                 className="pie-hang"
