@@ -13,7 +13,7 @@ export type NeonWordSignProps = {
   wordGap?: number;
   filterId: string;
   viewH?: number;
-  /** Letter index that buzzes on the shared neon flicker schedule (final s on each sign). */
+  /** Letter index that buzzes on the shared neon flicker schedule. */
   flickerAt?: number;
   /** Cursor-tracking tube glint (reservations only). */
   highlight?: boolean;
@@ -21,12 +21,21 @@ export type NeonWordSignProps = {
   decor?: ReactNode;
 };
 
+function splitLetters(letters: readonly PlacedLetter[], flickerAt?: number) {
+  if (flickerAt === undefined) {
+    return { steady: letters, flicker: null as PlacedLetter | null };
+  }
+  const flicker = letters.find((l) => l.index === flickerAt) ?? null;
+  const steady = letters.filter((l) => l.index !== flickerAt);
+  return { steady, flicker };
+}
+
 function UnlitLayer({
   letters,
   stroke,
   width,
 }: {
-  letters: PlacedLetter[];
+  letters: readonly PlacedLetter[];
   stroke: string;
   width: number;
 }) {
@@ -49,13 +58,11 @@ function Layer({
   stroke,
   width,
   className,
-  flickerAt,
 }: {
-  letters: PlacedLetter[];
+  letters: readonly PlacedLetter[];
   stroke: string;
   width: number;
   className?: string;
-  flickerAt?: number;
 }) {
   return (
     <g
@@ -73,10 +80,49 @@ function Layer({
           transform={`translate(${letter.x} 0)`}
           className="reserve-letter"
           style={{ ["--i" as string]: letter.index }}
-          data-flick={flickerAt !== undefined && letter.index === flickerAt ? "" : undefined}
         />
       ))}
     </g>
+  );
+}
+
+function ScheduledFlickerStack({
+  letter,
+  style,
+  filamentId,
+  filterId,
+  highlight,
+}: {
+  letter: PlacedLetter;
+  style: (typeof WORD_NEON);
+  filamentId: string;
+  filterId: string;
+  highlight: boolean;
+}) {
+  const letters = [letter] as const;
+  return (
+  <g className="reserve-scheduled-flick">
+    <UnlitLayer letters={letters} stroke={style.unlitGlass} width={style.edgeWidth} />
+    <g className="reserve-halo-level">
+      <g filter={`url(#${filterId})`}>
+        <Layer letters={letters} stroke={style.tube} width={style.haloStrokeWidth} />
+      </g>
+    </g>
+    <g opacity={style.edgeOpacity}>
+      <Layer letters={letters} stroke={style.edge} width={style.edgeWidth} />
+    </g>
+    <Layer letters={letters} stroke={style.tube} width={style.tubeWidth} />
+    <g className="reserve-core">
+      <Layer letters={letters} stroke={`url(#${filamentId})`} width={style.coreWidth} />
+    </g>
+    {highlight ? (
+      <g className="reserve-highlight">
+        <g transform="translate(-0.5 -0.5)" opacity={style.highlightOpacity}>
+          <Layer letters={letters} stroke={NEON_HIGHLIGHT} width={style.highlightWidth} />
+        </g>
+      </g>
+    ) : null}
+  </g>
   );
 }
 
@@ -90,6 +136,7 @@ export function NeonWordSign({
   decor,
 }: NeonWordSignProps) {
   const { letters, width, viewW } = placeNeonText(segments, wordGap);
+  const { steady, flicker } = splitLetters(letters, flickerAt);
   const filamentId = `${filterId}-filament`;
   const style = WORD_NEON;
 
@@ -176,52 +223,37 @@ export function NeonWordSign({
         </filter>
       </defs>
       <g className="reserve-tube">
-        <g className="reserve-tube-off" aria-hidden="true">
-          <UnlitLayer letters={letters} stroke={style.unlitGlass} width={style.edgeWidth} />
-        </g>
-        <g className="reserve-halo-level">
-          <g filter={`url(#${filterId})`}>
-            <Layer
-              letters={letters}
-              stroke={style.tube}
-              width={style.haloStrokeWidth}
-              flickerAt={flickerAt}
-            />
-          </g>
-        </g>
-        <g opacity={style.edgeOpacity}>
-          <Layer
-            letters={letters}
-            stroke={style.edge}
-            width={style.edgeWidth}
-            flickerAt={flickerAt}
-          />
-        </g>
-        <Layer
-          letters={letters}
-          stroke={style.tube}
-          width={style.tubeWidth}
-          flickerAt={flickerAt}
-        />
-        <g className="reserve-core">
-          <Layer
-            letters={letters}
-            stroke={`url(#${filamentId})`}
-            width={style.coreWidth}
-            flickerAt={flickerAt}
-          />
-        </g>
-        {highlight ? (
-          <g className="reserve-highlight">
-            <g transform="translate(-0.5 -0.5)" opacity={style.highlightOpacity}>
-              <Layer
-                letters={letters}
-                stroke={NEON_HIGHLIGHT}
-                width={style.highlightWidth}
-                flickerAt={flickerAt}
-              />
+        {steady.length > 0 ? (
+          <>
+            <g className="reserve-halo-level">
+              <g filter={`url(#${filterId})`}>
+                <Layer letters={steady} stroke={style.tube} width={style.haloStrokeWidth} />
+              </g>
             </g>
-          </g>
+            <g opacity={style.edgeOpacity}>
+              <Layer letters={steady} stroke={style.edge} width={style.edgeWidth} />
+            </g>
+            <Layer letters={steady} stroke={style.tube} width={style.tubeWidth} />
+            <g className="reserve-core">
+              <Layer letters={steady} stroke={`url(#${filamentId})`} width={style.coreWidth} />
+            </g>
+            {highlight ? (
+              <g className="reserve-highlight">
+                <g transform="translate(-0.5 -0.5)" opacity={style.highlightOpacity}>
+                  <Layer letters={steady} stroke={NEON_HIGHLIGHT} width={style.highlightWidth} />
+                </g>
+              </g>
+            ) : null}
+          </>
+        ) : null}
+        {flicker ? (
+          <ScheduledFlickerStack
+            letter={flicker}
+            style={style}
+            filamentId={filamentId}
+            filterId={filterId}
+            highlight={highlight}
+          />
         ) : null}
         {decor}
       </g>

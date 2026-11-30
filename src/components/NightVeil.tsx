@@ -27,6 +27,23 @@ function uniqueLetterPaths(wordEl: Element, selector: string): string {
   return bits.join("");
 }
 
+function letterPathsByStack(wordEl: Element, scheduled: boolean): string {
+  const seen = new Set<string>();
+  const bits: string[] = [];
+  wordEl.querySelectorAll("path.reserve-letter").forEach((node) => {
+    if (!(node instanceof SVGPathElement)) return;
+    if (Boolean(node.closest(".reserve-scheduled-flick")) !== scheduled) return;
+    const d = node.getAttribute("d");
+    if (!d) return;
+    const transform = node.getAttribute("transform") ?? "";
+    const key = `${transform}\0${d}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    bits.push(transform ? `<path transform="${transform}" d="${d}"/>` : `<path d="${d}"/>`);
+  });
+  return bits.join("");
+}
+
 export function NightVeil() {
   const veil = useRef<HTMLDivElement>(null);
 
@@ -158,7 +175,7 @@ export function NightVeil() {
           if (!wordBox.width) return;
           const svg = wordEl as SVGSVGElement;
           const vb = svg.viewBox.baseVal;
-          const steadyPaths = uniqueLetterPaths(wordEl, "path.reserve-letter:not([data-flick])");
+          const steadyPaths = letterPathsByStack(wordEl, false);
           if (steadyPaths) {
             steadyParts.push(
               nested(
@@ -193,7 +210,7 @@ export function NightVeil() {
           if (!wordBox.width) return;
           const svg = wordEl as SVGSVGElement;
           const vb = svg.viewBox.baseVal;
-          const paths = uniqueLetterPaths(wordEl, "path.reserve-letter[data-flick]");
+          const paths = letterPathsByStack(wordEl, true);
           if (!paths) {
             el.style.backgroundImage = "none";
             return;

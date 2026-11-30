@@ -19,7 +19,7 @@ export function ReserveSign() {
     <NeonWordSign
       segments={["reservations"]}
       filterId="reserve-halo"
-      flickerAt={11}
+      flickerAt={2}
       highlight
     />
   );
