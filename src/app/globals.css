@@ -716,6 +716,12 @@ button:focus-visible {
   margin-top: 0;
 }
 
+/* The photos need little air around them: the pins and the shadow under the cards are the only
+   things that reach outside the strip. */
+.wall-region:has(.pie-strip) {
+  padding-block: 6px;
+}
+
 .pie-strip:active {
   cursor: grabbing;
 }
@@ -725,7 +731,7 @@ button:focus-visible {
      two or three photos at once; from about 600px up they are full size. */
   --pw: clamp(5.5rem, 25vw - 10px, 13.5rem);
   --pie-pad: clamp(0.75rem, 5.5vw - 0.6rem, 2.5rem);
-  --pie-extra: 7.75rem;
+  --pie-extra: 6.3rem;
   display: flex;
   width: max-content;
   margin: 0;
@@ -736,10 +742,10 @@ button:focus-visible {
 /* One span of string with one polaroid on it. Slides butt together so the string is unbroken. */
 .pie-frame {
   /* Room above the string for the pin handles, which stand up past it. */
-  --string-top: 22px;
+  --string-top: 6px;
   position: relative;
   width: calc(var(--pw) + var(--pie-pad) * 2);
-  height: calc(var(--pw) + var(--pie-extra) + 22px);
+  height: calc(var(--pw) + var(--pie-extra) + var(--string-top));
   flex: none;
   scroll-snap-align: start;
   scroll-snap-stop: normal;
