@@ -657,6 +657,15 @@ function nailY(photo: Photo) {
   return between(photo.src, "nail", 8, 20);
 }
 
+/**
+ * Each photo's resting angle is "random but permanent": it comes from a hash of the photo's own
+ * address, so a photo always hangs the same way (on every visit, device and reload, and wherever
+ * it sits in the order). This string is mixed into that hash. Change it to deal a new set of
+ * angles; the current one was picked by trying a few thousand and keeping the set where
+ * neighbours differ clearly, nothing is extreme and left and right are balanced.
+ */
+const ANGLE_SEED = "s970";
+
 function hangFor(photo: Photo, next: Photo) {
   const seed = photo.src;
   const a = nailY(photo);
@@ -674,7 +683,9 @@ function hangFor(photo: Photo, next: Photo) {
 
   // Rest angle: mostly hashed per photo (irregular), with a small nod to the string slope.
   const tilt =
-    between(seed, "tilt", -9, 9) + slope * 0.22 + between(seed, "nudge", -2.2, 2.2);
+    between(seed, "tilt" + ANGLE_SEED, -9, 9) +
+    slope * 0.22 +
+    between(seed, "nudge" + ANGLE_SEED, -2.2, 2.2);
 
   return {
     path,
