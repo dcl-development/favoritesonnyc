@@ -9,6 +9,8 @@ import { leaveHub } from "./returnTo";
 
 const TYPES = ["dish", "wine", "pour", "photo", "story", "hours"];
 
+const HUB_SCREEN: Record<string, string> = { dish: "food", wine: "drinks", pour: "drinks", photo: "photos" };
+
 const QUERY = `{
   "drafts": *[_id in path("drafts.**") && _type in $types]{ _id, _type, name, caption },
   "live": *[!(_id in path("drafts.**")) && _type in $types]._id
@@ -78,6 +80,13 @@ export function Unpublished() {
               padding={3}
               radius={2}
               onClick={() => {
+                // Menu items and photos are fixed in their hub page; hours and story in their form.
+                const screen = HUB_SCREEN[row.type];
+                if (screen) {
+                  router.navigate({ screen });
+                  window.scrollTo(0, 0);
+                  return;
+                }
                 leaveHub();
                 router.navigateIntent("edit", { id: row.id, type: row.type });
               }}

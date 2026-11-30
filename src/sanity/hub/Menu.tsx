@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
 import { useClient } from "sanity";
-import { useRouter } from "sanity/router";
 import { Badge, Box, Button, Card, Flex, Spinner, Stack, Text } from "@sanity/ui";
 import { useToast } from "@sanity/ui/toast";
 import { AddIcon } from "@sanity/icons/Add";
@@ -8,16 +7,16 @@ import { ArrowLeftIcon } from "@sanity/icons/ArrowLeft";
 import { ChevronDownIcon } from "@sanity/icons/ChevronDown";
 import { ChevronUpIcon } from "@sanity/icons/ChevronUp";
 import { apiVersion } from "../env";
-import { leaveHub } from "./returnTo";
+import { ItemSheet } from "./ItemSheet";
 import { ITEMS_QUERY, mergeItems, patchAll, sortItems, type Item, type Section } from "./menuData";
 
 function ItemBadges({ item }: { item: Item }) {
   return (
     <Flex gap={2} wrap="wrap">
       {!item.published ? (
-        <Badge tone="caution">Not on the site yet, press Publish</Badge>
+        <Badge tone="caution">Not on the site yet, tap and Save</Badge>
       ) : item.hasDraft ? (
-        <Badge tone="caution">Changes not published</Badge>
+        <Badge tone="caution">Changes not on the site, tap and Save</Badge>
       ) : null}
       {item.status === "off" ? <Badge>Hidden</Badge> : null}
     </Flex>
@@ -25,21 +24,19 @@ function ItemBadges({ item }: { item: Item }) {
 }
 
 export function Menu({
-  screen,
   title,
   sections,
   onBack,
 }: {
-  screen: string;
   title: string;
   sections: Section[];
   onBack: () => void;
 }) {
   const client = useClient({ apiVersion });
-  const router = useRouter();
   const toast = useToast();
   const [items, setItems] = useState<Item[] | null>(null);
   const [moving, setMoving] = useState(false);
+  const [sheet, setSheet] = useState<{ item: Item | null; section: Section } | null>(null);
 
   const load = useCallback(
     () =>
@@ -61,16 +58,17 @@ export function Menu({
     sortItems((items ?? []).filter((it) => it.type === section.type && it.section === section.section));
 
   const edit = (item: Item) => {
-    leaveHub(screen);
-    router.navigateIntent("edit", { id: item.id, type: item.type });
+    const section = sections.find((s) => s.type === item.type && s.section === item.section);
+    if (section) setSheet({ item, section });
   };
 
-  const add = (section: Section) => {
-    const rows = rowsFor(section);
-    const order = rows.length ? Math.max(...rows.map((r) => r.order)) + 1 : 0;
-    leaveHub(screen);
-    // The payload fills the template's `order` parameter, so new items land at the bottom.
-    router.navigateIntent("create", [{ type: section.type, template: section.template }, { order }]);
+  const add = (section: Section) => setSheet({ item: null, section });
+
+  /** Bottom of a section (by key), among items of the open sheet's type. */
+  const nextOrder = (key: string) => {
+    const type = sheet?.section.type;
+    const rows = (items ?? []).filter((it) => it.type === type && it.section === key);
+    return rows.length ? Math.max(...rows.map((r) => r.order)) + 1 : 0;
   };
 
   const move = async (section: Section, index: number, by: -1 | 1) => {
@@ -110,8 +108,8 @@ export function Menu({
           {title}
         </Text>
         <Text size={1} muted>
-          Tap an item to change it, then press Publish. Use the arrows to move it up or down the
-          menu; that saves right away.
+          Tap an item to change it. Arrows move it up or down. Everything saves straight to the
+          site.
         </Text>
       </Stack>
 
@@ -192,6 +190,21 @@ export function Menu({
           );
         })
       )}
+
+      {sheet ? (
+        <ItemSheet
+          key={sheet.item?.id ?? `new-${sheet.section.template}`}
+          item={sheet.item}
+          section={sheet.section}
+          sections={sections.filter((s) => s.type === sheet.section.type)}
+          nextOrder={nextOrder}
+          onClose={() => setSheet(null)}
+          onSaved={() => {
+            setSheet(null);
+            void load();
+          }}
+        />
+      ) : null}
     </Stack>
   );
 }

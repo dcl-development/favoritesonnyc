@@ -138,11 +138,11 @@ export function Hub() {
         {screen === "tonight" ? (
           <Tonight onBack={() => show()} />
         ) : screen === "food" ? (
-          <Menu screen="food" title="Food menu" sections={FOOD} onBack={() => show()} />
+          <Menu title="Food menu" sections={FOOD} onBack={() => show()} />
         ) : screen === "photos" ? (
           <Photos onBack={() => show()} />
         ) : screen === "drinks" ? (
-          <Menu screen="drinks" title="Wine & drinks" sections={DRINKS} onBack={() => show()} />
+          <Menu title="Wine & drinks" sections={DRINKS} onBack={() => show()} />
         ) : (
           <Stack gap={5}>
             <Flex align="center" justify="space-between" gap={3} wrap="wrap">

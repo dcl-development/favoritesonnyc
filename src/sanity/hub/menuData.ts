@@ -21,7 +21,7 @@ export const DRINKS: Section[] = [
   { type: "pour", section: "beers", title: "Beer", template: "pour-beers" },
 ];
 
-type Doc = {
+export type Doc = {
   _id: string;
   _type: MenuType;
   name?: string;
@@ -29,8 +29,12 @@ type Doc = {
   status?: "on" | "off";
   order?: number;
   price?: string;
-  glass?: string;
-  bottle?: string;
+  glass?: number;
+  bottle?: number;
+  detail?: string;
+  nuts?: boolean;
+  meta?: string;
+  note?: string;
 };
 
 /** One menu item, with its live copy and unpublished edit (if any) folded together. */
@@ -47,10 +51,12 @@ export type Item = {
   status: "on" | "off";
   published: boolean;
   hasDraft: boolean;
+  /** The newest copy's editable fields, for the edit sheet. */
+  doc: Doc;
 };
 
 export const ITEMS_QUERY = `*[_type in ["dish", "wine", "pour"]]{
-  _id, _type, name, section, status, order, price, glass, bottle
+  _id, _type, name, section, status, order, price, glass, bottle, detail, nuts, meta, note
 }`;
 
 function priceOf(doc: Doc) {
@@ -83,6 +89,7 @@ export function mergeItems(docs: Doc[]): Item[] {
       status: doc.status ?? "on",
       published: Boolean(live),
       hasDraft: Boolean(draft),
+      doc,
     };
   });
 }
@@ -94,12 +101,16 @@ export function sortItems(items: Item[]) {
 /** Set fields on every copy of an item (live and unpublished), so a later Publish can't undo it. */
 export function patchAll(
   client: SanityClient,
-  changes: { item: Pick<Item, "id" | "published" | "hasDraft">; set: Record<string, unknown> }[],
+  changes: {
+    item: Pick<Item, "id" | "published" | "hasDraft">;
+    set: Record<string, unknown>;
+    unset?: string[];
+  }[],
 ) {
   const tx = client.transaction();
-  for (const { item, set } of changes) {
-    if (item.published) tx.patch(item.id, (p) => p.set(set));
-    if (item.hasDraft) tx.patch(`drafts.${item.id}`, (p) => p.set(set));
+  for (const { item, set, unset = [] } of changes) {
+    if (item.published) tx.patch(item.id, (p) => p.set(set).unset(unset));
+    if (item.hasDraft) tx.patch(`drafts.${item.id}`, (p) => p.set(set).unset(unset));
   }
   return tx.commit();
 }

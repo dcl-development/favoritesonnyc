@@ -13,9 +13,7 @@ const DAYS = [
   ["sunday", "Sunday"],
 ] as const;
 
-const WEEKLY_REMINDER = "Google, Toast and other listings don’t change from here. Update them too.";
-const SPECIAL_REMINDER =
-  "Also block these days in Toast so nobody can book, and add them to Google as special hours.";
+const SPECIAL_REMINDER = "Block them in Toast too, and add them to Google.";
 
 type Day = { closed?: boolean; opens?: string; closes?: string };
 type Special = Day & { _key?: string; date?: string; until?: string; note?: string };
@@ -96,7 +94,6 @@ export const hours = defineType({
     {
       name: "weekly",
       title: "Weekly hours",
-      description: `Your usual week. ${WEEKLY_REMINDER}`,
     },
   ],
   fields: [
@@ -105,7 +102,7 @@ export const hours = defineType({
       name: "specialDates",
       title: "Special dates",
       type: "array",
-      description: `Holidays, days off, or different hours. These replace the weekly hours on those days, and drop off the site after they pass. ${SPECIAL_REMINDER}`,
+      description: `Holidays or days off. ${SPECIAL_REMINDER}`,
       of: [
         defineArrayMember({
           name: "specialDate",
@@ -124,14 +121,12 @@ export const hours = defineType({
               name: "until",
               title: "Until (optional)",
               type: "date",
-              description: "Only for more than one day in a row. Leave empty for a single day.",
             }),
             ...timeFields,
             defineField({
               name: "note",
               title: "Note",
               type: "string",
-              description: "Up to 25 characters, so it fits on the sign.",
               validation: (rule) =>
                 rule.max(25).error("Keep it to 25 characters so it fits on the sign."),
             }),
