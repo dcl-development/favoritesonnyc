@@ -741,12 +741,12 @@ export type Pour = {
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  status?: "on" | "off";
   name?: string;
   detail?: string;
   price?: string;
   section?: "cocktails" | "beers";
   order?: number;
+  status?: "on" | "off";
 };
 
 export type Wine = {
@@ -755,7 +755,6 @@ export type Wine = {
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  status?: "on" | "off";
   name?: string;
   meta?: string;
   note?: string;
@@ -763,6 +762,7 @@ export type Wine = {
   bottle?: number;
   section?: "sparkling" | "white" | "red" | "sweet";
   order?: number;
+  status?: "on" | "off";
 };
 
 export type Dish = {
@@ -771,13 +771,13 @@ export type Dish = {
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  status?: "on" | "off";
   name?: string;
   detail?: string;
   price?: string;
   section?: "smallPlates" | "redPies" | "whitePies" | "desserts";
   nuts?: boolean;
   order?: number;
+  status?: "on" | "off";
 };
 
 export type SanityImagePaletteSwatch = {
@@ -1644,12 +1644,14 @@ export type HOURS_QUERY_RESULT =
 
 // Source: src/sanity/lib/queries.ts
 // Variable: PHOTOS_QUERY
-// Query: *[_type == "photo" && defined(image.asset)] | order(order asc) {    _id,    caption,    alt,    "src": image.asset->url  }
+// Query: *[_type == "photo" && defined(image.asset)] | order(order asc) {    _id,    caption,    alt,    "src": image.asset->url,    "width": image.asset->metadata.dimensions.width,    "height": image.asset->metadata.dimensions.height  }
 export type PHOTOS_QUERY_RESULT = Array<{
   _id: string;
   caption: string | null;
   alt: string | null;
   src: string | null;
+  width: number | null;
+  height: number | null;
 }>;
 
 // Query TypeMap
@@ -1660,7 +1662,7 @@ declare global {
     '*[_type == "pour" && status != "off"] | order(order asc, name asc) {\n    _id, name, detail, price, section, status\n  }': POURS_QUERY_RESULT;
     '*[_id == "story"][0]{\n    text,\n    image {\n      alt,\n      crop,\n      hotspot,\n      asset\n    }\n  }': STORY_QUERY_RESULT;
     '*[_id == "hours"][0]{\n    monday, tuesday, wednesday, thursday, friday, saturday, sunday,\n    specialDates[]{ date, until, closed, opens, closes, note }\n  }': HOURS_QUERY_RESULT;
-    '*[_type == "photo" && defined(image.asset)] | order(order asc) {\n    _id,\n    caption,\n    alt,\n    "src": image.asset->url\n  }': PHOTOS_QUERY_RESULT;
+    '*[_type == "photo" && defined(image.asset)] | order(order asc) {\n    _id,\n    caption,\n    alt,\n    "src": image.asset->url,\n    "width": image.asset->metadata.dimensions.width,\n    "height": image.asset->metadata.dimensions.height\n  }': PHOTOS_QUERY_RESULT;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

@@ -387,7 +387,12 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
       onPointerCancel={endDrag}
     >
       <SceneDefs ids={ids} />
-      <ul className="pie-track">
+      <ul
+        className="pie-track"
+        style={
+          { "--pie-tall": `calc(var(--pw) / ${tallestRatio(photos).toFixed(4)})` } as React.CSSProperties
+        }
+      >
         {loopPhotos.map((photo, index) => {
           const next = loopPhotos[(index + 1) % loopPhotos.length];
           const hang = hangFor(photo, next);
@@ -441,7 +446,10 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
                 <div className="pie-sway">
                   <Clothespin ids={ids} />
                   <figure className="pie-polaroid">
-                    <div className="pie-photo">
+                    <div
+                      className="pie-photo"
+                      style={{ "--ratio": ratioOf(photo).toFixed(4) } as React.CSSProperties}
+                    >
                       {isSanityImageSrc(photo.src) ? (
                         <SanityImage {...shared} />
                       ) : (
@@ -466,6 +474,20 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
    sagging to the next nail. The polaroid is clipped somewhere along the sag, so it tips with
    the string at that point, plus a little wobble of its own. Everything comes from a hash of
    the photo, so a photo always hangs the same way and server and client agree. */
+
+/** Photos keep their own shape, within limits so a panorama or a sliver stays a sensible card. */
+const MIN_RATIO = 0.6;
+const MAX_RATIO = 1.8;
+
+function ratioOf(photo: Photo) {
+  const ratio = photo.ratio && Number.isFinite(photo.ratio) ? photo.ratio : 1;
+  return Math.min(MAX_RATIO, Math.max(MIN_RATIO, ratio));
+}
+
+/** The tallest card sets the strip's height; shorter ones just hang with more air below. */
+function tallestRatio(photos: Photo[]) {
+  return photos.reduce((lowest, photo) => Math.min(lowest, ratioOf(photo)), MAX_RATIO);
+}
 
 /** Slide width in SVG units. The SVG stretches to the real slide width. */
 const SLOT = 300;

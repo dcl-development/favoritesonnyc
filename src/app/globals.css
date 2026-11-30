@@ -739,7 +739,7 @@ button:focus-visible {
   --string-top: 22px;
   position: relative;
   width: calc(var(--pw) + var(--pie-pad) * 2);
-  height: calc(var(--pw) + var(--pie-extra) + 22px);
+  height: calc(var(--pie-tall, var(--pw)) + var(--pie-extra) + 22px);
   flex: none;
   scroll-snap-align: start;
   scroll-snap-stop: normal;
@@ -913,7 +913,8 @@ button:focus-visible {
 
 .pie-photo {
   position: relative;
-  aspect-ratio: 1;
+  /* Each print is the shape of its photo (width over height), so polaroids differ in height. */
+  aspect-ratio: var(--ratio, 1);
   overflow: hidden;
   background: #2a2420;
 }

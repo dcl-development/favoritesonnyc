@@ -214,7 +214,9 @@ export async function getPhotos(): Promise<Photo[]> {
       // Label is optional (Danny adds photos from his phone). Alt falls back to the label.
       const label = photo.caption?.trim() ?? "";
       const alt = photo.alt?.trim() || (label ? `${label} at Favorite Son` : "Photo at Favorite Son");
-      return [{ src: photo.src, alt, label }];
+      const { width, height } = photo;
+      const ratio = width && height ? width / height : undefined;
+      return [{ src: photo.src, alt, label, ratio }];
     });
   } catch {
     return [];

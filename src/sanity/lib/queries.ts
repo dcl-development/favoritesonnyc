@@ -42,6 +42,8 @@ export const PHOTOS_QUERY = defineQuery(
     _id,
     caption,
     alt,
-    "src": image.asset->url
+    "src": image.asset->url,
+    "width": image.asset->metadata.dimensions.width,
+    "height": image.asset->metadata.dimensions.height
   }`,
 );

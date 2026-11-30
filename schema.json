@@ -3209,23 +3209,6 @@
           "type": "string"
         }
       },
-      "status": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "union",
-          "of": [
-            {
-              "type": "string",
-              "value": "on"
-            },
-            {
-              "type": "string",
-              "value": "off"
-            }
-          ]
-        },
-        "optional": true
-      },
       "name": {
         "type": "objectAttribute",
         "value": {
@@ -3270,6 +3253,23 @@
           "type": "number"
         },
         "optional": true
+      },
+      "status": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "union",
+          "of": [
+            {
+              "type": "string",
+              "value": "on"
+            },
+            {
+              "type": "string",
+              "value": "off"
+            }
+          ]
+        },
+        "optional": true
       }
     }
   },
@@ -3307,23 +3307,6 @@
         "value": {
           "type": "string"
         }
-      },
-      "status": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "union",
-          "of": [
-            {
-              "type": "string",
-              "value": "on"
-            },
-            {
-              "type": "string",
-              "value": "off"
-            }
-          ]
-        },
-        "optional": true
       },
       "name": {
         "type": "objectAttribute",
@@ -3391,6 +3374,23 @@
           "type": "number"
         },
         "optional": true
+      },
+      "status": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "union",
+          "of": [
+            {
+              "type": "string",
+              "value": "on"
+            },
+            {
+              "type": "string",
+              "value": "off"
+            }
+          ]
+        },
+        "optional": true
       }
     }
   },
@@ -3428,23 +3428,6 @@
         "value": {
           "type": "string"
         }
-      },
-      "status": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "union",
-          "of": [
-            {
-              "type": "string",
-              "value": "on"
-            },
-            {
-              "type": "string",
-              "value": "off"
-            }
-          ]
-        },
-        "optional": true
       },
       "name": {
         "type": "objectAttribute",
@@ -3503,6 +3486,23 @@
         "type": "objectAttribute",
         "value": {
           "type": "number"
+        },
+        "optional": true
+      },
+      "status": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "union",
+          "of": [
+            {
+              "type": "string",
+              "value": "on"
+            },
+            {
+              "type": "string",
+              "value": "off"
+            }
+          ]
         },
         "optional": true
       }
