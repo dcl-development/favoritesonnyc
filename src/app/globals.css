@@ -1047,6 +1047,11 @@ button:focus-visible {
   text-wrap: balance;
 }
 
+.footer-links {
+  display: flex;
+  gap: 1rem;
+}
+
 .home-foot {
   width: min(100% - 1rem, 36rem);
   margin: 0.75rem auto 2.5rem;

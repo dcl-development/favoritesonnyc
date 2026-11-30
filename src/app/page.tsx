@@ -10,7 +10,7 @@ import { Reveal } from "@/components/Reveal";
 import { SignStrips } from "@/components/SignStrips";
 import { StoneBand } from "@/components/StoneBand";
 import { WallAlign } from "@/components/WallAlign";
-import { nav, restaurant } from "@/content/site";
+import { menuLink, restaurant } from "@/content/site";
 import { getPhotos } from "@/lib/cms";
 
 export const metadata: Metadata = {
@@ -32,13 +32,11 @@ export default async function Home() {
       <div className="wall-region wall-region-stack">
         <div className="home-stack">
         <nav className="home-pages" aria-label="pages">
-          {nav.map((item) => (
-            <Link key={item.href} href={item.href}>
-              <span aria-hidden="true">[ </span>
-              <span className="home-label">{item.label}</span>
-              <span aria-hidden="true"> ]</span>
-            </Link>
-          ))}
+          <Link href={menuLink.href}>
+            <span aria-hidden="true">[ </span>
+            <span className="home-label">{menuLink.label}</span>
+            <span aria-hidden="true"> ]</span>
+          </Link>
         </nav>
         <div className="home-reserve">
           <a
