@@ -15,22 +15,6 @@ export const dish = defineType({
   icon: LemonIcon,
   fields: [
     defineField({
-      name: "status",
-      title: "Available tonight?",
-      type: "string",
-      description:
-        "Don't show keeps the item here; delete it if it's off the menu for good.",
-      options: {
-        list: [
-          { title: "Yes — show on the menu", value: "on" },
-          { title: "No — don't show on the menu", value: "off" },
-        ],
-        layout: "radio",
-      },
-      initialValue: "on",
-      validation: (rule) => rule.required(),
-    }),
-    defineField({
       name: "name",
       title: "Name",
       type: "string",
@@ -80,6 +64,21 @@ export const dish = defineType({
       // Set by the up/down arrows in the hub, so it stays out of the form.
       hidden: true,
       validation: (rule) => rule.required().integer(),
+    }),
+    defineField({
+      name: "status",
+      title: "Available?",
+      type: "string",
+      description: "No hides it from the site but keeps it here for later.",
+      options: {
+        list: [
+          { title: "Yes — show on the menu", value: "on" },
+          { title: "No — don't show on the menu", value: "off" },
+        ],
+        layout: "radio",
+      },
+      initialValue: "on",
+      validation: (rule) => rule.required(),
     }),
   ],
   orderings: [
