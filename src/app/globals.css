@@ -1047,6 +1047,11 @@ button:focus-visible {
   text-wrap: balance;
 }
 
+.footer-links {
+  display: flex;
+  gap: 1rem;
+}
+
 .home-foot {
   width: min(100% - 1rem, 36rem);
   margin: 0.75rem auto 2.5rem;
@@ -2053,6 +2058,7 @@ body:has(dialog.notice[open]) {
       .pie-flicker,
       .pie-glint,
       .pie-halo,
+      .home-menu-link,
       .home-reserve-link,
       .home-gift-cards-link,
       .reserve-tube-off
@@ -2108,6 +2114,20 @@ body:has(dialog.notice[open]) {
 }
 
 /* Neon word signs (reservations, gift cards): shared tube rendering. */
+.home-menu {
+  display: flex;
+  justify-content: center;
+}
+
+.home-menu-link {
+  height: calc(min(20rem, 84vw) * 40 / var(--neon-reserve-view-w, 188.2));
+  width: calc(
+    min(20rem, 84vw) * var(--neon-view-w, 140) / var(--neon-reserve-view-w, 188.2)
+  );
+  text-decoration: none;
+}
+
+.home-menu-link,
 .home-reserve-link,
 .home-gift-cards-link {
   position: relative;
@@ -2138,6 +2158,7 @@ body:has(dialog.notice[open]) {
   overflow: visible;
 }
 
+.home-menu-link:focus-visible,
 .home-reserve-link:focus-visible,
 .home-gift-cards-link:focus-visible {
   outline: 2px dashed var(--ink);
@@ -2147,6 +2168,8 @@ body:has(dialog.notice[open]) {
 /* On hover a flicker ripples through the word: each letter keeps its normal glow until its
    turn, then stutters briefly and settles. Nothing ever switches off first (no fill-mode, so
    a letter that is waiting for its turn is untouched). */
+.home-menu-link:hover .reserve-letter:not(.reserve-worn-tube),
+.home-menu-link:focus-visible .reserve-letter:not(.reserve-worn-tube),
 .home-reserve-link:hover .reserve-letter:not(.reserve-worn-tube),
 .home-reserve-link:focus-visible .reserve-letter:not(.reserve-worn-tube),
 .home-gift-cards-link:hover .reserve-letter:not(.reserve-worn-tube),
@@ -2200,6 +2223,7 @@ body:has(dialog.notice[open]) {
   .sign-lamp-btn:focus-visible .sign-lamp-art,
   .pie-halo,
   .reserve-letter,
+  .home-menu-link,
   .home-reserve-link,
   .home-gift-cards-link,
   .reserve-tube-off,
