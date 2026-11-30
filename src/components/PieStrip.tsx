@@ -26,7 +26,6 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
     pointer: number;
   } | null>(null);
   const inView = useRef(false);
-  const hoverPaused = useRef(false);
   const userPaused = useRef(false);
   const resumeTimer = useRef(0);
   const loopWidth = useRef(0);
@@ -187,7 +186,6 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
     };
 
     const autoBlocked = () =>
-      hoverPaused.current ||
       userPaused.current ||
       document.hidden ||
       !inView.current ||
@@ -271,7 +269,7 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
         node.classList.remove("is-conveyor");
       }
 
-      // Keep string flex in sync even while paused (hover / drag), from scroll nudges.
+      // Keep string flex in sync even while paused (drag / focus), from scroll nudges.
 
       const delta = node.scrollLeft - scrollPrev.current;
       scrollVel.current = scrollVel.current * 0.82 + (delta / Math.max(dt, 0.001)) * 0.18;
@@ -312,15 +310,8 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
     };
     document.addEventListener("visibilitychange", onVisibility);
 
-    const onEnter = () => {
-      hoverPaused.current = true;
-    };
-    const onLeave = () => {
-      hoverPaused.current = false;
-      scheduleUserResume();
-    };
-
     const onFocusIn = () => {
+      if (!node.matches(":focus-visible")) return;
       userPaused.current = true;
     };
     const onFocusOut = (event: FocusEvent) => {
@@ -331,8 +322,6 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
     const onTouch = () => scheduleUserResume();
     const onWheel = () => scheduleUserResume();
 
-    node.addEventListener("mouseenter", onEnter);
-    node.addEventListener("mouseleave", onLeave);
     node.addEventListener("focusin", onFocusIn);
     node.addEventListener("focusout", onFocusOut);
     node.addEventListener("touchstart", onTouch, { passive: true });
@@ -357,8 +346,6 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
       stopMotion();
       observer.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
-      node.removeEventListener("mouseenter", onEnter);
-      node.removeEventListener("mouseleave", onLeave);
       node.removeEventListener("focusin", onFocusIn);
       node.removeEventListener("focusout", onFocusOut);
       node.removeEventListener("touchstart", onTouch);
@@ -475,9 +462,9 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
    the string at that point, plus a little wobble of its own. Everything comes from a hash of
    the photo, so a photo always hangs the same way and server and client agree. */
 
-/** Photos keep their own shape, within limits so a panorama or a sliver stays a sensible card. */
-const MIN_RATIO = 0.6;
-const MAX_RATIO = 1.8;
+/** Photos keep their own shape, but never wider than 4:3 or taller than 3:4. */
+const MIN_RATIO = 3 / 4;
+const MAX_RATIO = 4 / 3;
 
 function ratioOf(photo: Photo) {
   const ratio = photo.ratio && Number.isFinite(photo.ratio) ? photo.ratio : 1;
