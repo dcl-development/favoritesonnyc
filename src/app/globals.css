@@ -228,9 +228,8 @@ button:focus-visible {
 }
 
 .pie-flicker {
-  animation: pie-flicker 11.3s step-end infinite;
-  /* First burst (72.94% in) lands ~3s after motion; gift s ~2s; reservations first s at motion (see worn letters). */
-  animation-delay: calc(3s - 11.3s * 0.7294);
+  animation: neon-flicker-cycle-pie 14.2s step-end infinite;
+  /* Shared 14.2s loop: pie @0s, gift final s @2s, reservations first s @3s after motion-ready. */
 }
 
 .pie-mark-tiny .pie-flicker {
@@ -1216,167 +1215,167 @@ html.reveal-ready [data-reveal].is-in {
   }
 }
 
-@keyframes pie-flicker {
-  0%,
-  72.93% {
-    opacity: 1;
-  }
-  72.94% {
+/* Shared 14.2s neon loop (pie 0s, gift s 2s, reservations s 3s). Burst widths match old 11.3s/14.2s stutters. */
+@keyframes neon-flicker-cycle-pie {
+  0% {
     opacity: var(--neon-flicker-dim);
   }
-  73.88% {
+  0.748% {
     opacity: 1;
   }
-  75.18% {
+  1.783% {
     opacity: var(--neon-flicker-dim);
   }
-  75.71% {
+  2.204% {
     opacity: 1;
   }
-  76.88% {
+  3.135% {
     opacity: var(--neon-flicker-dim);
   }
-  77.71% {
+  3.796% {
     opacity: 1;
   }
-  78.35% {
+  4.305% {
     opacity: var(--neon-flicker-dim);
   }
-  78.82% {
+  4.679% {
     opacity: 1;
   }
-  80.24% {
+  5.809% {
     opacity: var(--neon-flicker-dim);
   }
-  81.29% {
+  6.645% {
     opacity: 1;
   }
-  82.18% {
+  7.353% {
     opacity: var(--neon-flicker-dim);
   }
-  82.76% {
+  7.815% {
     opacity: 1;
   }
-  84.06% {
+  8.849% {
     opacity: var(--neon-flicker-dim);
   }
-  84.76% {
+  9.406% {
     opacity: 1;
   }
-  85.29% {
+  9.828% {
     opacity: var(--neon-flicker-dim);
   }
-  86.29%,
+  10.624%,
   100% {
     opacity: 1;
   }
 }
 
-@keyframes spill-flicker {
-  0% {
+@keyframes neon-flicker-cycle-gift {
+  0%,
+  14.084% {
     opacity: 1;
   }
-  72.94% {
+  14.085% {
     opacity: var(--neon-flicker-dim);
   }
-  73.88% {
+  14.555% {
     opacity: 1;
   }
-  75.18% {
+  15.205% {
     opacity: var(--neon-flicker-dim);
   }
-  75.71% {
+  15.47% {
     opacity: 1;
   }
-  76.88% {
+  16.055% {
     opacity: var(--neon-flicker-dim);
   }
-  77.71% {
+  16.47% {
     opacity: 1;
   }
-  78.35% {
+  16.79% {
     opacity: var(--neon-flicker-dim);
   }
-  78.82% {
+  17.025% {
     opacity: 1;
   }
-  80.24% {
+  17.735% {
     opacity: var(--neon-flicker-dim);
   }
-  81.29% {
+  18.26% {
     opacity: 1;
   }
-  82.18% {
+  18.705% {
     opacity: var(--neon-flicker-dim);
   }
-  82.76% {
+  18.995% {
     opacity: 1;
   }
-  84.06% {
+  19.645% {
     opacity: var(--neon-flicker-dim);
   }
-  84.76% {
+  19.995% {
     opacity: 1;
   }
-  85.29% {
+  20.26% {
     opacity: var(--neon-flicker-dim);
   }
-  86.29% {
+  20.76%,
+  100% {
     opacity: 1;
   }
 }
 
-/* Same stutter as the pie burst, on a 14.2s cycle (first dip at 36.47%). */
-@keyframes spill-flicker-half {
-  0% {
+@keyframes neon-flicker-cycle-reserve {
+  0%,
+  21.126% {
     opacity: 1;
   }
-  36.47% {
+  21.127% {
     opacity: var(--neon-flicker-dim);
   }
-  36.94% {
+  21.597% {
     opacity: 1;
   }
-  37.59% {
+  22.247% {
     opacity: var(--neon-flicker-dim);
   }
-  37.855% {
+  22.512% {
     opacity: 1;
   }
-  38.44% {
+  23.097% {
     opacity: var(--neon-flicker-dim);
   }
-  38.855% {
+  23.512% {
     opacity: 1;
   }
-  39.175% {
+  23.832% {
     opacity: var(--neon-flicker-dim);
   }
-  39.41% {
+  24.067% {
     opacity: 1;
   }
-  40.12% {
+  24.777% {
     opacity: var(--neon-flicker-dim);
   }
-  40.645% {
+  25.302% {
     opacity: 1;
   }
-  41.09% {
+  25.747% {
     opacity: var(--neon-flicker-dim);
   }
-  41.38% {
+  26.037% {
     opacity: 1;
   }
-  42.03% {
+  26.687% {
     opacity: var(--neon-flicker-dim);
   }
-  42.38% {
+  27.037% {
     opacity: 1;
   }
-  42.645% {
+  27.302% {
     opacity: var(--neon-flicker-dim);
   }
-  43.145% {
+  27.802%,
+  100% {
     opacity: 1;
   }
 }
@@ -1693,8 +1692,7 @@ body:has(dialog.notice[open]) {
 /* Neon spill off the slice and crust tubes only (ring halo stays steady in PieMark). Flickers
    on the same schedule as the slice/crust tube dim (see .pie-flicker). */
 .pie-halo {
-  animation: spill-flicker 11.3s step-end infinite;
-  animation-delay: calc(3s - 11.3s * 0.7294);
+  animation: neon-flicker-cycle-pie 14.2s step-end infinite;
 }
 
 /* Neon is dimmer against a lit wall and at full strength in the dark (lamps off). */
@@ -1885,17 +1883,13 @@ body:has(dialog.notice[open]) {
   overflow: visible;
 }
 
-/* Worn tube: one scheduled-flick stack; old main delays (reservations first s at motion, gift final s +2s). */
-.reserve-scheduled-flick {
-  animation: spill-flicker-half 14.2s step-end infinite;
+/* Worn tube: one scheduled-flick stack on the shared 14.2s loop. */
+.home-gift-cards-link .reserve-scheduled-flick {
+  animation: neon-flicker-cycle-gift 14.2s step-end infinite;
 }
 
 .home-reserve-link .reserve-scheduled-flick {
-  animation-delay: calc(0s - 14.2s * 0.3647);
-}
-
-.home-gift-cards-link .reserve-scheduled-flick {
-  animation-delay: calc(2s - 14.2s * 0.3647);
+  animation: neon-flicker-cycle-reserve 14.2s step-end infinite;
 }
 
 .home-reserve-link:focus-visible,
@@ -2168,18 +2162,15 @@ html[data-lights="off"] {
 
 /* Flickering tubes keep their wall spill in step with .pie-flicker / worn letters. */
 .night-glow-pie-flicker {
-  animation: spill-flicker 11.3s step-end infinite;
-  animation-delay: calc(3s - 11.3s * 0.7294);
-}
-
-.night-glow-letter-flick[data-sign="reserve"] {
-  animation: spill-flicker-half 14.2s step-end infinite;
-  animation-delay: calc(0s - 14.2s * 0.3647);
+  animation: neon-flicker-cycle-pie 14.2s step-end infinite;
 }
 
 .night-glow-letter-flick[data-sign="gift"] {
-  animation: spill-flicker-half 14.2s step-end infinite;
-  animation-delay: calc(2s - 14.2s * 0.3647);
+  animation: neon-flicker-cycle-gift 14.2s step-end infinite;
+}
+
+.night-glow-letter-flick[data-sign="reserve"] {
+  animation: neon-flicker-cycle-reserve 14.2s step-end infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
