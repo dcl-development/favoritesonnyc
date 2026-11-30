@@ -87,7 +87,7 @@ export default async function Home() {
           </a>
         </div>
         <div className="home-copy">
-          <p>whole pies, 14 inches, cut into six.</p>
+          <p>14-inch sourdough pies.</p>
           <p>{restaurant.notice.title}.</p>
         </div>
         </div>
