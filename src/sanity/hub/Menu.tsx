@@ -8,6 +8,7 @@ import { ArrowLeftIcon } from "@sanity/icons/ArrowLeft";
 import { ChevronDownIcon } from "@sanity/icons/ChevronDown";
 import { ChevronUpIcon } from "@sanity/icons/ChevronUp";
 import { apiVersion } from "../env";
+import { leaveHub } from "./returnTo";
 import { ITEMS_QUERY, mergeItems, patchAll, sortItems, type Item, type Section } from "./menuData";
 
 function ItemBadges({ item }: { item: Item }) {
@@ -24,10 +25,12 @@ function ItemBadges({ item }: { item: Item }) {
 }
 
 export function Menu({
+  screen,
   title,
   sections,
   onBack,
 }: {
+  screen: string;
   title: string;
   sections: Section[];
   onBack: () => void;
@@ -57,11 +60,15 @@ export function Menu({
   const rowsFor = (section: Section) =>
     sortItems((items ?? []).filter((it) => it.type === section.type && it.section === section.section));
 
-  const edit = (item: Item) => router.navigateIntent("edit", { id: item.id, type: item.type });
+  const edit = (item: Item) => {
+    leaveHub(screen);
+    router.navigateIntent("edit", { id: item.id, type: item.type });
+  };
 
   const add = (section: Section) => {
     const rows = rowsFor(section);
     const order = rows.length ? Math.max(...rows.map((r) => r.order)) + 1 : 0;
+    leaveHub(screen);
     // The payload fills the template's `order` parameter, so new items land at the bottom.
     router.navigateIntent("create", [{ type: section.type, template: section.template }, { order }]);
   };

@@ -25,6 +25,7 @@ import { HOURS_QUERY } from "../lib/queries";
 import { apiVersion } from "../env";
 import { Tonight } from "./Tonight";
 import { Menu } from "./Menu";
+import { backOnHub, leaveHub } from "./returnTo";
 import { DRINKS, FOOD } from "./menuData";
 
 const SCREENS = ["tonight", "food", "drinks"] as const;
@@ -110,6 +111,8 @@ export function Hub() {
   };
   const [hours, setHours] = useState<Hours | null>(null);
 
+  useEffect(() => backOnHub(), [screen]);
+
   useEffect(() => {
     let live = true;
     client
@@ -123,6 +126,7 @@ export function Hub() {
 
   const open = (to: string) => {
     if (SCREENS.includes(to as Screen)) return show(to as Screen);
+    leaveHub();
     router.navigateUrl({ path: `${basePath}/structure/${to}` });
   };
 
@@ -132,9 +136,9 @@ export function Hub() {
         {screen === "tonight" ? (
           <Tonight onBack={() => show()} />
         ) : screen === "food" ? (
-          <Menu title="Food menu" sections={FOOD} onBack={() => show()} />
+          <Menu screen="food" title="Food menu" sections={FOOD} onBack={() => show()} />
         ) : screen === "drinks" ? (
-          <Menu title="Wine & drinks" sections={DRINKS} onBack={() => show()} />
+          <Menu screen="drinks" title="Wine & drinks" sections={DRINKS} onBack={() => show()} />
         ) : (
           <Stack gap={5}>
             <Flex align="center" justify="space-between" gap={3} wrap="wrap">

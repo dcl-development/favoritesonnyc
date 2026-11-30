@@ -3,6 +3,7 @@ import { structureTool } from "sanity/structure";
 import { HomeIcon } from "@sanity/icons/Home";
 import { route } from "sanity/router";
 import { HomeBar } from "./src/sanity/hub/HomeBar";
+import { returnAfterPublish } from "./src/sanity/hub/returnAfterPublish";
 import { Hub } from "./src/sanity/hub/Hub";
 import { dataset, projectId } from "./src/sanity/env";
 import { schemaTypes } from "./src/sanity/schemaTypes";
@@ -61,10 +62,14 @@ export default defineConfig({
       return prev;
     },
     actions: (prev, { schemaType }) => {
+      // After Publish, go back to the hub page he came from.
+      const next = prev.map((action) =>
+        action.action === "publish" ? returnAfterPublish(action) : action,
+      );
       if (schemaType === "story" || schemaType === "hours") {
-        return prev.filter((action) => action.action !== "duplicate");
+        return next.filter((action) => action.action !== "duplicate");
       }
-      return prev;
+      return next;
     },
   },
 });
