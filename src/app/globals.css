@@ -774,14 +774,19 @@ button:focus-visible {
   scroll-snap-stop: normal;
 }
 
+/* The string's height: 72px on a wide slot, shrinking with the slot's width but more slowly than
+   it, so a narrow phone slot is not steep and droopy yet still hangs a little. 16.06cqw is 0.1606
+   of the slot's width. Keep in step with STRING_BASE_PX and STRING_PER_PX in PieStrip.tsx. */
+.pie-string,
+.pie-hang {
+  --str-h: min(72px, calc(23.8px + 16.06cqw));
+}
+
 .pie-string {
   position: absolute;
   inset: var(--string-top) 0 auto 0;
   width: 100%;
-  /* 72px on a wide slot; on a narrow one it shrinks with the width (24cqw = 72px * width / 300px)
-     so the string keeps its proportions instead of getting steep and droopy. Keep in step with
-     MIN_STRING_SCALE and SLOT in PieStrip.tsx. */
-  height: clamp(28.8px, 24cqw, 72px);
+  height: var(--str-h);
   overflow: visible;
   pointer-events: none;
   /* Its own layer, so redrawing the string as it flexes never redraws a photo. */
@@ -832,20 +837,21 @@ button:focus-visible {
   fill: rgba(26, 20, 15, 0.2);
 }
 
-/* The string is scaled down on a narrow slot, so the nails are scaled back up to stay round and
-   the same size. --str-s is the string's scale, set by the script. */
+/* The string is scaled down on a narrow slot (by different amounts across and down), so the
+   nails are scaled back up to stay round and the same size. --str-sx and --str-sy are the
+   string's scales, set by the script. */
 .pie-nail,
 .pie-nail-shadow {
   transform-box: fill-box;
   transform-origin: center;
-  transform: scale(calc(1 / var(--str-s, 1)));
+  transform: scale(calc(1 / var(--str-sx, 1)), calc(1 / var(--str-sy, 1)));
 }
 
 /* The hang point is where the clothespin bites the string. The card swings from there. */
 .pie-hang {
   position: absolute;
   left: var(--clip-x);
-  top: calc(var(--string-top) + var(--clip-f) * clamp(28.8px, 24cqw, 72px) - 30px);
+  top: calc(var(--string-top) + var(--clip-f) * var(--str-h) - 30px);
   width: calc(var(--pw) * var(--k, 1));
   margin-left: calc(var(--pw) * var(--k, 1) / -2);
   transform-origin: 50% 30px;
@@ -2580,6 +2586,36 @@ body:has(dialog.notice[open]) {
 .home-gift-cards-link:focus-visible {
   outline: 2px dashed var(--ink);
   outline-offset: 6px;
+}
+
+/* The links are buttons, so they swell a little under the pointer (and on keyboard focus), with a
+   small spring. Only where there is real hover; touch screens keep them still. */
+.home-menu-link,
+.home-reserve-link,
+.home-gift-cards-link {
+  transition: scale 220ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.home-menu-link:focus-visible,
+.home-reserve-link:focus-visible,
+.home-gift-cards-link:focus-visible {
+  scale: 1.08;
+}
+
+@media (hover: hover) {
+  .home-menu-link:hover,
+  .home-reserve-link:hover,
+  .home-gift-cards-link:hover {
+    scale: 1.08;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-menu-link,
+  .home-reserve-link,
+  .home-gift-cards-link {
+    transition: none;
+  }
 }
 
 /* On hover a flicker ripples through the word: each letter keeps its normal glow until its

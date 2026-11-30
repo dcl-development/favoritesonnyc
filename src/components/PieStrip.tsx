@@ -43,6 +43,23 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
   const scrollPrev = useRef(0);
   const resumeMotionRef = useRef<() => void>(() => {});
 
+  // Tell each slide how much its string is scaled across and down, so the nails can be put back
+  // to round (see .pie-nail). This is about the picture, not the motion, so it runs for everyone,
+  // including visitors with reduced motion, and again when the screen is resized.
+  useEffect(() => {
+    const node = scroller.current;
+    if (!node) return;
+    const apply = () => {
+      node.querySelectorAll<HTMLElement>(".pie-frame").forEach((frame) => {
+        frame.style.setProperty("--str-sx", (frame.offsetWidth / SLOT).toFixed(3));
+        frame.style.setProperty("--str-sy", stringScaleY(frame.offsetWidth).toFixed(3));
+      });
+    };
+    apply();
+    window.addEventListener("resize", apply);
+    return () => window.removeEventListener("resize", apply);
+  }, [photos]);
+
   useEffect(
     () => () => {
       window.cancelAnimationFrame(coast.current);
@@ -253,7 +270,7 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
       c0: number;
       phase0: number;
       baseClip: number;
-      /** How much the string is scaled down for a narrow slot (1 on a wide one). */
+      /** How much the string is scaled down in height for a narrow slot (1 on a wide one). */
       scale: number;
       lines: SVGPathElement[];
       shadow: SVGPathElement | null;
@@ -271,7 +288,6 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
       flexFrames = Array.from(node.querySelectorAll<HTMLElement>(".pie-frame")).flatMap((frame) => {
         const a0 = Number(frame.dataset.sagA);
         if (Number.isNaN(a0)) return [];
-        frame.style.setProperty("--str-s", stringScale(frame.offsetWidth).toFixed(3));
         return [
           {
             left: frame.offsetLeft,
@@ -281,7 +297,7 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
             c0: Number(frame.dataset.sagC),
             phase0: Number(frame.dataset.flexPhase),
             baseClip: Number(frame.dataset.clipY),
-            scale: stringScale(frame.offsetWidth),
+            scale: stringScaleY(frame.offsetWidth),
             lines: Array.from(frame.querySelectorAll<SVGPathElement>(".pie-string-line, .pie-string-twist")),
             shadow: frame.querySelector<SVGPathElement>(".pie-string-shadow"),
             nail: frame.querySelector<SVGCircleElement>(".pie-nail"),
@@ -635,13 +651,16 @@ const GUST_S = 9;
 /**
  * The string is drawn on a canvas SLOT wide, then fitted to its slot. A phone's slot is much
  * narrower than SLOT, and if only the width were squeezed the curve would get steep and droopy
- * (and the nails would turn into thin ovals). So the string's height scales with its width, in
- * CSS (24cqw = STRING_H * width / SLOT, never under MIN_STRING_SCALE of full), and this is the
- * same number for the places that need it in script.
+ * (and the nails would turn into thin ovals). So the string's height shrinks too, but not as
+ * fast as its width: it keeps a little extra droop on a narrow slot so it still looks hung.
+ * The height is STRING_H * min(1, (STRING_BASE_PX + STRING_PER_PX * slotWidth) / STRING_H),
+ * which is full height at SLOT wide and about 58% of it at a 112px phone slot. CSS does the same
+ * sum in `--str-h` (see .pie-string); this is the same number for the places that need it here.
  */
-const MIN_STRING_SCALE = 0.4;
-function stringScale(slotWidth: number) {
-  return Math.min(1, Math.max(MIN_STRING_SCALE, slotWidth / SLOT));
+const STRING_BASE_PX = 23.8;
+const STRING_PER_PX = 0.1606;
+function stringScaleY(slotWidth: number) {
+  return Math.min(1, (STRING_BASE_PX + STRING_PER_PX * slotWidth) / STRING_H);
 }
 
 /** Slide width in SVG units. The SVG stretches to the real slide width. */
