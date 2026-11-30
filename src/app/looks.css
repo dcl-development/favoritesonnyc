@@ -1,0 +1,166 @@
+/* ---------- experimental looks (home only) ----------
+   Each look is a light laid over the same wall, sign and neon; nothing is reshaped. Picked with
+   ?look=<id> (src/lib/looks.ts) and set on <html data-look>. With no look, every layer below is
+   display: none, so the shipped page renders exactly as before.
+   Every layer fades with --lamps: tap the barn lamps off and the usual moonlight takes over. */
+
+.look-sky,
+.look-sun,
+.look-shafts {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: var(--lamps);
+}
+
+html[data-look] .look-sky,
+html[data-look] .look-sun {
+  display: block;
+}
+
+/* ----- golden hour: low sun from the west (right), warm wash, long shadows ----- */
+
+/* The warm cast. Multiply keeps the ink dark and turns the white paint amber, stronger toward
+   the sun side and rosier as it falls away. */
+html[data-look="golden"] .look-sky {
+  mix-blend-mode: multiply;
+  background:
+    linear-gradient(250deg, #ffd796 0%, #fcd3a4 35%, #f6c6ad 70%, #eec0b4 100%);
+}
+
+/* The sun itself just off the top right, blooming onto the wall. */
+html[data-look="golden"] .look-sun {
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(60rem 42rem at 104% -4%, rgba(255, 170, 70, 0.55), rgba(255, 150, 60, 0.2) 45%, transparent 72%),
+    radial-gradient(22rem 18rem at 98% 2%, rgba(255, 232, 170, 0.6), transparent 70%);
+}
+
+/* Sun through a window: three slanted panes of light raking across the top of the wall. */
+html[data-look="golden"] .look-shafts {
+  display: block;
+  mix-blend-mode: screen;
+  opacity: calc(0.32 * var(--lamps));
+  inset: 0 0 auto 0;
+  height: min(130vh, 70rem);
+  background: repeating-linear-gradient(
+    112deg,
+    transparent 0 9rem,
+    rgba(255, 214, 140, 0.85) 9rem 15rem,
+    transparent 15rem 16.5rem,
+    rgba(255, 214, 140, 0.85) 16.5rem 19rem,
+    transparent 19rem 31rem
+  );
+  filter: blur(14px);
+  -webkit-mask-image: linear-gradient(200deg, #000 10%, rgba(0, 0, 0, 0.55) 45%, transparent 85%);
+  mask-image: linear-gradient(200deg, #000 10%, rgba(0, 0, 0, 0.55) 45%, transparent 85%);
+}
+
+/* Long shadows thrown left and down, away from the low sun. */
+html[data-look="golden"] .home .sign-board {
+  box-shadow:
+    0 1px 2px rgba(70, 30, 15, 0.35),
+    -14px 16px 18px -6px rgba(90, 38, 18, 0.42),
+    -34px 34px 40px -18px rgba(90, 38, 18, 0.28);
+}
+
+html[data-look="golden"] .home .strip {
+  filter: drop-shadow(-2px 2px 1px rgba(80, 35, 15, 0.2))
+    drop-shadow(-7px 6px 6px rgba(80, 35, 15, 0.16));
+}
+
+html[data-look="golden"] .home .stone-band {
+  box-shadow: -2px 3px 4px -1.5px rgba(90, 38, 18, 0.35);
+}
+
+/* The barn lamps are on but the sun outshines them. */
+html[data-look="golden"] .home .sign-cone {
+  opacity: 0.45;
+}
+
+/* ----- blue hour: just after sunset, cool sky, pink horizon, lamps and neon carry it ----- */
+
+html[data-look="blue"] .look-sky {
+  mix-blend-mode: multiply;
+  background: linear-gradient(180deg, #a9b4dc 0%, #bcb9df 40%, #d9b7cf 75%, #eac0bd 100%);
+}
+
+/* Last light low on the horizon, left by the sun that's gone. */
+html[data-look="blue"] .look-sun {
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(70rem 30rem at 100% 100%, rgba(255, 150, 120, 0.32), transparent 70%),
+    radial-gradient(50rem 26rem at 0% 0%, rgba(70, 90, 170, 0.25), transparent 70%);
+}
+
+/* At dusk the lamps matter: their pools read stronger. */
+html[data-look="blue"] .home .sign-cone {
+  filter: brightness(1.25) saturate(1.2);
+}
+
+html[data-look="blue"] .home .reserve-core {
+  opacity: 0.55;
+}
+
+/* ----- the picker (previews, local, or ?look= in production) ----- */
+
+.look-picker {
+  position: fixed;
+  left: 0.75rem;
+  bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  z-index: 55;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem 0.55rem;
+  max-width: calc(100vw - 1.5rem);
+  padding: 0.35rem 0.7rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.85rem;
+  box-shadow: 0 1px 2px rgba(26, 20, 15, 0.3), 0 6px 14px -6px rgba(26, 20, 15, 0.4);
+}
+
+.look-picker-title {
+  color: var(--soft);
+}
+
+.look-picker button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0.2rem 0;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.look-picker button[aria-pressed="true"] {
+  text-decoration: none;
+}
+
+.look-picker button[aria-pressed="true"]::before {
+  content: "[ ";
+}
+
+.look-picker button[aria-pressed="true"]::after {
+  content: " ]";
+}
+
+/* The neon is its own light, so it sits above the tint instead of being dyed by it: the stack
+   and the sign stop trapping their children, and the neon pieces lift over the look layers. */
+html[data-look] .home .home-stack {
+  z-index: auto;
+}
+
+html[data-look] .home .sign {
+  isolation: auto;
+}
+
+html[data-look] .home :is(.pie-mark-switch, .home-menu-link, .home-reserve-link, .home-gift-cards-link) {
+  position: relative;
+  z-index: 5;
+}

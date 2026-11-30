@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { Footer } from "@/components/Footer";
+import { HomeLook } from "@/components/HomeLook";
 import { PieStrip } from "@/components/PieStrip";
 import { GiftCardsSign, GIFT_VIEW_W } from "@/components/GiftCardsSign";
 import { RESERVE_VIEW_W, ReserveSign } from "@/components/ReserveSign";
@@ -13,6 +14,8 @@ import { StoneBand } from "@/components/StoneBand";
 import { WallAlign } from "@/components/WallAlign";
 import { menuLink, restaurant } from "@/content/site";
 import { getPhotos } from "@/lib/cms";
+import { lookBootScript } from "@/lib/looks";
+import "./looks.css";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -24,6 +27,8 @@ export default async function Home() {
   return (
     <main className="home">
       <h1 className="sr-only">{restaurant.legalName}, Staten Island</h1>
+      <script dangerouslySetInnerHTML={{ __html: lookBootScript }} />
+      <HomeLook />
       <NightVeil />
       <WallAlign />
       <div className="wall-region wall-region-hero">
