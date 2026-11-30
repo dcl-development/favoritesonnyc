@@ -8,7 +8,10 @@ import { isSanityImageSrc } from "@/lib/sanityImageLoader";
 
 /** Slow drift along the string (px/s). One full loop takes roughly a minute on typical widths. */
 const DRIFT_PX_PER_S = 22;
-const RESUME_MS = 3000;
+/** How long the strip rests, once it has stopped moving, before the drift takes over again. */
+const RESUME_MS = 500;
+/** How often to check whether the strip is still moving after the visitor lets go. */
+const REST_POLL_MS = 80;
 
 export function PieStrip({ photos }: { photos: Photo[] }) {
   const scroller = useRef<HTMLDivElement>(null);
@@ -27,6 +30,7 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
   } | null>(null);
   const inView = useRef(false);
   const userPaused = useRef(false);
+  const touching = useRef(false);
   const resumeTimer = useRef(0);
   const loopWidth = useRef(0);
   const motionRaf = useRef(0);
@@ -88,13 +92,32 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
     settleTimer.current = window.setTimeout(done, 700);
   }
 
+  /**
+   * Hold the drift while the visitor is handling the strip, and for RESUME_MS after it has
+   * actually stopped: a drag, a coast after letting go, a finger swipe and its momentum, a
+   * trackpad swipe. Counting from the last bit of movement (not from the touch) keeps the pause
+   * short however long they hold on, and stops the drift fighting a swipe that is still going.
+   */
   function scheduleUserResume() {
     window.clearTimeout(resumeTimer.current);
     userPaused.current = true;
-    resumeTimer.current = window.setTimeout(() => {
-      userPaused.current = false;
-      resumeMotionRef.current();
-    }, RESUME_MS);
+    const node = scroller.current;
+    let last = node ? node.scrollLeft : 0;
+    let restedMs = 0;
+    const check = () => {
+      const now = node ? node.scrollLeft : 0;
+      const moving = Math.abs(now - last) > 0.5 || drag.current !== null || touching.current;
+      last = now;
+      restedMs = moving ? 0 : restedMs + REST_POLL_MS;
+      if (restedMs >= RESUME_MS) {
+        userPaused.current = false;
+        node?.classList.remove("is-free");
+        resumeMotionRef.current();
+        return;
+      }
+      resumeTimer.current = window.setTimeout(check, REST_POLL_MS);
+    };
+    resumeTimer.current = window.setTimeout(check, REST_POLL_MS);
   }
 
   function onPointerDown(event: React.PointerEvent<HTMLDivElement>) {
@@ -154,8 +177,14 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
       return;
     }
 
-    if (prefersStill() || Math.abs(vel.current) < 0.6) {
+    // With reduced motion there is no drift, so the strip still snaps to the nearest card.
+    // Otherwise it just carries on from wherever the hand left it, after a short rest.
+    if (prefersStill()) {
       settle(node);
+      scheduleUserResume();
+      return;
+    }
+    if (Math.abs(vel.current) < 0.6) {
       scheduleUserResume();
       return;
     }
@@ -165,7 +194,6 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
       v *= 0.88;
       node.scrollLeft += v;
       if (Math.abs(v) < 0.5) {
-        settle(node);
         scheduleUserResume();
         return;
       }
@@ -333,7 +361,14 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
       scheduleUserResume();
     };
 
-    const onTouch = () => scheduleUserResume();
+    const onTouch = () => {
+      touching.current = true;
+      scheduleUserResume();
+    };
+    const onTouchEnd = () => {
+      touching.current = false;
+      scheduleUserResume();
+    };
     // Only a sideways scroll is the visitor moving the strip. Scrolling the page with the pointer
     // resting over it should not stop the drift.
     const onWheel = (event: WheelEvent) => {
@@ -343,6 +378,8 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
     node.addEventListener("focusin", onFocusIn);
     node.addEventListener("focusout", onFocusOut);
     node.addEventListener("touchstart", onTouch, { passive: true });
+    node.addEventListener("touchend", onTouchEnd, { passive: true });
+    node.addEventListener("touchcancel", onTouchEnd, { passive: true });
     node.addEventListener("wheel", onWheel, { passive: true });
 
     measureLoop();
@@ -367,6 +404,8 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
       node.removeEventListener("focusin", onFocusIn);
       node.removeEventListener("focusout", onFocusOut);
       node.removeEventListener("touchstart", onTouch);
+      node.removeEventListener("touchend", onTouchEnd);
+      node.removeEventListener("touchcancel", onTouchEnd);
       node.removeEventListener("wheel", onWheel);
       window.removeEventListener("resize", measureLoop);
     };
