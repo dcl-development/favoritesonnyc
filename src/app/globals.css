@@ -707,35 +707,170 @@ button:focus-visible {
 }
 
 .pie-track {
+  --pw: min(58vw, 13.5rem);
   display: flex;
-  gap: 0.75rem;
   width: max-content;
-  padding-right: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
+/* One span of string with one polaroid on it. Slides butt together so the string is unbroken. */
 .pie-frame {
   position: relative;
-  width: min(72vw, 17.5rem);
-  height: 15.5rem;
-  margin: 0;
+  width: calc(var(--pw) + 5rem);
+  height: calc(var(--pw) + 6.75rem);
   flex: none;
   scroll-snap-align: start;
   scroll-snap-stop: normal;
-  background: var(--paper);
 }
 
-.pie-frame img {
+.pie-string {
+  position: absolute;
+  inset: 0 0 auto 0;
+  width: 100%;
+  height: 72px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.pie-string-line,
+.pie-string-shadow {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+}
+
+.pie-string-line {
+  stroke: #7d5f43;
+  stroke-width: 1.6;
+}
+
+.pie-string-shadow {
+  stroke: rgba(26, 20, 15, 0.13);
+  stroke-width: 2;
+}
+
+.pie-nail {
+  fill: #5a534b;
+  stroke: #2f2a25;
+  stroke-width: 0.8;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The hang point is where the clothespin bites the string. The card swings from there. */
+.pie-hang {
+  position: absolute;
+  left: var(--clip-x);
+  top: calc(var(--clip-y) - 17px);
+  width: var(--pw);
+  margin-left: calc(var(--pw) / -2);
+  transform-origin: 50% 17px;
+  rotate: var(--tilt);
+  transition: rotate 600ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.pie-sway {
+  transform-origin: 50% 17px;
+  animation: pie-sway var(--sway-dur) ease-in-out var(--sway-delay) infinite alternate;
+}
+
+@keyframes pie-sway {
+  from {
+    transform: rotate(calc(var(--sway-amp) * -1));
+  }
+  to {
+    transform: rotate(var(--sway-amp));
+  }
+}
+
+.pie-frame:hover .pie-hang {
+  rotate: calc(var(--tilt) * 0.3);
+}
+
+/* The pin's spring sits on the string; its jaws hold the top edge of the card. */
+.pie-pin {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 50%;
+  width: 12px;
+  height: 38px;
+  margin-left: -6px;
+  filter: drop-shadow(0 2px 1.5px rgba(26, 20, 15, 0.3));
+  pointer-events: none;
+}
+
+.pie-pin-body {
+  stroke: #8f6538;
+  stroke-width: 0.6;
+}
+
+.pie-pin-seam {
+  stroke: rgba(110, 74, 38, 0.75);
+  stroke-width: 0.7;
+}
+
+.pie-pin-grain {
+  fill: none;
+  stroke: rgba(130, 90, 50, 0.4);
+  stroke-width: 0.5;
+}
+
+.pie-pin-coil {
+  stroke: rgba(50, 54, 57, 0.55);
+  stroke-width: 0.5;
+}
+
+.pie-polaroid {
+  position: relative;
+  margin: 15px 0 0;
+  padding: 0.65rem 0.65rem 0;
+  background: #fbf9f3;
+  background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.6), rgba(222, 212, 192, 0.25));
+  box-shadow:
+    0 1px 1px rgba(26, 20, 15, 0.12),
+    0 8px 18px -6px rgba(26, 20, 15, 0.32);
+  transition: box-shadow 300ms ease;
+}
+
+.pie-frame:hover .pie-polaroid {
+  box-shadow:
+    0 1px 1px rgba(26, 20, 15, 0.12),
+    0 14px 26px -8px rgba(26, 20, 15, 0.36);
+}
+
+.pie-photo {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #2a2420;
+}
+
+.pie-photo img {
   object-fit: cover;
 }
 
-.pie-frame figcaption {
+/* Faint sheen on the print. */
+.pie-photo::after {
+  content: "";
   position: absolute;
-  left: 0.45rem;
-  bottom: 0.45rem;
-  max-width: calc(100% - 0.9rem);
-  padding: 0.15rem 0.4rem;
-  background: var(--paper);
-  font-size: 0.92rem;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), transparent 40%);
+  box-shadow: inset 0 0 0 1px rgba(26, 20, 15, 0.08);
+  pointer-events: none;
+}
+
+.pie-polaroid figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.6rem;
+  padding: 0.2rem 0.3rem;
+  font-size: 0.95rem;
+  color: var(--soft);
+  text-align: center;
+  line-height: 1.15;
 }
 
 .sheet {
@@ -1406,6 +1541,14 @@ body:has(.studio-root) .skip {
 
   .pie-strip {
     scroll-behavior: auto;
+  }
+
+  .pie-sway {
+    animation: none;
+  }
+
+  .pie-hang {
+    transition: none;
   }
 
   html.reveal-ready [data-reveal],

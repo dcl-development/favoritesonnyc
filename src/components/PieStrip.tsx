@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { SanityImage } from "@/components/SanityImage";
 import type { Photo } from "@/content/site";
 import { isSanityImageSrc } from "@/lib/sanityImageLoader";
@@ -306,7 +306,8 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
 
   if (photos.length === 0) return null;
 
-  const loopPhotos = photos.length > 1 ? [...photos, ...photos] : photos;
+  const count = photos.length;
+  const loopPhotos = count > 1 ? [...photos, ...photos] : photos;
 
   return (
     <div
@@ -320,31 +321,159 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
     >
-      <div className="pie-track">
+      <ul className="pie-track">
         {loopPhotos.map((photo, index) => {
+          const next = loopPhotos[(index + 1) % loopPhotos.length];
+          const hang = hangFor(photo, next);
           const shared = {
             src: photo.src,
             alt: photo.alt,
             fill: true as const,
-            sizes: "(max-width: 388px) 72vw, 17.5rem",
+            sizes: "(max-width: 388px) 58vw, 13.5rem",
             draggable: false,
           };
           return (
-            <figure
+            <li
               className="pie-frame"
               key={`${photo.src}-${index}`}
-              aria-hidden={index >= photos.length ? true : undefined}
+              aria-hidden={index >= count ? true : undefined}
             >
-              {isSanityImageSrc(photo.src) ? (
-                <SanityImage {...shared} />
-              ) : (
-                <Image {...shared} alt={photo.alt} />
-              )}
-              <figcaption>{photo.label}</figcaption>
-            </figure>
+              <svg
+                className="pie-string"
+                viewBox={`0 0 ${SLOT} ${STRING_H}`}
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path className="pie-string-shadow" d={hang.path} transform="translate(0 4)" />
+                <path className="pie-string-line" d={hang.path} />
+                <circle className="pie-nail" cx="0" cy={hang.leftY} r="3.2" />
+              </svg>
+              <div
+                className="pie-hang"
+                style={
+                  {
+                    "--clip-x": `${(hang.t * 100).toFixed(2)}%`,
+                    "--clip-y": `${hang.clipY.toFixed(1)}px`,
+                    "--tilt": `${hang.tilt.toFixed(2)}deg`,
+                    "--sway-dur": `${hang.swayDur.toFixed(2)}s`,
+                    "--sway-delay": `${hang.swayDelay.toFixed(2)}s`,
+                    "--sway-amp": `${hang.swayAmp.toFixed(2)}deg`,
+                  } as React.CSSProperties
+                }
+              >
+                <div className="pie-sway">
+                  <Clothespin />
+                  <figure className="pie-polaroid">
+                    <div className="pie-photo">
+                      {isSanityImageSrc(photo.src) ? (
+                        <SanityImage {...shared} />
+                      ) : (
+                        <Image {...shared} alt={photo.alt} />
+                      )}
+                    </div>
+                    <figcaption>{photo.label}</figcaption>
+                  </figure>
+                </div>
+              </div>
+            </li>
           );
         })}
-      </div>
+      </ul>
     </div>
+  );
+}
+
+/* ---------- the string scene ----------
+   Each slide is one span of string, tacked to the wall with a nail at its left edge and
+   sagging to the next nail. The polaroid is clipped somewhere along the sag, so it tips with
+   the string at that point, plus a little wobble of its own. Everything comes from a hash of
+   the photo, so a photo always hangs the same way and server and client agree. */
+
+/** Slide width in SVG units. The SVG stretches to the real slide width. */
+const SLOT = 300;
+/** Height of the string band in px. The SVG is drawn 1:1 vertically. */
+const STRING_H = 72;
+
+function hash(text: string) {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i += 1) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  h ^= h >>> 15;
+  h = Math.imul(h, 2246822507);
+  h ^= h >>> 13;
+  return (h >>> 0) / 4294967296;
+}
+
+function between(seed: string, salt: string, lo: number, hi: number) {
+  return lo + hash(`${salt}:${seed}`) * (hi - lo);
+}
+
+function nailY(photo: Photo) {
+  return between(photo.src, "nail", 8, 20);
+}
+
+function hangFor(photo: Photo, next: Photo) {
+  const seed = photo.src;
+  const a = nailY(photo);
+  const b = nailY(next);
+  // Quadratic sag: control point below the nails. The low point sits about half this deep.
+  const depth = between(seed, "sag", 40, 64);
+  const c = (a + b) / 2 + depth;
+  const path = `M0 ${a.toFixed(1)} Q${SLOT / 2} ${c.toFixed(1)} ${SLOT} ${b.toFixed(1)}`;
+
+  // Where along the span the clothespin grips. Never dead centre, so nothing hangs dead level.
+  const side = hash(`side:${seed}`) < 0.5 ? -1 : 1;
+  const t = 0.5 + side * between(seed, "off", 0.05, 0.12);
+  const clipY = (1 - t) ** 2 * a + 2 * t * (1 - t) * c + t ** 2 * b;
+  const dydt = 2 * (1 - t) * (c - a) + 2 * t * (b - c);
+  const slope = (Math.atan2(dydt, SLOT) * 180) / Math.PI;
+
+  // The pin grips the card, so it follows the string, but gravity pulls it partway back.
+  const tilt = slope * 0.75 + between(seed, "wobble", -3.2, 3.2);
+
+  return {
+    path,
+    leftY: a,
+    t,
+    clipY,
+    tilt,
+    swayDur: between(seed, "dur", 5.2, 7.8),
+    swayDelay: -between(seed, "delay", 0, 7),
+    swayAmp: between(seed, "amp", 0.6, 1.3),
+  };
+}
+
+function Clothespin() {
+  const id = useId();
+  const wood = `${id}-wood`;
+  const steel = `${id}-steel`;
+  return (
+    <svg className="pie-pin" viewBox="0 0 12 38" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id={wood} x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stopColor="#b98a55" />
+          <stop offset="0.35" stopColor="#dcb27c" />
+          <stop offset="0.65" stopColor="#d3a66e" />
+          <stop offset="1" stopColor="#a77745" />
+        </linearGradient>
+        <linearGradient id={steel} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="#c9ced1" />
+          <stop offset="0.5" stopColor="#8d9397" />
+          <stop offset="1" stopColor="#5f6569" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M2 2.5 Q2 0.5 4 0.5 H8 Q10 0.5 10 2.5 L10.6 34 Q10.6 37.5 7.4 37.5 H4.6 Q1.4 37.5 1.4 34 Z"
+        fill={`url(#${wood})`}
+        className="pie-pin-body"
+      />
+      <path d="M6 1 V13.5 M6 20.5 V37.2" className="pie-pin-seam" />
+      <path d="M3.4 27 Q6 25.6 8.6 27" className="pie-pin-grain" />
+      <rect x="0.6" y="13.5" width="10.8" height="7" rx="1.6" fill={`url(#${steel})`} />
+      <path d="M1.2 15.8 H10.8 M1.2 18.2 H10.8" className="pie-pin-coil" />
+    </svg>
   );
 }
