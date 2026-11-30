@@ -340,7 +340,8 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
               ) : (
                 <Image {...shared} alt={photo.alt} />
               )}
-              <figcaption>{photo.label}</figcaption>
+              {/* No-break space keeps unlabeled photos the same height as the rest. */}
+              <figcaption>{photo.label || "\u00a0"}</figcaption>
             </figure>
           );
         })}

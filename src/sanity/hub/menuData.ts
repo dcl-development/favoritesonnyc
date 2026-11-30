@@ -94,7 +94,7 @@ export function sortItems(items: Item[]) {
 /** Set fields on every copy of an item (live and unpublished), so a later Publish can't undo it. */
 export function patchAll(
   client: SanityClient,
-  changes: { item: Item; set: Record<string, unknown> }[],
+  changes: { item: Pick<Item, "id" | "published" | "hasDraft">; set: Record<string, unknown> }[],
 ) {
   const tx = client.transaction();
   for (const { item, set } of changes) {

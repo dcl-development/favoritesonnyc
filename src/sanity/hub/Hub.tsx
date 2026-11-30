@@ -25,11 +25,12 @@ import { HOURS_QUERY } from "../lib/queries";
 import { apiVersion } from "../env";
 import { Tonight } from "./Tonight";
 import { Menu } from "./Menu";
+import { Photos } from "./Photos";
 import { Unpublished } from "./Unpublished";
 import { backOnHub, leaveHub } from "./returnTo";
 import { DRINKS, FOOD } from "./menuData";
 
-const SCREENS = ["tonight", "food", "drinks"] as const;
+const SCREENS = ["tonight", "food", "drinks", "photos"] as const;
 type Screen = (typeof SCREENS)[number];
 
 type Task = {
@@ -67,7 +68,7 @@ const TASKS: Task[] = [
   },
   {
     title: "Homepage photos",
-    hint: "Swap or reorder the photo strip.",
+    hint: "Add, swap, reorder, or remove photos in the strip.",
     icon: ImageIcon,
     to: "photos",
   },
@@ -138,6 +139,8 @@ export function Hub() {
           <Tonight onBack={() => show()} />
         ) : screen === "food" ? (
           <Menu screen="food" title="Food menu" sections={FOOD} onBack={() => show()} />
+        ) : screen === "photos" ? (
+          <Photos onBack={() => show()} />
         ) : screen === "drinks" ? (
           <Menu screen="drinks" title="Wine & drinks" sections={DRINKS} onBack={() => show()} />
         ) : (
