@@ -818,17 +818,28 @@ button:focus-visible {
   padding-top: 33px;
   transform-origin: 50% 30px;
   transform-style: preserve-3d;
-  animation: pie-sway var(--sway-dur) ease-in-out var(--sway-delay) infinite alternate;
+  animation: pie-sway var(--sway-dur) ease-in-out var(--sway-delay) infinite;
   will-change: transform;
 }
 
+/* A light breeze: it leans each card downwind, turns its face a little and tips it back as the
+   gust arrives, then lets it ease past centre and settle. Transform only, so it runs on the
+   compositor and costs the page nothing. */
 @keyframes pie-sway {
-  from {
-    transform: rotateX(calc(var(--sway-rx) * -1)) rotateY(calc(var(--sway-ry) * -1))
-      rotateZ(calc(var(--sway-rz) * -1));
+  0%,
+  100% {
+    transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg);
   }
-  to {
+  34% {
     transform: rotateX(var(--sway-rx)) rotateY(var(--sway-ry)) rotateZ(var(--sway-rz));
+  }
+  58% {
+    transform: rotateX(calc(var(--sway-rx) * -0.3)) rotateY(calc(var(--sway-ry) * -0.45))
+      rotateZ(calc(var(--sway-rz) * -0.4));
+  }
+  80% {
+    transform: rotateX(calc(var(--sway-rx) * 0.1)) rotateY(calc(var(--sway-ry) * 0.12))
+      rotateZ(calc(var(--sway-rz) * 0.1));
   }
 }
 
@@ -897,11 +908,49 @@ button:focus-visible {
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.38 0 0 0 0 0.28 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"),
     linear-gradient(172deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 45%, rgba(196, 182, 156, 0.22));
+  /* The two thin lines under the card are the paper's edge, so it has some thickness. */
   box-shadow:
     0 0 0 0.5px rgba(26, 20, 15, 0.08),
-    1px 2px 3px rgba(26, 20, 15, 0.14),
-    3px 12px 18px -8px rgba(26, 20, 15, 0.38);
+    0 1px 0 #ddd5c4,
+    0 2px 0 #cfc6b3,
+    1px 3px 3px rgba(26, 20, 15, 0.14),
+    3px 13px 18px -8px rgba(26, 20, 15, 0.38);
+  overflow: hidden;
   transition: box-shadow 300ms ease;
+}
+
+/* Light slides across the print as the card turns in the breeze. It rides the same clock as the
+   sway, and moves with transform only. */
+.pie-polaroid::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 220%;
+  background: linear-gradient(
+    100deg,
+    transparent 36%,
+    rgba(255, 255, 255, 0.34) 48%,
+    rgba(255, 255, 255, 0.1) 54%,
+    transparent 64%
+  );
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+  animation: pie-glint var(--sway-dur) ease-in-out var(--sway-delay) infinite;
+}
+
+@keyframes pie-glint {
+  0%,
+  100% {
+    transform: translateX(-12%);
+  }
+  34% {
+    transform: translateX(14%);
+  }
+  58% {
+    transform: translateX(-4%);
+  }
 }
 
 .pie-frame:hover .pie-polaroid {
@@ -1995,7 +2044,8 @@ body:has(.studio-root) .skip {
     scroll-behavior: auto;
   }
 
-  .pie-sway {
+  .pie-sway,
+  .pie-polaroid::after {
     animation: none;
   }
 

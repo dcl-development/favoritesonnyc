@@ -440,8 +440,11 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
                     "--clip-y": `${hang.clipY.toFixed(1)}px`,
                     "--clip-y-flex": "0px",
                     "--tilt": `${hang.tilt.toFixed(2)}deg`,
-                    "--sway-dur": `${hang.swayDur.toFixed(2)}s`,
-                    "--sway-delay": `${hang.swayDelay.toFixed(2)}s`,
+                    "--sway-dur": `${GUST_S}s`,
+                    // The gust reaches each card a moment after the one before it. Copies of the
+                    // strip repeat the same order, and a full run of cards takes exactly one gust
+                    // period, so the wave carries on unbroken where the loop wraps.
+                    "--sway-delay": `${(-(index % count) * (GUST_S / count) + hang.swayDelay).toFixed(2)}s`,
                     "--sway-rx": `${hang.swayRx.toFixed(2)}deg`,
                     "--sway-ry": `${hang.swayRy.toFixed(2)}deg`,
                     "--sway-rz": `${hang.swayRz.toFixed(2)}deg`,
@@ -493,6 +496,9 @@ function ratioOf(photo: Photo) {
 function tallestRatio(photos: Photo[]) {
   return photos.reduce((lowest, photo) => Math.min(lowest, ratioOf(photo)), MAX_RATIO);
 }
+
+/** Seconds for one breeze to roll along the whole string and come round again. */
+const GUST_S = 9;
 
 /** Slide width in SVG units. The SVG stretches to the real slide width. */
 const SLOT = 300;
@@ -552,11 +558,11 @@ function hangFor(photo: Photo, next: Photo) {
     clipY,
     tilt,
     flexPhase: between(seed, "flex", 0, Math.PI * 2),
-    swayDur: between(seed, "dur", 5.5, 8.5),
-    swayDelay: -between(seed, "delay", 0, 8),
-    swayRx: between(seed, "rx", 1.2, 3.6),
-    swayRy: between(seed, "ry", 0.7, 2.6),
-    swayRz: between(seed, "rz", 0.45, 1.35),
+    // A little give-or-take on when the breeze arrives and how hard it pushes this card.
+    swayDelay: between(seed, "delay", -0.3, 0.3),
+    swayRx: between(seed, "rx", 1.6, 3),
+    swayRy: between(seed, "ry", 4.5, 7.5),
+    swayRz: between(seed, "rz", 0.9, 1.7),
   };
 }
 
