@@ -2168,9 +2168,7 @@ html[data-lights="off"] {
     rgba(30, 24, 18, 0.42) calc(var(--stripe-period) - var(--rib-gap)),
     rgba(30, 24, 18, 0.14) var(--stripe-period)
   );
-}
-
-.sign-board::after {
+  /* Drop shadow stays on the board box, not ::after, so lamp-sway repaints do not split layers. */
   box-shadow:
     0 1px 2px rgba(26, 20, 15, 0.35),
     5px 11px 16px -6px rgba(26, 20, 15, 0.5),
