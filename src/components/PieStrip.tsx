@@ -253,6 +253,8 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
       c0: number;
       phase0: number;
       baseClip: number;
+      /** How much the string is scaled down for a narrow slot (1 on a wide one). */
+      scale: number;
       lines: SVGPathElement[];
       shadow: SVGPathElement | null;
       nail: SVGCircleElement | null;
@@ -269,6 +271,7 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
       flexFrames = Array.from(node.querySelectorAll<HTMLElement>(".pie-frame")).flatMap((frame) => {
         const a0 = Number(frame.dataset.sagA);
         if (Number.isNaN(a0)) return [];
+        frame.style.setProperty("--str-s", stringScale(frame.offsetWidth).toFixed(3));
         return [
           {
             left: frame.offsetLeft,
@@ -278,6 +281,7 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
             c0: Number(frame.dataset.sagC),
             phase0: Number(frame.dataset.flexPhase),
             baseClip: Number(frame.dataset.clipY),
+            scale: stringScale(frame.offsetWidth),
             lines: Array.from(frame.querySelectorAll<SVGPathElement>(".pie-string-line, .pie-string-twist")),
             shadow: frame.querySelector<SVGPathElement>(".pie-string-shadow"),
             nail: frame.querySelector<SVGCircleElement>(".pie-nail"),
@@ -323,7 +327,7 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
           // A translate, not `top`: moving the card this way needs no layout and no repaint.
           if (!(Math.abs(flex - f.lastFlex) < 0.03)) {
             f.lastFlex = flex;
-            f.hang.style.translate = `0 ${flex.toFixed(2)}px`;
+            f.hang.style.translate = `0 ${(flex * f.scale).toFixed(2)}px`;
           }
         }
       }
@@ -557,7 +561,7 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
                 style={
                   {
                     "--clip-x": `${(hang.t * 100).toFixed(2)}%`,
-                    "--clip-y": `${hang.clipY.toFixed(1)}px`,
+                    "--clip-f": (hang.clipY / STRING_H).toFixed(4),
                     "--tilt": `${hang.tilt.toFixed(2)}deg`,
                     "--sway-dur": `${GUST_S}s`,
                     // The gust reaches each card a moment after the one before it. Copies of the
@@ -627,6 +631,18 @@ function tallestRatio(photos: Photo[]) {
 
 /** Seconds for one breeze to roll along the whole string and come round again. */
 const GUST_S = 9;
+
+/**
+ * The string is drawn on a canvas SLOT wide, then fitted to its slot. A phone's slot is much
+ * narrower than SLOT, and if only the width were squeezed the curve would get steep and droopy
+ * (and the nails would turn into thin ovals). So the string's height scales with its width, in
+ * CSS (24cqw = STRING_H * width / SLOT, never under MIN_STRING_SCALE of full), and this is the
+ * same number for the places that need it in script.
+ */
+const MIN_STRING_SCALE = 0.4;
+function stringScale(slotWidth: number) {
+  return Math.min(1, Math.max(MIN_STRING_SCALE, slotWidth / SLOT));
+}
 
 /** Slide width in SVG units. The SVG stretches to the real slide width. */
 const SLOT = 300;

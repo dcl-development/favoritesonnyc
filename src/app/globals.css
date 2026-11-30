@@ -762,6 +762,8 @@ button:focus-visible {
 
 /* One span of string with one polaroid on it. Slides butt together so the string is unbroken. */
 .pie-frame {
+  /* The string and the card's pin point scale with the slot's width (see .pie-string). */
+  container-type: inline-size;
   /* Room above the string for the pin handles, which stand up past it. */
   --string-top: 22px;
   position: relative;
@@ -776,7 +778,10 @@ button:focus-visible {
   position: absolute;
   inset: var(--string-top) 0 auto 0;
   width: 100%;
-  height: 72px;
+  /* 72px on a wide slot; on a narrow one it shrinks with the width (24cqw = 72px * width / 300px)
+     so the string keeps its proportions instead of getting steep and droopy. Keep in step with
+     MIN_STRING_SCALE and SLOT in PieStrip.tsx. */
+  height: clamp(28.8px, 24cqw, 72px);
   overflow: visible;
   pointer-events: none;
   /* Its own layer, so redrawing the string as it flexes never redraws a photo. */
@@ -827,11 +832,20 @@ button:focus-visible {
   fill: rgba(26, 20, 15, 0.2);
 }
 
+/* The string is scaled down on a narrow slot, so the nails are scaled back up to stay round and
+   the same size. --str-s is the string's scale, set by the script. */
+.pie-nail,
+.pie-nail-shadow {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(calc(1 / var(--str-s, 1)));
+}
+
 /* The hang point is where the clothespin bites the string. The card swings from there. */
 .pie-hang {
   position: absolute;
   left: var(--clip-x);
-  top: calc(var(--string-top) + var(--clip-y) - 30px);
+  top: calc(var(--string-top) + var(--clip-f) * clamp(28.8px, 24cqw, 72px) - 30px);
   width: calc(var(--pw) * var(--k, 1));
   margin-left: calc(var(--pw) * var(--k, 1) / -2);
   transform-origin: 50% 30px;
