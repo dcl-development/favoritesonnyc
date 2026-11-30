@@ -395,7 +395,7 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
             src: photo.src,
             alt: photo.alt,
             fill: true as const,
-            sizes: "(max-width: 388px) 58vw, 13.5rem",
+            sizes: "(max-width: 600px) 36vw, 13.5rem",
             draggable: false,
           };
           return (

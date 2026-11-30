@@ -721,8 +721,11 @@ button:focus-visible {
 }
 
 .pie-track {
-  --pw: min(58vw, 13.5rem);
-  --pie-pad: 2.5rem;
+  /* Card width and the string gap beside it shrink smoothly with the screen, so a phone shows
+     two or three photos at once; from about 600px up they are full size. */
+  --pw: clamp(8.5rem, 36vw, 13.5rem);
+  --pie-pad: clamp(1.1rem, 10.5vw - 1.4rem, 2.5rem);
+  --pie-extra: 7.75rem;
   display: flex;
   width: max-content;
   margin: 0;
@@ -736,7 +739,7 @@ button:focus-visible {
   --string-top: 22px;
   position: relative;
   width: calc(var(--pw) + var(--pie-pad) * 2);
-  height: calc(var(--pw) + 7.75rem + 22px);
+  height: calc(var(--pw) + var(--pie-extra) + 22px);
   flex: none;
   scroll-snap-align: start;
   scroll-snap-stop: normal;
@@ -942,6 +945,22 @@ button:focus-visible {
   opacity: 0.88;
   text-align: left;
   line-height: 1.15;
+}
+
+@media (max-width: 599px) {
+  .pie-track {
+    --pie-extra: 6.25rem;
+  }
+
+  .pie-polaroid {
+    padding: 0.45rem 0.45rem 0;
+  }
+
+  .pie-polaroid figcaption {
+    min-height: 2.1rem;
+    font-size: 0.78rem;
+    line-height: 1.1;
+  }
 }
 
 .sheet {
