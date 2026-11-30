@@ -71,7 +71,7 @@ function pourList(
  * Sanity form for. Roles can't tell us apart: on the free plan every member is an Administrator.
  * Find an id with `npx sanity users list`.
  */
-const FULL_STRUCTURE_USERS = new Set(["pewmvUlUw"]); // Jake
+export const FULL_STRUCTURE_USERS = new Set(["pewmvUlUw"]); // Jake
 
 export const structure: StructureResolver = (S, context) => {
   if (!FULL_STRUCTURE_USERS.has(context.currentUser?.id ?? "")) {
