@@ -36,6 +36,10 @@ export const nav = [
   { href: "/story", label: "our story" },
 ] as const;
 
+/** Home page: menu is the top button; the rest live in the footer. */
+export const menuLink = nav[0];
+export const footerNav = [nav[1], nav[2]] as const;
+
 export const storyPhoto = {
   src: "/photos/kitchen.jpg",
   alt: "Danny Ippolito and Graceanne Belmonte-Ippolito in the kitchen.",

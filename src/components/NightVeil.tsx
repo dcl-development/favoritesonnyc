@@ -78,7 +78,7 @@ export function NightVeil() {
       const pieEl = home.querySelector(".pie-mark-home");
       const pieBox = pieEl?.getBoundingClientRect();
       const wordEls = home.querySelectorAll(
-        ".home-reserve-link .reserve-art, .home-gift-cards-link .reserve-art",
+        ".home-menu-link .reserve-art, .home-reserve-link .reserve-art, .home-gift-cards-link .reserve-art",
       );
       // Two things are drawn from the tube paths, in screen pixels:
       //  - a tight hole in the tint, so the tubes themselves stay bright;

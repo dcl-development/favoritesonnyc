@@ -1,5 +1,6 @@
 import { HoursLabel } from "@/components/HoursProvider";
-import { restaurant } from "@/content/site";
+import Link from "next/link";
+import { footerNav, restaurant } from "@/content/site";
 import { DashedRule } from "./DashedRule";
 
 const instagramHandle = `@${new URL(restaurant.instagram).pathname.split("/").filter(Boolean)[0]}`;
@@ -21,6 +22,13 @@ export function Footer() {
         </p>
         <p>
           <a href={`tel:${restaurant.phoneTel}`}>{restaurant.phone}</a>
+        </p>
+        <p className="footer-links">
+          {footerNav.map((item) => (
+            <Link key={item.href} href={item.href}>
+              {item.label}
+            </Link>
+          ))}
         </p>
         <p>
           <a href={restaurant.instagram}>{instagramHandle}</a>
