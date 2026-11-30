@@ -12,7 +12,7 @@ export function GiftCardsSign() {
     <NeonWordSign
       segments={["gift", "cards"]}
       filterId="gift-cards-halo"
-      flickerAt={[1, 8]}
+      flickerAt={8}
       highlight
       decor={GIFT_CARDS_HOLIDAY_DECOR ? <GiftCardsHollyPhoto /> : null}
     />

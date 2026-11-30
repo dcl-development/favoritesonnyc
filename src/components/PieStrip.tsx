@@ -6,7 +6,8 @@ import { SanityImage } from "@/components/SanityImage";
 import type { Photo } from "@/content/site";
 import { isSanityImageSrc } from "@/lib/sanityImageLoader";
 
-const AUTO_MS = 3600;
+/** Slow drift along the string (px/s). One full loop takes roughly a minute on typical widths. */
+const DRIFT_PX_PER_S = 22;
 const RESUME_MS = 3000;
 
 export function PieStrip({ photos }: { photos: Photo[] }) {
@@ -27,19 +28,20 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
   const inView = useRef(false);
   const hoverPaused = useRef(false);
   const userPaused = useRef(false);
-  const advanceTimer = useRef(0);
   const resumeTimer = useRef(0);
   const loopWidth = useRef(0);
-  const normalizeTimer = useRef(0);
-  const scheduleAutoRef = useRef<() => void>(() => {});
+  const motionRaf = useRef(0);
+  const motionLastT = useRef(0);
+  const scrollVel = useRef(0);
+  const scrollPrev = useRef(0);
+  const resumeMotionRef = useRef<() => void>(() => {});
 
   useEffect(
     () => () => {
       window.cancelAnimationFrame(coast.current);
+      window.cancelAnimationFrame(motionRaf.current);
       window.clearTimeout(settleTimer.current);
-      window.clearTimeout(advanceTimer.current);
       window.clearTimeout(resumeTimer.current);
-      window.clearTimeout(normalizeTimer.current);
     },
     [],
   );
@@ -86,10 +88,9 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
   function scheduleUserResume() {
     window.clearTimeout(resumeTimer.current);
     userPaused.current = true;
-    window.clearTimeout(advanceTimer.current);
     resumeTimer.current = window.setTimeout(() => {
       userPaused.current = false;
-      scheduleAutoRef.current();
+      resumeMotionRef.current();
     }, RESUME_MS);
   }
 
@@ -200,65 +201,119 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
         node.classList.add("is-free");
         node.scrollLeft -= width;
         node.classList.remove("is-free");
+      } else if (node.scrollLeft < 0) {
+        node.classList.add("is-free");
+        node.scrollLeft += width;
+        node.classList.remove("is-free");
       }
     };
 
-    const advance = () => {
-      if (autoBlocked()) return;
-      measureLoop();
+    const flexStrings = () => {
       const frames = node.querySelectorAll<HTMLElement>(".pie-frame");
-      if (frames.length < 2) return;
-      const origin = node.getBoundingClientRect().left;
-      let closestIdx = 0;
-      let bestDist = Infinity;
-      frames.forEach((frame, index) => {
-        const dist = Math.abs(frame.getBoundingClientRect().left - origin);
-        if (dist < bestDist) {
-          bestDist = dist;
-          closestIdx = index;
+      const scrollLeft = node.scrollLeft;
+      const v = scrollVel.current;
+
+      frames.forEach((frame) => {
+        const a0 = Number(frame.dataset.sagA);
+        const b0 = Number(frame.dataset.sagB);
+        const c0 = Number(frame.dataset.sagC);
+        const phase0 = Number(frame.dataset.flexPhase);
+        if (Number.isNaN(a0)) return;
+
+        const along = (scrollLeft + frame.offsetLeft) * 0.0075 + phase0;
+        const sagPulse = Math.sin(along) * 2.2 + Math.sin(along * 0.47 + 1.1) * 1.1;
+        const nailPulse = Math.sin(along * 1.35) * 0.65;
+        const velBias = Math.max(-2.8, Math.min(2.8, v * 0.12));
+
+        const a = a0 + nailPulse * 0.35;
+        const b = b0 + Math.sin(along * 1.35 + 0.6) * 0.4;
+        const c = c0 + sagPulse + velBias;
+        const path = buildPath(a, b, c);
+
+        frame.querySelectorAll<SVGPathElement>(".pie-string-line, .pie-string-twist").forEach((el) => {
+          el.setAttribute("d", path);
+        });
+        const shadow = frame.querySelector<SVGPathElement>(".pie-string-shadow");
+        if (shadow) shadow.setAttribute("d", path);
+
+        const nail = frame.querySelector<SVGCircleElement>(".pie-nail");
+        if (nail) nail.setAttribute("cy", String(a));
+
+        const nailShadow = frame.querySelector<SVGEllipseElement>(".pie-nail-shadow");
+        if (nailShadow) {
+          nailShadow.setAttribute("cy", String(a + 2.4));
+        }
+
+        const hang = frame.querySelector<HTMLElement>(".pie-hang");
+        if (hang) {
+          const t = 0.5;
+          const clipY = (1 - t) ** 2 * a + 2 * t * (1 - t) * c + t ** 2 * b;
+          const baseClip = Number(frame.dataset.clipY);
+          const clipFlex = Math.sin(along * 0.9) * 0.9 + velBias * 0.25;
+          hang.style.setProperty("--clip-y-flex", `${(clipY - baseClip + clipFlex).toFixed(2)}px`);
         }
       });
-      const nextIdx = (closestIdx + 1) % frames.length;
-      const nextFrame = frames[nextIdx];
-      const left = node.scrollLeft + (nextFrame.getBoundingClientRect().left - origin);
-      node.scrollTo({ left, behavior: "smooth" });
-      window.clearTimeout(normalizeTimer.current);
-      const after = () => {
-        normalizeLoop();
-        node.removeEventListener("scrollend", after);
-      };
-      node.addEventListener("scrollend", after);
-      normalizeTimer.current = window.setTimeout(after, 900);
     };
 
-    const scheduleAutoAdvance = () => {
-      window.clearTimeout(advanceTimer.current);
-      if (autoBlocked()) return;
-      advanceTimer.current = window.setTimeout(() => {
-        advance();
-        scheduleAutoAdvance();
-      }, AUTO_MS);
+    const motionTick = (now: number) => {
+      if (!motionLastT.current) motionLastT.current = now;
+      const dt = Math.min(0.05, (now - motionLastT.current) / 1000);
+      motionLastT.current = now;
+
+      if (loopWidth.current <= 0) measureLoop();
+
+      const blocked = autoBlocked();
+      if (!blocked) {
+        node.classList.add("is-conveyor");
+        node.scrollLeft += DRIFT_PX_PER_S * dt;
+        normalizeLoop();
+      } else {
+        node.classList.remove("is-conveyor");
+      }
+
+      // Keep string flex in sync even while paused (hover / drag), from scroll nudges.
+
+      const delta = node.scrollLeft - scrollPrev.current;
+      scrollVel.current = scrollVel.current * 0.82 + (delta / Math.max(dt, 0.001)) * 0.18;
+      scrollPrev.current = node.scrollLeft;
+
+      flexStrings();
+      motionRaf.current = window.requestAnimationFrame(motionTick);
+    };
+
+    const startMotion = () => {
+      motionLastT.current = 0;
+      scrollPrev.current = node.scrollLeft;
+      if (!motionRaf.current) {
+        motionRaf.current = window.requestAnimationFrame(motionTick);
+      }
+    };
+
+    const stopMotion = () => {
+      window.cancelAnimationFrame(motionRaf.current);
+      motionRaf.current = 0;
+      motionLastT.current = 0;
+      node.classList.remove("is-conveyor");
     };
 
     const observer = new IntersectionObserver(
       (entries) => {
         inView.current = entries.some((entry) => entry.isIntersecting);
-        if (inView.current && !autoBlocked()) scheduleAutoAdvance();
-        else window.clearTimeout(advanceTimer.current);
+        if (inView.current) startMotion();
+        else stopMotion();
       },
       { threshold: 0.15 },
     );
     observer.observe(node);
 
     const onVisibility = () => {
-      if (document.hidden) window.clearTimeout(advanceTimer.current);
-      else if (!autoBlocked()) scheduleAutoAdvance();
+      if (document.hidden) stopMotion();
+      else if (inView.current) startMotion();
     };
     document.addEventListener("visibilitychange", onVisibility);
 
     const onEnter = () => {
       hoverPaused.current = true;
-      window.clearTimeout(advanceTimer.current);
     };
     const onLeave = () => {
       hoverPaused.current = false;
@@ -267,7 +322,6 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
 
     const onFocusIn = () => {
       userPaused.current = true;
-      window.clearTimeout(advanceTimer.current);
     };
     const onFocusOut = (event: FocusEvent) => {
       if (node.contains(event.relatedTarget as Node)) return;
@@ -286,11 +340,21 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
 
     measureLoop();
     window.addEventListener("resize", measureLoop);
-    scheduleAutoRef.current = scheduleAutoAdvance;
-    scheduleAutoAdvance();
+    resumeMotionRef.current = () => {
+      if (inView.current && !document.hidden) startMotion();
+    };
+
+    const boot = () => {
+      const rect = node.getBoundingClientRect();
+      inView.current = rect.top < window.innerHeight && rect.bottom > 0;
+      if (inView.current) startMotion();
+    };
+    boot();
+    window.requestAnimationFrame(boot);
 
     return () => {
-      scheduleAutoRef.current = () => {};
+      resumeMotionRef.current = () => {};
+      stopMotion();
       observer.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
       node.removeEventListener("mouseenter", onEnter);
@@ -300,7 +364,6 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
       node.removeEventListener("touchstart", onTouch);
       node.removeEventListener("wheel", onWheel);
       window.removeEventListener("resize", measureLoop);
-      window.clearTimeout(advanceTimer.current);
     };
   }, [photos]);
 
@@ -340,6 +403,11 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
               className="pie-frame"
               key={`${photo.src}-${index}`}
               aria-hidden={index >= count ? true : undefined}
+              data-sag-a={hang.a}
+              data-sag-b={hang.b}
+              data-sag-c={hang.c}
+              data-clip-y={hang.clipY}
+              data-flex-phase={hang.flexPhase}
             >
               <svg
                 className="pie-string"
@@ -360,10 +428,13 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
                   {
                     "--clip-x": `${(hang.t * 100).toFixed(2)}%`,
                     "--clip-y": `${hang.clipY.toFixed(1)}px`,
+                    "--clip-y-flex": "0px",
                     "--tilt": `${hang.tilt.toFixed(2)}deg`,
                     "--sway-dur": `${hang.swayDur.toFixed(2)}s`,
                     "--sway-delay": `${hang.swayDelay.toFixed(2)}s`,
-                    "--sway-amp": `${hang.swayAmp.toFixed(2)}deg`,
+                    "--sway-rx": `${hang.swayRx.toFixed(2)}deg`,
+                    "--sway-ry": `${hang.swayRy.toFixed(2)}deg`,
+                    "--sway-rz": `${hang.swayRz.toFixed(2)}deg`,
                   } as React.CSSProperties
                 }
               >
@@ -377,7 +448,8 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
                         <Image {...shared} alt={photo.alt} />
                       )}
                     </div>
-                    <figcaption>{photo.label}</figcaption>
+                    {/* No-break space keeps unlabeled photos the same height as the rest. */}
+                    <figcaption>{photo.label || "\u00a0"}</figcaption>
                   </figure>
                 </div>
               </div>
@@ -399,6 +471,10 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
 const SLOT = 300;
 /** Height of the string band in px. The SVG is drawn 1:1 vertically. */
 const STRING_H = 72;
+
+function buildPath(a: number, b: number, c: number) {
+  return `M0 ${a.toFixed(1)} Q${SLOT / 2} ${c.toFixed(1)} ${SLOT} ${b.toFixed(1)}`;
+}
 
 function hash(text: string) {
   let h = 2166136261;
@@ -427,27 +503,33 @@ function hangFor(photo: Photo, next: Photo) {
   // Quadratic sag: control point below the nails. The low point sits about half this deep.
   const depth = between(seed, "sag", 40, 64);
   const c = (a + b) / 2 + depth;
-  const path = `M0 ${a.toFixed(1)} Q${SLOT / 2} ${c.toFixed(1)} ${SLOT} ${b.toFixed(1)}`;
+  const path = buildPath(a, b, c);
 
-  // Where along the span the clothespin grips. Never dead centre, so nothing hangs dead level.
-  const side = hash(`side:${seed}`) < 0.5 ? -1 : 1;
-  const t = 0.5 + side * between(seed, "off", 0.05, 0.12);
+  // Grip the string at the centre of each span so card spacing along the strip stays even.
+  const t = 0.5;
   const clipY = (1 - t) ** 2 * a + 2 * t * (1 - t) * c + t ** 2 * b;
   const dydt = 2 * (1 - t) * (c - a) + 2 * t * (b - c);
   const slope = (Math.atan2(dydt, SLOT) * 180) / Math.PI;
 
-  // The pin grips the card, so it follows the string, but gravity pulls it partway back.
-  const tilt = slope * 0.75 + between(seed, "wobble", -3.2, 3.2);
+  // Rest angle: mostly hashed per photo (irregular), with a small nod to the string slope.
+  const tilt =
+    between(seed, "tilt", -9, 9) + slope * 0.22 + between(seed, "nudge", -2.2, 2.2);
 
   return {
     path,
+    a,
+    b,
+    c,
     leftY: a,
     t,
     clipY,
     tilt,
-    swayDur: between(seed, "dur", 5.2, 7.8),
-    swayDelay: -between(seed, "delay", 0, 7),
-    swayAmp: between(seed, "amp", 0.6, 1.3),
+    flexPhase: between(seed, "flex", 0, Math.PI * 2),
+    swayDur: between(seed, "dur", 5.5, 8.5),
+    swayDelay: -between(seed, "delay", 0, 8),
+    swayRx: between(seed, "rx", 1.2, 3.6),
+    swayRy: between(seed, "ry", 0.7, 2.6),
+    swayRz: between(seed, "rz", 0.45, 1.35),
   };
 }
 

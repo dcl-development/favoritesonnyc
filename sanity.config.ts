@@ -1,5 +1,10 @@
 import { defineConfig } from "sanity";
 import { structureTool } from "sanity/structure";
+import { HomeIcon } from "@sanity/icons/Home";
+import { route } from "sanity/router";
+import { HomeBar } from "./src/sanity/hub/HomeBar";
+import { returnAfterPublish } from "./src/sanity/hub/returnAfterPublish";
+import { Hub } from "./src/sanity/hub/Hub";
 import { dataset, projectId } from "./src/sanity/env";
 import { schemaTypes } from "./src/sanity/schemaTypes";
 import { schemaTemplates } from "./src/sanity/schemaTypes/templates";
@@ -25,10 +30,22 @@ export default defineConfig({
   },
   plugins: [
     structureTool({
-      title: "Edit the website",
+      title: "All content",
       structure,
     }),
   ],
+  // The hub comes first so it's what opens at /studio.
+  tools: (prev) => [
+    {
+      name: "home",
+      title: "Home",
+      icon: HomeIcon,
+      component: Hub,
+      router: route.create("/", [route.create("/:screen")]),
+    },
+    ...prev,
+  ],
+  studio: { components: { navbar: HomeBar } },
   schema: {
     types: schemaTypes,
     templates: (prev) => [
@@ -40,16 +57,19 @@ export default defineConfig({
   },
   document: {
     newDocumentOptions: (prev, { creationContext }) => {
-      if (creationContext.type === "global") {
-        return prev.filter((template) => !["story", "hours"].includes(template.templateId));
-      }
+      // No global "Create" menu: new items are added from inside each list, already filed.
+      if (creationContext.type === "global") return [];
       return prev;
     },
     actions: (prev, { schemaType }) => {
+      // After Publish, go back to the hub page he came from.
+      const next = prev.map((action) =>
+        action.action === "publish" ? returnAfterPublish(action) : action,
+      );
       if (schemaType === "story" || schemaType === "hours") {
-        return prev.filter((action) => action.action !== "duplicate");
+        return next.filter((action) => action.action !== "duplicate");
       }
-      return prev;
+      return next;
     },
   },
 });

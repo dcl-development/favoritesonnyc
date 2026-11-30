@@ -5,7 +5,7 @@ import { Card, Flex, Grid, Label, Select, Stack, Switch, Text, TextInput } from 
 import { set, setIfMissing, unset, type FieldProps, type ObjectInputProps } from "sanity";
 
 export const SYNC_NOTE =
-  "This only changes the website. Google, Toast reservations, and Apple Maps or Yelp (if you use them) don’t update from here, so change your hours there too.";
+  "This only changes the website. Change Google and Toast too (and Apple Maps or Yelp, if you use them).";
 import { TIME_OPTIONS } from "../schemaTypes/hoursOptions";
 
 type Day = { closed?: boolean; opens?: string; closes?: string };
@@ -154,7 +154,7 @@ export function SpecialDateInput(props: ObjectInputProps<Special>) {
       </Flex>
       <Stack gap={2}>
         <Label as="label" htmlFor={`${id}-until`} size={1} muted>
-          Until (optional)
+          Until (only for more than one day)
         </Label>
         <TextInput
           id={`${id}-until`}
@@ -166,9 +166,6 @@ export function SpecialDateInput(props: ObjectInputProps<Special>) {
           onChange={(event) => setField("until", event.currentTarget.value)}
           readOnly={readOnly}
         />
-        <Text size={1} muted>
-          Only for more than one day in a row. Leave empty for a single day.
-        </Text>
       </Stack>
       {closed ? null : (
         <Grid gridTemplateColumns={2} gap={3}>
@@ -178,7 +175,7 @@ export function SpecialDateInput(props: ObjectInputProps<Special>) {
       )}
       <Stack gap={2}>
         <Label as="label" htmlFor={`${id}-note`} size={1} muted>
-          Note (optional)
+          Note for the sign (optional)
         </Label>
         <TextInput
           id={`${id}-note`}
@@ -190,9 +187,6 @@ export function SpecialDateInput(props: ObjectInputProps<Special>) {
           onChange={(event) => setField("note", event.currentTarget.value)}
           readOnly={readOnly}
         />
-        <Text size={1} muted>
-          Up to 25 characters, so it fits on the sign.
-        </Text>
       </Stack>
       {errors.length ? (
         <Card padding={3} radius={2} tone="critical">
@@ -213,12 +207,9 @@ export function SpecialDateInput(props: ObjectInputProps<Special>) {
 export function HoursDocumentInput(props: ObjectInputProps) {
   return (
     <Stack gap={5}>
-      <Card padding={4} radius={2} tone="caution" border>
-        <Stack gap={3}>
-          <Text size={2} weight="semibold">
-            Heads up: other listings don’t update
-          </Text>
-          <Text size={2}>{SYNC_NOTE}</Text>
+      <Card padding={3} radius={2} tone="caution" border>
+        <Stack gap={2}>
+          <Text size={1}>{SYNC_NOTE}</Text>
         </Stack>
       </Card>
       {props.renderDefault(props)}

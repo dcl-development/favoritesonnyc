@@ -43,6 +43,7 @@ export default async function Home() {
         <div className="home-reserve">
           <a
             className="home-reserve-link"
+            data-flicker-at="2"
             href={restaurant.reserve}
             target="_blank"
             rel="noopener"
@@ -58,6 +59,7 @@ export default async function Home() {
           </a>
           <a
             className="home-gift-cards-link"
+            data-flicker-at="8"
             href={restaurant.giftCards}
             target="_blank"
             rel="noopener"

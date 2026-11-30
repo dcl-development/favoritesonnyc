@@ -65,9 +65,32 @@ function pourList(
     );
 }
 
-export const structure: StructureResolver = (S) =>
+/**
+ * Sanity user ids that see every list here. Everyone else (Danny, and any staff added later)
+ * edits from the Home hub, so their list only has Our Story, the one thing the hub opens a
+ * Sanity form for. Roles can't tell us apart: on the free plan every member is an Administrator.
+ * Find an id with `npx sanity users list`.
+ */
+const FULL_STRUCTURE_USERS = new Set(["pewmvUlUw"]); // Jake
+
+export const structure: StructureResolver = (S, context) => {
+  if (!FULL_STRUCTURE_USERS.has(context.currentUser?.id ?? "")) {
+    return S.list()
+      .title("All content")
+      .items([
+        S.listItem()
+          .title("Our story")
+          .icon(ImageIcon)
+          .id("story")
+          .child(S.document().schemaType("story").documentId("story").title("Our story")),
+      ]);
+  }
+  return fullStructure(S);
+};
+
+const fullStructure = (S: StructureBuilder) =>
   S.list()
-    .title("Edit the website")
+    .title("All content")
     .items([
       S.listItem()
         .title("Opening hours")
@@ -79,6 +102,7 @@ export const structure: StructureResolver = (S) =>
       S.listItem()
         .title("Food menu")
         .icon(LemonIcon)
+        .id("food")
         .child(
           S.list()
             .title("Food menu")
@@ -92,6 +116,7 @@ export const structure: StructureResolver = (S) =>
       S.listItem()
         .title("Wine & drinks")
         .icon(BottleIcon)
+        .id("drinks")
         .child(
           S.list()
             .title("Wine & drinks")
@@ -108,6 +133,7 @@ export const structure: StructureResolver = (S) =>
       S.listItem()
         .title("Homepage photos")
         .icon(ImageIcon)
+        .id("photos")
         .schemaType("photo")
         .child(
           S.documentTypeList("photo")

@@ -9,5 +9,6 @@ const NextStudio = dynamic(
 );
 
 export function Studio() {
-  return <NextStudio config={config} />;
+  // Always light: Danny edits from his phone and the dark theme reads worse. Also hides the Appearance menu.
+  return <NextStudio config={config} scheme="light" />;
 }
