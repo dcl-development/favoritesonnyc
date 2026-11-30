@@ -64,7 +64,6 @@ export default async function Home() {
           >
             <ReserveSign />
           </a>
-          <span className="home-signs-break" aria-hidden="true" />
           <a
             className="home-gift-cards-link"
             data-flicker-at="8"

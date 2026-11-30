@@ -554,30 +554,20 @@ button:focus-visible {
   gap: 0 0.5em;
 }
 
-/* The three neon links (menu, reservations, gift cards) sit together: one row on a wide screen,
-   and on a phone menu and reservations share a row with gift cards below. They are all sized from
-   --neon-scale, the width of the reservations lettering. */
+/* The three neon links (menu, reservations, gift cards) share one row at every width. They are
+   all sized from --neon-scale, the width of the reservations lettering, which follows the screen
+   width (36vw) until it reaches its full size at about 600px, and the gap between them narrows
+   the same way, so the row always fits. */
 .home-stack {
-  --neon-scale: min(13rem, 46vw);
+  --neon-scale: min(13rem, 36vw);
 }
 
 .home-reserve {
   flex-flow: row wrap;
   align-items: center;
-  gap: var(--home-gap) clamp(1rem, 4vw, 1.75rem);
+  gap: var(--home-gap) clamp(0.5rem, 3vw, 1.75rem);
 }
 
-.home-signs-break {
-  display: none;
-}
-
-@media (max-width: 599px) {
-  .home-signs-break {
-    display: block;
-    flex-basis: 100%;
-    height: 0;
-  }
-}
 
 .home-reserve {
   position: relative;
@@ -586,6 +576,10 @@ button:focus-visible {
 .home-copy p,
 .reserve-tip {
   margin: 0;
+}
+
+.home-copy p {
+  text-wrap: balance;
 }
 
 .home-pages a,
