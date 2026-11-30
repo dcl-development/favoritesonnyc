@@ -12,21 +12,6 @@ export function Footer() {
       <DashedRule />
       <div className="footer-cols">
         <div className="footer-group footer-col-left">
-          <p className="footer-links">
-            {footerNav.map((item) => (
-              <Link key={item.href} href={item.href}>
-                {item.label}
-              </Link>
-            ))}
-          </p>
-          <p>
-            <a href={restaurant.instagram}>{instagramHandle}</a>
-          </p>
-          <p>
-            <a href={`mailto:${restaurant.email}`}>{restaurant.email}</a>
-          </p>
-        </div>
-        <div className="footer-group footer-col-right">
           <p>
             <HoursLabel />
           </p>
@@ -40,11 +25,26 @@ export function Footer() {
           <p>
             <a href={`tel:${restaurant.phoneTel}`}>{restaurant.phone}</a>
           </p>
+          <p>
+            <a href={restaurant.instagram}>{instagramHandle}</a>
+          </p>
+          <p>
+            <a href={`mailto:${restaurant.email}`}>{restaurant.email}</a>
+          </p>
+        </div>
+        <div className="footer-group footer-col-right">
+          <p className="footer-links">
+            {footerNav.map((item) => (
+              <Link key={item.href} href={item.href}>
+                {item.label}
+              </Link>
+            ))}
+          </p>
+          <a className="footer-mark" href="https://dcldev.com" target="_blank" rel="noopener">
+            <Image src="/by-dcldev.png" alt="by dcldev" width={70} height={50} />
+          </a>
         </div>
       </div>
-      <a className="footer-mark" href="https://dcldev.com" target="_blank" rel="noopener">
-        <Image src="/by-dcldev.png" alt="by dcldev" width={70} height={50} />
-      </a>
     </footer>
   );
 }

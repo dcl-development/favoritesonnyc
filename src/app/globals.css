@@ -1304,40 +1304,55 @@ button:focus-visible {
   gap: 0.2rem;
 }
 
-/* Two sides: the links, Instagram and email run down the left; the hours, address and phone are
-   right-aligned. On a phone they stack (hours first), since the email and the address cannot sit
-   side by side in that width. */
+/* Two sides: hours, address, phone, Instagram and email run down the left; visit and our story
+   are right-aligned on the right, with the maker's mark at the bottom right. Where the email
+   and "our story" cannot share a line (a very narrow phone) the right side drops below. */
 .footer-cols {
   display: grid;
   gap: 1.1rem;
 }
 
 .footer-col-right {
-  order: -1;
   align-items: flex-end;
   text-align: right;
 }
 
-@media (min-width: 560px) {
+.footer-col-right .footer-links {
+  align-items: flex-end;
+}
+
+@media (min-width: 370px) {
   .footer-cols {
     grid-template-columns: 1fr auto;
-    gap: 0 1.5rem;
-    align-items: start;
+    gap: 0 1rem;
+    align-items: stretch;
   }
+}
 
-  .footer-col-right {
-    order: 0;
+.footer-col-right .footer-links a {
+  white-space: nowrap;
+}
+
+/* A touch smaller on phones, so the email and "our story" share a line on a 370-430px screen. */
+@media (min-width: 370px) and (max-width: 430px) {
+  .footer-cols {
+    font-size: 0.92em;
   }
 }
 
 /* The maker's mark: bottom right, quiet until you point at it. */
 .footer-mark {
   display: flex;
-  justify-content: flex-end;
-  margin: 0.9rem 0 0 auto;
-  width: fit-content;
+  margin: 0.9rem 0 0;
+  margin-top: auto;
+  padding-top: 0.9rem;
   opacity: 0.7;
   transition: opacity 150ms ease;
+}
+
+.footer-mark:hover,
+.footer-mark:focus-visible {
+  opacity: 1;
 }
 
 .footer-mark img {
