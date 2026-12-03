@@ -1,7 +1,7 @@
 import { allergyNote, type Dish, type Pour, type Wine } from "@/content/menu";
 import type { PortableTextBlock } from "@portabletext/react";
 import { storyPhoto, type Photo } from "@/content/site";
-import { DEFAULT_HOURS, normalizeHours, type Hours, type RawHours } from "@/lib/hours";
+import { normalizeHours, type Hours, type RawHours } from "@/lib/hours";
 import { client } from "@/sanity/lib/client";
 import { storyPhotoUrl, type StoryImageField } from "@/sanity/lib/image";
 import {
@@ -223,12 +223,16 @@ export async function getPhotos(): Promise<Photo[]> {
   }
 }
 
-export async function getHours(): Promise<Hours> {
+export async function getHours(): Promise<Hours | null> {
   try {
     const hours = (await client.fetch(HOURS_QUERY, {}, fetchOptions)) as RawHours;
     return normalizeHours(hours);
-  } catch {
-    return DEFAULT_HOURS;
+  } catch (error) {
+    console.warn(
+      "[hours] Failed to fetch opening hours from Sanity; not showing hours on the site.",
+      error,
+    );
+    return null;
   }
 }
 

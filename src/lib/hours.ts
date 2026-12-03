@@ -59,15 +59,23 @@ function cleanDay(value: RawDay | undefined): DayHours | null {
   return null;
 }
 
-/** Turn the Sanity document into clean hours. Missing or broken weekly days fall back to 4–9. */
-export function normalizeHours(raw: RawHours | undefined): Hours {
-  if (!raw) return DEFAULT_HOURS;
+const HOURS_WARN =
+  "[hours] Missing or invalid opening hours from Sanity; not showing hours on the site.";
+
+/** Turn the Sanity document into clean hours. Missing or broken data yields null (no invented times). */
+export function normalizeHours(raw: RawHours | undefined): Hours | null {
+  if (!raw) {
+    console.warn(HOURS_WARN);
+    return null;
+  }
   const days = {} as Record<DayKey, DayHours>;
-  let any = false;
   for (const day of DAY_KEYS) {
     const clean = cleanDay(raw[day]);
-    if (clean) any = true;
-    days[day] = clean ?? FALLBACK_DAY;
+    if (!clean) {
+      console.warn(HOURS_WARN);
+      return null;
+    }
+    days[day] = clean;
   }
 
   const candidates: SpecialDate[] = [];
@@ -91,7 +99,6 @@ export function normalizeHours(raw: RawHours | undefined): Hours {
     special.push(entry);
   }
 
-  if (!any && !special.length) return DEFAULT_HOURS;
   return { days, special };
 }
 
@@ -257,8 +264,9 @@ function parts(hours: Hours) {
   return { open, closed };
 }
 
-/** Footer / 404 line, always generated: "every day · 4–9" or "wednesday–monday · 5–10 · closed tuesday". */
-export function hoursLabel(hours: Hours) {
+/** Footer / 404 line, e.g. "every day · 4–9" or "wednesday–monday · 5–10 · closed tuesday". */
+export function hoursLabel(hours: Hours | null) {
+  if (!hours) return "";
   const all = groups(hours);
   if (all.length === 1 && all[0].label === "closed") return "closed";
   const open = all.filter((g) => g.label !== "closed").map((g) => `${span(g)} · ${g.label}`);
@@ -278,7 +286,8 @@ const capitalize = (text: string) =>
   );
 
 /** Sentence for meta descriptions, e.g. "Open every day, 4–9." (weekly hours only). */
-export function hoursSentence(hours: Hours) {
+export function hoursSentence(hours: Hours | null) {
+  if (!hours) return "";
   const { open, closed } = parts(hours);
   if (!open.length) return "Temporarily closed.";
   const first =
@@ -355,7 +364,8 @@ function noticeFor(entry: SpecialDate, today: string) {
   return entry.note ? `${head} · ${entry.note}` : head;
 }
 
-export function serviceStatus(hours: Hours, now = new Date()): ServiceStatus {
+export function serviceStatus(hours: Hours | null, now = new Date()): ServiceStatus {
+  if (!hours) return { status: "" };
   const { date: today, minutes } = nyNow(now);
   const day = hoursOn(hours, today);
 
