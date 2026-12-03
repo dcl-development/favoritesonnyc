@@ -1,23 +1,19 @@
 "use client";
 
 import { createContext, useContext, type ReactNode } from "react";
-import {
-  DEFAULT_HOURS,
-  hoursLabel,
-  serviceStatus,
-  type Hours,
-  type ServiceStatus,
-} from "@/lib/hours";
+import { hoursLabel, type Hours, type ServiceStatus } from "@/lib/hours";
 
-const HoursContext = createContext<Hours>(DEFAULT_HOURS);
-const ServiceStatusContext = createContext<ServiceStatus>(serviceStatus(DEFAULT_HOURS));
+const emptyStatus: ServiceStatus = { status: "" };
+
+const HoursContext = createContext<Hours | null>(null);
+const ServiceStatusContext = createContext<ServiceStatus>(emptyStatus);
 
 export function HoursProvider({
   hours,
   serviceStatus: statusAtRender,
   children,
 }: {
-  hours: Hours;
+  hours: Hours | null;
   serviceStatus: ServiceStatus;
   children: ReactNode;
 }) {

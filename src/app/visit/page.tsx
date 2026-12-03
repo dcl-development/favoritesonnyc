@@ -9,10 +9,12 @@ import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const hours = await getHours();
+  const hoursPart = hoursSentence(hours);
+  const open = hoursPart ? ` ${hoursPart}` : "";
   return pageMetadata(
     "/visit",
     "visit",
-    `Favorite Son is at 1210 Forest Avenue, Staten Island. ${hoursSentence(hours)} Walk-in, dine-in.`,
+    `Favorite Son is at 1210 Forest Avenue, Staten Island.${open} Walk-in, dine-in.`,
   );
 }
 
@@ -20,8 +22,8 @@ const instagramHandle = `@${new URL(restaurant.instagram).pathname.split("/").fi
 
 export default async function VisitPage() {
   const hours = await getHours();
-  const days = hoursRows(hours);
-  const specials = specialRows(hours);
+  const days = hours ? hoursRows(hours) : [];
+  const specials = hours ? specialRows(hours) : [];
   return (
     <Sheet title="visit" footer={false}>
       <div className="visit-grid">
@@ -37,14 +39,16 @@ export default async function VisitPage() {
           <p>
             <a href={`tel:${restaurant.phoneTel}`}>{restaurant.phone}</a>
           </p>
-          <ul className="hours-list">
-            {days.map(({ day, hours }) => (
-              <li key={day}>
-                <span>{day}</span>
-                <span>{hours}</span>
-              </li>
-            ))}
-          </ul>
+          {days.length ? (
+            <ul className="hours-list">
+              {days.map(({ day, hours: line }) => (
+                <li key={day}>
+                  <span>{day}</span>
+                  <span>{line}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
           {specials.length ? (
             <ul className="hours-list hours-special" aria-label="special dates">
               {specials.map((row) => (
