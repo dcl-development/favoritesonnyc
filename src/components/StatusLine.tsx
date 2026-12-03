@@ -1,10 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { keepTogether, serviceStatus, type ServiceStatus } from "@/lib/hours";
 import { useHours, useServiceStatusAtRender } from "./HoursProvider";
 
 const CROSSFADE_MS = 180;
+
+function subscribeReducedMotion(onChange: () => void) {
+  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+
+function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
 
 /** Live status from the hours, refreshed every minute (New York time). */
 export function useServiceStatus(): ServiceStatus {
@@ -33,6 +43,7 @@ export function StatusLine() {
   const [outgoing, setOutgoing] = useState<string | null>(null);
   const [crossfading, setCrossfading] = useState(false);
   const lastRef = useRef(seed);
+  const reduce = useSyncExternalStore(subscribeReducedMotion, prefersReducedMotion, () => false);
 
   useEffect(() => {
     if (live === lastRef.current) return;
@@ -40,18 +51,12 @@ export function StatusLine() {
     const previous = lastRef.current;
     lastRef.current = live;
 
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) {
-      setOutgoing(null);
-      setCrossfading(false);
-      setShown(live);
-      return;
-    }
+    if (reduce) return;
 
     setOutgoing(previous);
     setShown(live);
     setCrossfading(true);
-  }, [live]);
+  }, [live, reduce]);
 
   useEffect(() => {
     if (!crossfading) return;
@@ -62,22 +67,28 @@ export function StatusLine() {
     return () => window.clearTimeout(id);
   }, [crossfading, shown]);
 
+  const displayShown = reduce ? live : shown;
+  const displayOutgoing = reduce ? null : outgoing;
+  const displayCrossfading = reduce ? false : crossfading;
+
   return (
     <span className="hours-status">
-      {outgoing ? (
+      {displayOutgoing ? (
         <span
           className={
-            crossfading ? "hours-status-layer hours-status-out" : "hours-status-layer"
+            displayCrossfading ? "hours-status-layer hours-status-out" : "hours-status-layer"
           }
           aria-hidden
         >
-          {outgoing}
+          {displayOutgoing}
         </span>
       ) : null}
       <span
-        className={crossfading ? "hours-status-layer hours-status-in" : "hours-status-layer"}
+        className={
+          displayCrossfading ? "hours-status-layer hours-status-in" : "hours-status-layer"
+        }
       >
-        {shown}
+        {displayShown}
       </span>
     </span>
   );
