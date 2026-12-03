@@ -10,19 +10,19 @@
     "typegen": "sanity schema extract --force && sanity typegen generate"
   },
   "dependencies": {
-    "@portabletext/react": "^8.0.1",
+    "@portabletext/react": "^8.0.2",
     "@sanity/icons": "5.4.0",
     "@sanity/image-url": "^2.1.1",
-    "@sanity/ui": "^4.4.10",
-    "groq": "^6.21.0",
+    "@sanity/ui": "^4.4.14",
+    "groq": "^6.25.0",
     "next": "16.4.6",
     "next-sanity": "^13.4.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "sanity": "^6.21.0"
+    "sanity": "^6.25.0"
   },
   "devDependencies": {
-    "playwright": "1.51.1",
+    "playwright": "1.65.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^24",
     "@types/react": "^19",
