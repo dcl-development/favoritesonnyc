@@ -34,8 +34,10 @@ const cutive = localFont({
   ],
 });
 
-function describe(hours: Hours) {
-  return `100% sourdough pizza, natural wine, and cocktails at 1210 Forest Avenue, Staten Island. ${hoursSentence(hours)} Dine-in, walk-in.`;
+function describe(hours: Hours | null) {
+  const hoursPart = hoursSentence(hours);
+  const open = hoursPart ? ` ${hoursPart}` : "";
+  return `100% sourdough pizza, natural wine, and cocktails at 1210 Forest Avenue, Staten Island.${open} Dine-in, walk-in.`;
 }
 
 export const viewport: Viewport = {
@@ -66,7 +68,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const structuredData = (hours: Hours) => ({
+const structuredData = (hours: Hours | null) => ({
   "@context": "https://schema.org",
   "@type": "Restaurant",
   name: restaurant.legalName,
@@ -83,9 +85,13 @@ const structuredData = (hours: Hours) => ({
     postalCode: restaurant.address.postal,
     addressCountry: "US",
   },
-  openingHoursSpecification: openingHoursSpecification(hours),
-  ...(hours.special.length
-    ? { specialOpeningHoursSpecification: specialOpeningHoursSpecification(hours) }
+  ...(hours
+  ? {
+      openingHoursSpecification: openingHoursSpecification(hours),
+      ...(hours.special.length
+        ? { specialOpeningHoursSpecification: specialOpeningHoursSpecification(hours) }
+        : {}),
+    }
     : {}),
   acceptsReservations: true,
   potentialAction: {
