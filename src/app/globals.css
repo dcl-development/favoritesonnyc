@@ -1080,7 +1080,8 @@ html[data-tab-hidden][data-lights="off"] .night-glow-letter-flick {
   text-wrap: balance;
 }
 
-/* "14 inch – 6 slices": a quieter note beside the pizza heading, on its own line on phones. */
+/* "14 inch – 6 slices": a quieter note on the pizza heading, at its right edge like "glass /
+   bottle" on the wine list, and on its own line under it on phones. */
 .title-note {
   white-space: nowrap;
   color: var(--soft);
@@ -1088,14 +1089,26 @@ html[data-tab-hidden][data-lights="off"] .night-glow-letter-flick {
   font-weight: 400;
 }
 
+.title-dash {
+  display: none;
+}
+
+.section-title:has(.title-note) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 1rem;
+}
+
 @media (max-width: 559px) {
+  .section-title:has(.title-note) {
+    display: block;
+  }
+
   .title-note {
     display: block;
     margin-top: 0.1rem;
-  }
-
-  .title-dash {
-    display: none;
   }
 }
 
