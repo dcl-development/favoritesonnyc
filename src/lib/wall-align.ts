@@ -1,5 +1,4 @@
-/** Rounds each `.wall-region` to whole block courses and keeps the brick pattern running across
-    the stone bands between them. Shared by WallAlign and SignStrips. */
+/** Rounds each `.wall-region` on the home page to whole block courses. Shared by WallAlign and SignStrips. */
 
 /** Content height of a wall piece without clearing min-height (avoids resize feedback while measuring). */
 function wallRegionContentHeight(region: HTMLElement): number {
@@ -85,23 +84,5 @@ export function alignHomeWall(): void {
     if (region.classList.contains("wall-region-stack")) {
       balanceStackRegionPadding(region);
     }
-  }
-  continueBrickPattern(regions, course);
-}
-
-/** Every region paints the wall tile from its own top, so without this each piece would start on
-    the same row and the block joints would line up straight across every stone band. Offset each
-    region's tile by how far down the wall it sits (wrapped to the tile's four courses) so the
-    rows carry on, like one wall with the bands laid over it. Only a background offset changes,
-    never layout, so it can't feed back into the measuring above. */
-function continueBrickPattern(regions: HTMLElement[], course: number): void {
-  const tile = course * 4;
-  let down = 0;
-  for (const region of regions) {
-    // Stacked heights, not screen positions: the bands overlap each piece by half a pixel, which
-    // would add up to a visible drift down a long page.
-    const phase = -(down % tile);
-    region.style.setProperty("--wall-phase", `${phase.toFixed(2)}px`);
-    down += region.getBoundingClientRect().height;
   }
 }
