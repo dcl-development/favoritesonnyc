@@ -112,9 +112,9 @@ export async function mountKitchen(host, signal) {
     draws.push({offset,scale:size.map(v=>v/2),color,surface,pos:boxPos,normal:boxNormals,count:36});
   }
   const tile=[.40,.32,.22],steel=[.39,.34,.26], kraft=[.56,.42,.26];
-  box([0,1.5,-1.25],[5,3.5,.08],tile,1);
-  for(const side of [-1,1]) box([side*1.54,1.45,.05],[.12,2.8,2.65],tile,1);
-  box([0,2.4,.15],[3.4,.12,2.65],[.28,.22,.15]);
+  box([0,2.85,-1.25],[5,6.2,.08],tile,1);
+  for(const side of [-1,1]) box([side*1.54,2.8,.05],[.14,5.6,2.65],tile,1);
+  box([0,2.4,.15],[3.4,.12,2.65],tile,1);
   for(const x of [-1.28,1.31]){
     box([x,1.00,-.13],[.61,.085,.84],steel,2);
     for(const dx of [-.25,.25]) box([x+dx,.52,.18],[.035,.97,.04],steel,2);
