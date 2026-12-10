@@ -3,6 +3,8 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import { Footer } from "@/components/Footer";
 import { PieStrip } from "@/components/PieStrip";
+import { HomeMenu } from "@/components/HomeMenu";
+import { MenuSheetLink } from "@/components/MenuSheetLink";
 import { GiftCardsSign, GIFT_VIEW_W } from "@/components/GiftCardsSign";
 import { RESERVE_VIEW_W, ReserveSign } from "@/components/ReserveSign";
 import { MENU_VIEW_W, MenuSign } from "@/components/MenuSign";
@@ -12,14 +14,20 @@ import { SignStrips } from "@/components/SignStrips";
 import { StoneBand } from "@/components/StoneBand";
 import { WallAlign } from "@/components/WallAlign";
 import { menuLink, restaurant } from "@/content/site";
-import { getPhotos } from "@/lib/cms";
+import { getMenu, getPhotos } from "@/lib/cms";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
 export default async function Home() {
-  const photos = await getPhotos();
+  // getMenu throws when Sanity is unreachable. The home page then skips the menu sheet (like the
+  // photo strip) and the neon menu sign goes to /menu, which has its own error screen.
+  const [photos, menu] = await Promise.all([getPhotos(), getMenu().catch(() => null)]);
+  const menuSignStyle = {
+    "--neon-view-w": MENU_VIEW_W,
+    "--neon-reserve-view-w": RESERVE_VIEW_W,
+  } as CSSProperties;
 
   return (
     <main className="home">
@@ -34,19 +42,24 @@ export default async function Home() {
         <div className="home-stack">
         <div className="home-reserve">
           <nav className="home-menu" aria-label="pages">
-            <Link
-              className="home-menu-link"
-              href={menuLink.href}
-              aria-label={menuLink.label}
-              style={
-                {
-                  "--neon-view-w": MENU_VIEW_W,
-                  "--neon-reserve-view-w": RESERVE_VIEW_W,
-                } as CSSProperties
-              }
-            >
-              <MenuSign />
-            </Link>
+            {menu ? (
+              <MenuSheetLink
+                className="home-menu-link"
+                label={menuLink.label}
+                style={menuSignStyle}
+              >
+                <MenuSign />
+              </MenuSheetLink>
+            ) : (
+              <Link
+                className="home-menu-link"
+                href={menuLink.href}
+                aria-label={menuLink.label}
+                style={menuSignStyle}
+              >
+                <MenuSign />
+              </Link>
+            )}
           </nav>
           <a
             className="home-reserve-link"
@@ -100,6 +113,12 @@ export default async function Home() {
               <PieStrip photos={photos} />
             </Reveal>
           </div>
+        </>
+      ) : null}
+      {menu ? (
+        <>
+          <StoneBand />
+          <HomeMenu menu={menu} />
         </>
       ) : null}
       <StoneBand />

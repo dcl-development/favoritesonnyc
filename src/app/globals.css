@@ -3010,3 +3010,123 @@ html.lamps-off .night-glow-letter-flick[data-sign="reserve"] {
     padding-block: 0.6rem;
   }
 }
+
+/* ---------- the menu, taped to the home page wall ---------- */
+
+/* Its own piece of wall between two stone bands (WallAlign rounds it to whole courses), so
+   scrolling past the sign and the photos carries straight on into the food. Wine and drinks
+   stay on /menu, linked at the foot of the sheet. */
+.wall-region-menu {
+  padding: 2.75rem 0.75rem 2.25rem;
+}
+
+.menu-sheet {
+  position: relative;
+  z-index: 0;
+  box-sizing: border-box;
+  width: min(100%, 46rem);
+  margin: 0 auto;
+  padding: 2.4rem 2.25rem 1.6rem;
+  scroll-margin-top: 4.75rem;
+  filter: drop-shadow(0 2px 1px rgba(26, 20, 15, 0.16))
+    drop-shadow(0 10px 14px rgba(26, 20, 15, 0.14));
+}
+
+/* The paper: the same torn outline and grain as the strips on the sign (--tear, src/lib/tear.ts),
+   with the light falling a little warmer toward the bottom of the sheet. */
+.menu-sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: var(--tear);
+  background:
+    linear-gradient(to bottom, #fcfaf4, var(--paper) 30%, #f2ecdf),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .2 0 0 0 .5 -.2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-blend-mode: normal, multiply;
+}
+
+.menu-sheet::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: -2;
+  clip-path: var(--fray);
+  background: #fffdf7;
+}
+
+/* Two strips of masking tape hold the top corners to the wall. */
+.menu-sheet-head::before,
+.menu-sheet-head::after {
+  content: "";
+  position: absolute;
+  top: -0.85rem;
+  width: 5.75rem;
+  height: 1.7rem;
+  background:
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.22), transparent 45%),
+    rgba(226, 214, 186, 0.82);
+  box-shadow: 0 1px 2px rgba(26, 20, 15, 0.12);
+  clip-path: polygon(
+    0 6%, 6% 0, 12% 8%, 19% 1%, 27% 6%, 100% 0, 96% 22%, 100% 45%, 95% 70%, 100% 100%,
+    88% 94%, 80% 100%, 71% 93%, 62% 100%, 0 100%, 4% 75%, 0 50%, 5% 26%
+  );
+}
+
+.menu-sheet-head::before {
+  left: 1.1rem;
+  rotate: -7deg;
+}
+
+.menu-sheet-head::after {
+  right: 1.1rem;
+  rotate: 6deg;
+}
+
+.menu-sheet-head {
+  text-align: center;
+}
+
+.menu-sheet-title {
+  margin: 0 0 0.4rem;
+  font-size: clamp(2.2rem, 7vw, 3rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: 0.09em;
+}
+
+.menu-sheet-head .section-note {
+  margin-bottom: 0.25rem;
+}
+
+.menu-sheet-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 1.5rem;
+  margin-top: 1.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--ink);
+}
+
+.menu-sheet-foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+@media (max-width: 719px) {
+  .wall-region-menu {
+    padding: 2.25rem 0.55rem 1.5rem;
+  }
+
+  .menu-sheet {
+    padding: 2rem 1.1rem 1.25rem;
+  }
+
+  .menu-sheet-head::before,
+  .menu-sheet-head::after {
+    width: 4.5rem;
+    height: 1.45rem;
+  }
+}
