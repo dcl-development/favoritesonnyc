@@ -25,4 +25,13 @@ html:not([data-lights="off"]) .kitchen-aperture {
     radial-gradient(ellipse 22% 28% at 50% 38%, rgba(255, 138, 42, 0.58) 0%, transparent 72%),
     radial-gradient(ellipse 18% 22% at 50% 48%, rgba(255, 98, 22, 0.42) 0%, transparent 76%);
 }
+/* In-aperture bloom when lamps are on; strength follows --fire-flicker from the renderer. */
+.kitchen-oven-dayflare {
+  position:absolute; inset:0; z-index:2; pointer-events:none;
+  mix-blend-mode:screen;
+  opacity:calc(var(--lamps) * (0.26 + (var(--fire-flicker, 1) - 0.9) * 0.95));
+  background:
+    radial-gradient(ellipse 21% 27% at 50% 37%, rgba(255, 142, 52, 0.52) 0%, transparent 74%),
+    radial-gradient(ellipse 17% 21% at 50% 49%, rgba(255, 104, 30, 0.32) 0%, transparent 78%);
+}
 .kitchen-sill { position:relative; margin:-1px -1.8% 0; height:clamp(8px,1.4vw,17px); border-top:2px solid #dad2c0; background:linear-gradient(93deg,#847e6d,#b9b09b 18%,#968976 43%,#d0b89b 56%,#807869 80%,#bab4a4); box-shadow:0 2px 1px #554c3e,0 8px 8px -4px #483e3080; }

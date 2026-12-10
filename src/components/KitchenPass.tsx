@@ -26,6 +26,7 @@ export function KitchenPass() {
       <div className="kitchen-poster" />
       <canvas aria-hidden="true" />
       <div className="kitchen-oven-glow" aria-hidden="true" />
+      <div className="kitchen-oven-dayflare" aria-hidden="true" />
     </div>
     <div className="kitchen-sill" />
   </div>;

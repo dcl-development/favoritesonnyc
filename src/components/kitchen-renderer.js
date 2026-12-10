@@ -18,7 +18,7 @@ void main(){
   float parallax = windowZ - point.z;
   float x = point.x * focal + eye.x * parallax;
   float y = (point.y - 1.39) * focal + eye.y * parallax + .10 * parallax;
-  gl_Position = vec4(x/1.36,y*aspect/1.36,depth*.93-.5,depth);
+  gl_Position = vec4(x/1.283,y*aspect/1.283,depth*.93-.5,depth);
 }`;
 const fragment = `
 precision highp float;
@@ -52,9 +52,11 @@ void main(){
     lit=base*room*dim*.12+ember*1.55+shine*.12;
     lit=max(lit,ember*.9);
   }else if(fire>.5){
-    float em=emission*mix(.55,1.,fireFlicker);
-    vec3 ember=vec3(1.,.44,.10)*em*.28;
-    lit=base*(room*dim+em)+ember+shine;
+    float fl=fireFlicker;
+    float em=emission*mix(.40,1.12,fl);
+    vec3 ember=vec3(1.,.46,.09)*em*.48;
+    lit=base*(room*dim+em)+ember*fl+shine;
+    lit=max(lit,ember*.55);
   }else lit=base*(room*dim+emission)+shine*mix(1.,.42,night);
   if(night>.5){
     float d=min(length(point-vec3(0.,1.08,.53)),length(point-vec3(0.,1.48,.53)));
@@ -63,7 +65,9 @@ void main(){
     lit+=vec3(1.,.38,.06)*exp(-2.4*face*face)*fireFlicker*.34;
   }else if(fire<.5){
     float d=min(length(point-vec3(0.,1.08,.53)),length(point-vec3(0.,1.48,.53)));
-    lit+=vec3(1.,.40,.08)*exp(-3.6*d*d)*(fireFlicker-.94)*.55;
+    lit+=vec3(1.,.40,.08)*exp(-3.6*d*d)*(fireFlicker-.86)*.78;
+    float face=length(point-vec3(0.,.82,.78));
+    lit+=vec3(1.,.36,.07)*exp(-2.8*face*face)*(fireFlicker-.9)*.42;
   }
   lit*=1.-.10*smoothstep(.55,1.55,abs(point.x));
   gl_FragColor=vec4(pow(max(lit,vec3(0.)),vec3(1./2.2)),1.);
@@ -192,7 +196,7 @@ export async function mountKitchen(host, signal) {
   let scrollEye=[0,0], scrollTarget=[0,0];
   let pointerX=defaultX, pointerY=0;
   let onScreen=false, scrollQueued=false;
-  const eyeLimits={x:[-.44,.54],y:[-.33,.33]};
+  const eyeLimits={x:[-.42,.51],y:[-.31,.31]};
   const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
   const driftAt=t=>{
     if(motion.matches) return [0,0];
@@ -245,8 +249,9 @@ export async function mountKitchen(host, signal) {
     let fireFlicker=1;
     if(!motion.matches){
       const pulse=.08*Math.sin(t*9.4)+.05*Math.sin(t*21.7+1.2);
-      fireFlicker=night?.92+pulse:.96+pulse*.55;
+      fireFlicker=night?.92+pulse:.94+pulse*.85;
     }
+    host.style.setProperty("--fire-flicker",fireFlicker.toFixed(4));
     gl.uniform1f(u.night,night);
     gl.uniform1f(u.fireFlicker,fireFlicker);
     for(const d of draws){
@@ -258,7 +263,7 @@ export async function mountKitchen(host, signal) {
       gl.uniform1f(u.printed,d.uv?1:0);gl.uniform1f(u.surface,d.surface||0);
       let em=d.emission||0;
       if(d.glow) em=(d.emission??.32)*(1.-night);
-      else if(d.fire) em=night?Math.max(em,.95):em;
+      else if(d.fire) em=night?Math.max(em,.95):Math.max(em,.58);
       gl.uniform1f(u.emission,em);
       gl.uniform1f(u.fire,d.fire||0);
       if(d.index){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,d.index);gl.drawElements(gl.TRIANGLES,d.count,d.type,0);}
