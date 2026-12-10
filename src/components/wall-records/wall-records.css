@@ -131,11 +131,11 @@
   }
 
   .kitchen-region .wall-record--kitchen-neon {
-    top: 50%;
+    top: calc(0.75rem + var(--wall-record-size) + 1.5rem);
     bottom: auto;
     right: max(0.75rem, calc(50% - var(--wall-center-half) - var(--wall-neon-size) - 1.1rem));
     left: auto;
-    translate: 0 -50%;
+    translate: none;
     --wall-neon-size: clamp(8.75rem, 11.5vw, 10.625rem);
     width: var(--wall-neon-size);
     aspect-ratio: 1 / 1;
