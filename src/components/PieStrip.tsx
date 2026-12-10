@@ -137,8 +137,8 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
     resumeTimer.current = window.setTimeout(check, REST_POLL_MS);
   }
 
+  // A tap or click on a photo does nothing: the drift only holds once the strip is really moved.
   function onPointerDown(event: React.PointerEvent<HTMLDivElement>) {
-    scheduleUserResume();
     if (event.pointerType !== "mouse") return;
     const node = scroller.current;
     if (!node) return;
@@ -174,6 +174,7 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
       }
       current.locked = true;
       node.setPointerCapture(current.pointer);
+      scheduleUserResume();
     }
 
     node.scrollLeft = current.left - dx;
@@ -190,7 +191,6 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
     drag.current = null;
     if (!current?.locked || !node || event.pointerType !== "mouse") {
       node?.classList.remove("is-free");
-      scheduleUserResume();
       return;
     }
 
@@ -455,11 +455,25 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
       scheduleUserResume();
     };
 
-    const onTouch = () => {
-      touching.current = true;
-      scheduleUserResume();
+    // A finger only holds the drift once it swipes the strip sideways; a tap leaves it moving.
+    let touchStart: { x: number; y: number } | null = null;
+    const onTouch = (event: TouchEvent) => {
+      const touch = event.touches[0];
+      touchStart = touch ? { x: touch.clientX, y: touch.clientY } : null;
+    };
+    const onTouchMove = (event: TouchEvent) => {
+      const touch = event.touches[0];
+      if (!touchStart || !touch || touching.current) return;
+      const dx = Math.abs(touch.clientX - touchStart.x);
+      const dy = Math.abs(touch.clientY - touchStart.y);
+      if (dx > 6 && dx > dy) {
+        touching.current = true;
+        scheduleUserResume();
+      }
     };
     const onTouchEnd = () => {
+      touchStart = null;
+      if (!touching.current) return;
       touching.current = false;
       scheduleUserResume();
     };
@@ -472,6 +486,7 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
     node.addEventListener("focusin", onFocusIn);
     node.addEventListener("focusout", onFocusOut);
     node.addEventListener("touchstart", onTouch, { passive: true });
+    node.addEventListener("touchmove", onTouchMove, { passive: true });
     node.addEventListener("touchend", onTouchEnd, { passive: true });
     node.addEventListener("touchcancel", onTouchEnd, { passive: true });
     node.addEventListener("wheel", onWheel, { passive: true });
@@ -503,6 +518,7 @@ export function PieStrip({ photos }: { photos: Photo[] }) {
       node.removeEventListener("focusin", onFocusIn);
       node.removeEventListener("focusout", onFocusOut);
       node.removeEventListener("touchstart", onTouch);
+      node.removeEventListener("touchmove", onTouchMove);
       node.removeEventListener("touchend", onTouchEnd);
       node.removeEventListener("touchcancel", onTouchEnd);
       node.removeEventListener("wheel", onWheel);

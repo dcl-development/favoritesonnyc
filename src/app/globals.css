@@ -47,6 +47,7 @@ body :where(p, h1, h2, h3, a, li, span, figcaption) {
 
   .strip-name,
   .strip-line,
+  .menu-name,
   .menu-price {
     font-weight: 500;
   }
@@ -1134,9 +1135,11 @@ html[data-tab-hidden][data-lights="off"] .night-glow-letter-flick {
   }
 }
 
+/* Dish and wine names sit in regular weight (ink against the softer detail line), so the bold
+   section titles above them stand out. */
 .menu-name {
   margin: 0;
-  font-weight: 600;
+  font-weight: 400;
   text-wrap: pretty;
 }
 
@@ -1182,10 +1185,18 @@ html[data-tab-hidden][data-lights="off"] .night-glow-letter-flick {
 }
 
 .price-key {
-  margin: 0.15rem 0 0.15rem;
+  margin: 0;
   text-align: right;
   color: var(--soft);
   font-size: 0.92rem;
+}
+
+/* The first wine heading carries "glass / bottle" at its right, over the price column. */
+.wine-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
 }
 
 .visit-grid,
@@ -2997,12 +3008,6 @@ html.lamps-off .night-glow-letter-flick[data-sign="reserve"] {
   rotate: 6deg;
 }
 
-/* On the pad the right-hand tape sits further in, which leaves the top corner loose to curl. */
-.tear-pad[data-sheets="2"]::after {
-  right: 11.25rem;
-  rotate: 4deg;
-}
-
 /* A sheet of paper: the same torn outline and grain as the strips on the sign (--tear and --fray,
    src/lib/tear.ts), with the light a little warmer toward the bottom. */
 .paper-sheet {
@@ -3047,11 +3052,6 @@ html.lamps-off .night-glow-letter-flick[data-sign="reserve"] {
 
 .paper-title:focus {
   outline: none;
-}
-
-.paper-lede {
-  margin-bottom: 0.25rem;
-  text-align: center;
 }
 
 .paper-foot {
@@ -3103,7 +3103,7 @@ html[data-pad-top="drinks"] .tear-pad > [data-sheet="food"] {
   inset: 0;
   z-index: 0;
   overflow: hidden;
-  transform: translate(4px, 7px) rotate(0.45deg);
+  transform: translate(3px, 6px);
   filter: drop-shadow(0 1px 2px rgba(26, 20, 15, 0.14));
   pointer-events: none;
 }
@@ -3157,102 +3157,31 @@ html[data-pad-top="drinks"] .tear-pad > [data-sheet="drinks"] > * {
   }
 }
 
-/* The loose top corner: curled down, showing the page under it. Tapping it (or the link at
-   the foot) tears the page off. */
+/* The corner link: the other sheet's name, top right. Tapping it (or the link at the foot)
+   tears the page off. */
 .peel {
   position: absolute;
-  top: 0;
-  right: 0;
+  top: 0.95rem;
+  right: 1.15rem;
   z-index: 2;
-  display: flex;
-  align-items: flex-start;
-  gap: 0.45rem;
-  color: var(--soft);
-}
-
-.peel-label {
-  padding-top: 0.5rem;
-  font-size: 0.9rem;
-  white-space: nowrap;
-}
-
-.peel-corner {
-  position: relative;
-  flex: none;
-  width: 3.25rem;
-  height: 3.25rem;
-  transition:
-    width 220ms ease,
-    height 220ms ease;
-}
-
-/* What the curl uncovers: the next page, in a little shadow from the flap. */
-.peel-corner::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  clip-path: polygon(0 0, 100% 0, 100% 100%);
-  background: linear-gradient(to top right, #e4dbc8, #efe8d9 60%);
-}
-
-/* The flap: the back of the paper folded down over the corner. */
-.peel-flap {
-  position: absolute;
-  inset: 0;
-  filter: drop-shadow(-1px 2px 2px rgba(26, 20, 15, 0.22));
-}
-
-.peel-flap::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  clip-path: polygon(0 0, 100% 100%, 0 100%);
-  background: linear-gradient(to bottom left, #fdfbf5 40%, #e7decb);
-}
-
-@media (hover: hover) {
-  .peel:hover .peel-corner {
-    width: 3.85rem;
-    height: 3.85rem;
-  }
-
-  .peel:hover {
-    color: var(--ink);
-  }
-}
-
-.peel:focus-visible {
-  outline: none;
-}
-
-.peel:focus-visible .peel-label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--ink);
+  font-size: 0.95rem;
   text-decoration: underline dotted;
+  text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
 
-/* A hint that the corner is loose: it lifts a little, twice, soon after the page loads. */
-@media (prefers-reduced-motion: no-preference) {
-  .tear-pad > [data-pos="top"] .peel-corner {
-    animation: peel-hint 1.6s ease-in-out 2.2s 2;
-  }
-}
-
-@keyframes peel-hint {
-  0%,
-  100% {
-    width: 3.25rem;
-    height: 3.25rem;
-  }
-  45% {
-    width: 3.9rem;
-    height: 3.9rem;
+@media (hover: hover) {
+  .peel:hover {
+    color: var(--soft);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tear-pad > .paper-sheet,
-  .peel-corner {
+  .tear-pad > .paper-sheet {
     transition: none;
   }
 }
@@ -3272,35 +3201,9 @@ html[data-pad-top="drinks"] .tear-pad > [data-sheet="drinks"] > * {
     height: 1.45rem;
   }
 
-  .tear-pad[data-sheets="2"]::after {
-    right: 9.5rem;
-  }
-
-  /* Room under the curled corner, so a long title ("wine & drinks") clears it. */
+  /* Room under the corner link, so a long title ("wine & drinks") clears it. */
   .tear-pad[data-sheets="2"] > .paper-sheet {
-    padding-top: 3.1rem;
-  }
-
-  .peel-label {
-    padding-top: 0.4rem;
-    font-size: 0.85rem;
-  }
-
-  .peel-corner {
-    width: 2.75rem;
-    height: 2.75rem;
-  }
-
-  @keyframes peel-hint {
-    0%,
-    100% {
-      width: 2.75rem;
-      height: 2.75rem;
-    }
-    45% {
-      width: 3.3rem;
-      height: 3.3rem;
-    }
+    padding-top: 2.85rem;
   }
 }
 
@@ -3330,4 +3233,10 @@ html[data-pad-top="drinks"] .tear-pad > [data-sheet="drinks"] > * {
    iPhone home indicator. */
 .wall-region-sheet:last-child {
   padding-bottom: calc(2.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+/* Nothing on a wall page should scroll sideways: the torn page falling off and the sheet under
+   the pad can reach past the screen edge. */
+.wall-page {
+  overflow-x: clip;
 }

@@ -5,11 +5,26 @@ import { WineRow } from "@/components/WineRow";
 import type { Wine } from "@/content/menu";
 import type { DrinksBoard as Drinks } from "@/lib/cms";
 
-function WineBlock({ title, wines }: { title: string; wines: Wine[] }) {
+function WineBlock({
+  title,
+  wines,
+  priceKey = false,
+}: {
+  title: string;
+  wines: Wine[];
+  priceKey?: boolean;
+}) {
   if (wines.length === 0) return null;
   return (
     <section>
-      <h3 className="section-title">{title}</h3>
+      {priceKey ? (
+        <div className="wine-head">
+          <h3 className="section-title">{title}</h3>
+          <p className="price-key">glass / bottle</p>
+        </div>
+      ) : (
+        <h3 className="section-title">{title}</h3>
+      )}
       {wines.map((wine) => (
         <WineRow key={wine.name} {...wine} />
       ))}
@@ -25,6 +40,10 @@ export function DrinksBoard({ drinks }: { drinks: Drinks }) {
     drinks.redWines.length > 0 ||
     drinks.sweetWines.length > 0;
   const hasCocktails = drinks.cocktails.length > 0;
+  // "glass / bottle" goes on the first wine heading that shows (sparkling, unless it is empty).
+  const firstWine = [drinks.sparkling, drinks.whiteWines, drinks.redWines, drinks.sweetWines].find(
+    (list) => list.length > 0,
+  );
   const hasBeers = drinks.beers.length > 0;
 
   if (drinks.empty) {
@@ -38,15 +57,14 @@ export function DrinksBoard({ drinks }: { drinks: Drinks }) {
     <>
       {hasWines ? (
         <Reveal>
-          <p className="price-key">glass / bottle</p>
           <div className="wine-board">
             <div>
-              <WineBlock title="sparkling" wines={drinks.sparkling} />
-              <WineBlock title="white & orange" wines={drinks.whiteWines} />
+              <WineBlock title="sparkling" wines={drinks.sparkling} priceKey={firstWine === drinks.sparkling} />
+              <WineBlock title="white & orange" wines={drinks.whiteWines} priceKey={firstWine === drinks.whiteWines} />
             </div>
             <div>
-              <WineBlock title="red" wines={drinks.redWines} />
-              <WineBlock title="sweet" wines={drinks.sweetWines} />
+              <WineBlock title="red" wines={drinks.redWines} priceKey={firstWine === drinks.redWines} />
+              <WineBlock title="sweet" wines={drinks.sweetWines} priceKey={firstWine === drinks.sweetWines} />
             </div>
           </div>
         </Reveal>

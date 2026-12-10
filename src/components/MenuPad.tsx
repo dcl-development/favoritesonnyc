@@ -1,7 +1,6 @@
 import { DrinksBoard } from "@/components/DrinksBoard";
 import { FoodBoard } from "@/components/FoodBoard";
 import { TearPad, type PadSheet } from "@/components/TearPad";
-import { restaurant } from "@/content/site";
 import type { DrinksBoard as Drinks, MenuBoard } from "@/lib/cms";
 
 /**
@@ -25,19 +24,14 @@ export function MenuPad({
       key: "food",
       title: "menu",
       tab: "food",
-      content: (
-        <>
-          <p className="section-note paper-lede">{`${restaurant.notice.title}. ${restaurant.notice.body}`}</p>
-          <FoodBoard menu={menu} />
-        </>
-      ),
+      content: <FoodBoard menu={menu} />,
     });
   }
   if (drinks) {
     sheets.push({
       key: "drinks",
       title: "wine & drinks",
-      tab: "wine & drinks",
+      tab: "drinks",
       content: <DrinksBoard drinks={drinks} />,
     });
   }

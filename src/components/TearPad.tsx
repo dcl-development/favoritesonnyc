@@ -10,7 +10,7 @@ export type PadSheet = {
   key: string;
   /** Printed at the top of the sheet. */
   title: string;
-  /** Short name on the corner and the foot that tear the other sheet off to show this one. */
+  /** Short name on the links (corner and foot) that tear the other sheet off to show this one. */
   tab: string;
   content: ReactNode;
 };
@@ -20,7 +20,7 @@ const RIP_MS = 760;
 
 /**
  * Menus taped to the wall like a tear-off pad: one sheet on top, the next one under it. The
- * curled top corner (or the link at the foot) rips the top sheet off the wall, and the sheet
+ * link in the top corner (or the one at the foot) rips the top sheet off the wall, and the sheet
  * under it is the other menu. The torn page goes back under the pad, so you can rip your way
  * back. The tape stays on the wall (it belongs to the pad, not the pages).
  *
@@ -137,12 +137,7 @@ export function TearPad({
                 onClick={tear}
                 aria-label={`tear off this page for ${next.tab}`}
               >
-                <span className="peel-label" aria-hidden="true">
-                  {next.tab}
-                </span>
-                <span className="peel-corner" aria-hidden="true">
-                  <span className="peel-flap" />
-                </span>
+                {next.tab}
               </button>
             ) : null}
             <h2 id={titleId} className="paper-title" tabIndex={-1}>
