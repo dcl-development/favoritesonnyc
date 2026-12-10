@@ -1,3 +1,4 @@
+import { placeNeonText, type PlacedLetter } from "../neon-glyphs";
 import { NEON_HIGHLIGHT } from "../neon-style";
 import "./wall-records.css";
 
@@ -16,10 +17,10 @@ type NeonTubeStyle = {
 const RED: NeonTubeStyle = {
   tube: "#ff3a24",
   edge: "#b00810",
-  tubeWidth: 2.1,
-  edgeWidth: 2.6,
-  haloStrokeWidth: 2.2,
-  coreWidth: 0.55,
+  tubeWidth: 2.35,
+  edgeWidth: 2.9,
+  haloStrokeWidth: 2.45,
+  coreWidth: 0.62,
   filamentStops: [
     { offset: "0%", stopColor: "#fff4ea" },
     { offset: "50%", stopColor: "#ffe6d8" },
@@ -35,12 +36,12 @@ const RED: NeonTubeStyle = {
 };
 
 const GREEN: NeonTubeStyle = {
-  tube: "#42f58c",
+  tube: "#45ff94",
   edge: "#1a9a52",
-  tubeWidth: 1.65,
-  edgeWidth: 2.05,
-  haloStrokeWidth: 1.75,
-  coreWidth: 0.45,
+  tubeWidth: 2.05,
+  edgeWidth: 2.55,
+  haloStrokeWidth: 2.15,
+  coreWidth: 0.52,
   filamentStops: [
     { offset: "0%", stopColor: "#f2fff6" },
     { offset: "45%", stopColor: "#d8ffe8" },
@@ -55,38 +56,18 @@ const GREEN: NeonTubeStyle = {
   ] as const,
 };
 
-/** Red prohibition ring and slash */
-const PROHIBITION = [
-  "M50 13a37 37 0 1 0 0.01 0",
-  "M22 28 L78 74",
-] as const;
+const PROHIBITION = ["M60 9a51 51 0 1 0 0.01 0", "M19 21 L101 99"] as const;
 
-/** Hand-drawn script "slices" — invented lettering, no real logo */
-const SLICES_SCRIPT = [
-  "M24 54 C20 44 30 38 38 42 C44 45 36 58 28 54 C24 50 30 44 36 48",
-  "M40 52 C40 42 48 38 54 44 C58 48 56 56 48 56 C44 56 42 52 44 48",
-  "M58 40 L62 54 M60 40 L60 54",
-  "M66 42 C72 40 78 46 76 52 C74 58 66 58 68 50 C70 44 76 46 78 52",
-  "M80 54 C86 52 90 46 86 42 C82 38 78 44 80 50",
-  "M92 54 C98 52 100 46 96 42 C92 38 88 44 90 50",
-] as const;
-
-function NeonFilter({
-  id,
-  style,
-}: {
-  id: string;
-  style: NeonTubeStyle;
-}) {
+function NeonFilter({ id, style }: { id: string; style: NeonTubeStyle }) {
   const filamentId = `${id}-filament`;
   return (
     <>
-      <linearGradient id={filamentId} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="100">
+      <linearGradient id={filamentId} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="120" y2="120">
         {style.filamentStops.map((s) => (
           <stop key={s.offset} offset={s.offset} stopColor={s.stopColor} />
         ))}
       </linearGradient>
-      <filter id={id} x="-40" y="-40" width="180" height="180" filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
+      <filter id={id} x="-50" y="-50" width="220" height="220" filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
         <feGaussianBlur in="SourceAlpha" stdDeviation={style.haloBlurPx[0]} result="b1" />
         <feColorMatrix in="b1" type="matrix" values={style.haloColorMatrix[0]} result="l1" />
         <feGaussianBlur in="SourceAlpha" stdDeviation={style.haloBlurPx[1]} result="b2" />
@@ -106,7 +87,71 @@ function NeonFilter({
   );
 }
 
-function TubeGroup({
+function LetterLayer({
+  letters,
+  stroke,
+  width,
+  pathClass,
+}: {
+  letters: readonly PlacedLetter[];
+  stroke: string;
+  width: number;
+  pathClass: string;
+}) {
+  return (
+    <g
+      fill="none"
+      stroke={stroke}
+      strokeWidth={width}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {letters.map((letter) => (
+        <path
+          key={letter.index}
+          d={letter.d}
+          className={pathClass}
+          transform={`translate(${letter.x} 0)`}
+        />
+      ))}
+    </g>
+  );
+}
+
+function TubeLetters({
+  letters,
+  pathClass,
+  style,
+  filterId,
+}: {
+  letters: readonly PlacedLetter[];
+  pathClass: string;
+  style: NeonTubeStyle;
+  filterId: string;
+}) {
+  const filamentId = `${filterId}-filament`;
+  return (
+    <g className="reserve-tube">
+      <g className="reserve-halo-level">
+        <g filter={`url(#${filterId})`}>
+          <LetterLayer letters={letters} stroke={style.tube} width={style.haloStrokeWidth} pathClass={pathClass} />
+        </g>
+      </g>
+      <g opacity={0.92}>
+        <LetterLayer letters={letters} stroke={style.edge} width={style.edgeWidth} pathClass={pathClass} />
+      </g>
+      <LetterLayer letters={letters} stroke={style.tube} width={style.tubeWidth} pathClass={pathClass} />
+      <g className="reserve-core">
+        <LetterLayer letters={letters} stroke={`url(#${filamentId})`} width={style.coreWidth} pathClass={pathClass} />
+      </g>
+      <g className="reserve-highlight" opacity={0.35}>
+        <LetterLayer letters={letters} stroke={NEON_HIGHLIGHT} width={style.coreWidth * 0.85} pathClass={pathClass} />
+      </g>
+    </g>
+  );
+}
+
+function TubePaths({
   paths,
   pathClass,
   style,
@@ -140,19 +185,22 @@ function TubeGroup({
       <g opacity={0.92}>{layer(style.edge, style.edgeWidth)}</g>
       {layer(style.tube, style.tubeWidth)}
       <g className="reserve-core">{layer(`url(#${filamentId})`, style.coreWidth)}</g>
-      <g className="reserve-highlight" opacity={0.35}>
-        {layer(NEON_HIGHLIGHT, style.coreWidth * 0.85)}
-      </g>
     </g>
   );
 }
 
-/** Shop-style “no slices” neon: green script in a red prohibition circle. */
+/** Shop-style “no slices” neon: legible green “slices” in a red prohibition circle. */
 export function NoSlicesNeonSign() {
+  const { letters, viewW } = placeNeonText(["slices"]);
+  const scale = 1.12;
+  const textW = viewW * scale;
+  const offsetX = (120 - textW) / 2;
+  const offsetY = 41;
+
   return (
     <svg
       className="reserve-art wall-no-slices-art"
-      viewBox="0 0 100 100"
+      viewBox="0 0 120 120"
       overflow="visible"
       fill="none"
       aria-hidden="true"
@@ -161,15 +209,15 @@ export function NoSlicesNeonSign() {
         <NeonFilter id="wall-no-slices-red" style={RED} />
         <NeonFilter id="wall-no-slices-green" style={GREEN} />
       </defs>
-      <TubeGroup
+      <TubePaths
         paths={PROHIBITION}
         pathClass="reserve-prohibition"
         style={RED}
         filterId="wall-no-slices-red"
       />
-      <g transform="translate(0 2) scale(0.92) translate(4 2)">
-        <TubeGroup
-          paths={SLICES_SCRIPT}
+      <g transform={`translate(${offsetX} ${offsetY}) scale(${scale})`}>
+        <TubeLetters
+          letters={letters}
           pathClass="reserve-letter"
           style={GREEN}
           filterId="wall-no-slices-green"

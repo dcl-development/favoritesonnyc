@@ -8,6 +8,13 @@ function wallRegionContentHeight(region: HTMLElement): number {
   let block = 0;
   for (const child of region.children) {
     if (!(child instanceof HTMLElement)) continue;
+    if (
+      child.classList.contains("wall-records") ||
+      child.classList.contains("wall-records-layer") ||
+      child.classList.contains("wall-no-slices-sign")
+    ) {
+      continue;
+    }
     const childStyle = getComputedStyle(child);
     const marginTop = Number.parseFloat(childStyle.marginTop) || 0;
     const marginBottom = Number.parseFloat(childStyle.marginBottom) || 0;

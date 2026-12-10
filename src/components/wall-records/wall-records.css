@@ -1,5 +1,13 @@
 /* Decorative vinyl sleeves in side gutters — desktop only. */
 
+.wall-records-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: visible;
+}
+
 .wall-records {
   display: none;
   pointer-events: none;
@@ -8,29 +16,32 @@
 .wall-record {
   position: absolute;
   z-index: 1;
-  width: clamp(4.5rem, 4.2vw, 5.6rem);
-  filter: drop-shadow(1px 2px 2px rgba(26, 20, 15, 0.14))
-    drop-shadow(3px 7px 10px rgba(26, 20, 15, 0.16));
+  --wall-record-size: clamp(9.5rem, 11.25vw, 11.875rem);
+  width: var(--wall-record-size);
+  aspect-ratio: 1 / 1;
+  filter: drop-shadow(2px 3px 3px rgba(26, 20, 15, 0.15))
+    drop-shadow(4px 10px 16px rgba(26, 20, 15, 0.17));
 }
 
 .wall-record-sleeve {
-  aspect-ratio: 1 / 1.02;
-  border-radius: 1px;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
   overflow: hidden;
   background: linear-gradient(145deg, #f5efe4 0%, #e2d6c4 48%, #d4c4ae 100%);
   box-shadow:
     inset 0 0 0 1px rgba(255, 252, 245, 0.65),
-    inset -2px 0 4px rgba(42, 32, 22, 0.06);
+    inset -3px 0 6px rgba(42, 32, 22, 0.07);
 }
 
 /* Silver binder clip at top center */
 .wall-record-clip {
   position: absolute;
   z-index: 2;
-  top: -0.35rem;
+  top: -0.55rem;
   left: 50%;
-  width: 0.85rem;
-  height: 0.55rem;
+  width: 1.15rem;
+  height: 0.72rem;
   transform: translateX(-50%);
   border-radius: 2px 2px 1px 1px;
   background:
@@ -44,73 +55,83 @@
 .wall-record-clip::after {
   content: "";
   position: absolute;
-  top: 0.12rem;
-  width: 0.22rem;
-  height: 0.38rem;
+  top: 0.16rem;
+  width: 0.28rem;
+  height: 0.48rem;
   border-radius: 1px;
   background: linear-gradient(90deg, #6e757e, #a8b0ba);
 }
 
 .wall-record-clip::before {
-  left: 0.14rem;
+  left: 0.18rem;
   rotate: -8deg;
 }
 
 .wall-record-clip::after {
-  right: 0.14rem;
+  right: 0.18rem;
   rotate: 8deg;
 }
 
-/* Gutter anchor: half menu pad (46rem) + breathing room */
-@media (min-width: 1200px) {
+/* Gutter anchor: half content width + sleeve size + margin */
+@media (min-width: 1280px) {
   .wall-records {
     display: block;
   }
 
+  .wall-region-sheet {
+    --wall-center-half: 23rem;
+  }
+
+  .kitchen-region {
+    --wall-center-half: 20rem;
+  }
+
   .wall-region-sheet .wall-record--menu-left-high {
-    top: 14%;
-    left: max(1.5rem, calc(50% - 29rem));
+    top: 10%;
+    left: max(1rem, calc(50% - var(--wall-center-half) - var(--wall-record-size) - 1.35rem));
     rotate: -4deg;
   }
 
   .wall-region-sheet .wall-record--menu-left-low {
-    top: 62%;
-    left: max(1.25rem, calc(50% - 28.5rem));
+    top: 56%;
+    left: max(0.85rem, calc(50% - var(--wall-center-half) - var(--wall-record-size) - 1.1rem));
     rotate: 2.5deg;
   }
 
   .wall-region-sheet .wall-record--menu-right {
-    top: 38%;
-    right: max(1.5rem, calc(50% - 29rem));
+    top: 34%;
+    right: max(1rem, calc(50% - var(--wall-center-half) - var(--wall-record-size) - 1.35rem));
     left: auto;
     rotate: -2deg;
   }
 
   .kitchen-region .wall-record--kitchen-left {
-    top: 22%;
-    left: max(1.5rem, calc(50% - 27rem));
+    top: 16%;
+    left: max(1rem, calc(50% - var(--wall-center-half) - var(--wall-record-size) - 1.25rem));
     rotate: 4deg;
   }
 
   .kitchen-region .wall-record--kitchen-right-high {
-    top: 18%;
-    right: max(1.35rem, calc(50% - 26.5rem));
+    top: 12%;
+    right: max(0.85rem, calc(50% - var(--wall-center-half) - var(--wall-record-size) - 1.15rem));
     left: auto;
     rotate: -3deg;
   }
 
   .kitchen-region .wall-record--kitchen-right-low {
-    top: 58%;
-    right: max(1.5rem, calc(50% - 27.5rem));
+    top: 62%;
+    right: max(1rem, calc(50% - var(--wall-center-half) - var(--wall-record-size) - 1.3rem));
     left: auto;
     rotate: 5deg;
   }
 
   .kitchen-region .wall-record--kitchen-neon {
-    top: 36%;
-    right: max(1.1rem, calc(50% - 28rem));
+    top: 34%;
+    right: max(0.75rem, calc(50% - var(--wall-center-half) - var(--wall-neon-size) - 1.1rem));
     left: auto;
-    width: clamp(5.5rem, 5.2vw, 6.75rem);
+    --wall-neon-size: clamp(8.75rem, 11.5vw, 10.625rem);
+    width: var(--wall-neon-size);
+    aspect-ratio: 1 / 1;
     rotate: -1.5deg;
     filter: drop-shadow(1px 2px 3px rgba(26, 20, 15, 0.12))
       drop-shadow(2px 6px 14px rgba(26, 20, 15, 0.14));
@@ -120,7 +141,7 @@
 .wall-no-slices-sign .wall-no-slices-art {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
   overflow: visible;
 }
 
@@ -130,7 +151,7 @@
   top: calc(100% - 2px);
   left: 50%;
   width: 1.5px;
-  height: 1.15rem;
+  height: 1.35rem;
   transform: translateX(-50%);
   border-radius: 1px;
   background: linear-gradient(180deg, #a8a8a8 0%, #6d7074 55%, #8a8d92 100%);
