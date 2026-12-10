@@ -114,7 +114,6 @@ export async function mountKitchen(host, signal) {
   const tile=[.40,.32,.22],steel=[.39,.34,.26], kraft=[.56,.42,.26];
   box([0,2.85,-1.25],[5,6.2,.08],tile,1);
   for(const side of [-1,1]) box([side*1.54,2.8,.05],[.14,5.6,2.65],tile,1);
-  box([0,2.4,.15],[3.4,.12,2.65],tile,1);
   for(const x of [-1.28,1.31]){
     box([x,1.00,-.13],[.61,.085,.84],steel,2);
     for(const dx of [-.25,.25]) box([x+dx,.52,.18],[.035,.97,.04],steel,2);
@@ -143,7 +142,7 @@ export async function mountKitchen(host, signal) {
   let eye=[defaultX,0], target=[defaultX,0], scrollEyeY=0;
   let pointerX=defaultX, pointerY=0;
   let onScreen=false, scrollQueued=false;
-  const eyeLimits={x:[-.42,.52],y:[-.14,.14]};
+  const eyeLimits={x:[-.42,.52],y:[-.28,.28]};
   const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
   const syncTarget=()=>{
     target[0]=clamp(pointerX,eyeLimits.x[0],eyeLimits.x[1]);
@@ -153,7 +152,7 @@ export async function mountKitchen(host, signal) {
   function scrollEyeFromRect(){
     const rect=host.getBoundingClientRect();
     const mid=(rect.top+rect.bottom)*.5;
-    scrollEyeY=((mid-window.innerHeight*.5)/window.innerHeight)*.12;
+    scrollEyeY=((mid-window.innerHeight*.5)/window.innerHeight)*.36;
     syncTarget();
   }
 
