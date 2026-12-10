@@ -51,12 +51,19 @@ void main(){
     vec3 ember=vec3(1.,.50,.06)*emission*fireFlicker;
     lit=base*room*dim*.12+ember*1.55+shine*.12;
     lit=max(lit,ember*.9);
+  }else if(fire>.5){
+    float em=emission*mix(.55,1.,fireFlicker);
+    vec3 ember=vec3(1.,.44,.10)*em*.28;
+    lit=base*(room*dim+em)+ember+shine;
   }else lit=base*(room*dim+emission)+shine*mix(1.,.42,night);
   if(night>.5){
     float d=min(length(point-vec3(0.,1.08,.53)),length(point-vec3(0.,1.48,.53)));
     lit+=vec3(1.,.46,.08)*exp(-3.2*d*d)*fireFlicker*.62;
     float face=length(point-vec3(0.,.82,.78));
     lit+=vec3(1.,.38,.06)*exp(-2.4*face*face)*fireFlicker*.34;
+  }else if(fire<.5){
+    float d=min(length(point-vec3(0.,1.08,.53)),length(point-vec3(0.,1.48,.53)));
+    lit+=vec3(1.,.40,.08)*exp(-3.6*d*d)*(fireFlicker-.94)*.55;
   }
   lit*=1.-.10*smoothstep(.55,1.55,abs(point.x));
   gl_FragColor=vec4(pow(max(lit,vec3(0.)),vec3(1./2.2)),1.);
@@ -179,33 +186,54 @@ export async function mountKitchen(host, signal) {
   // Steel return inside the opening occludes the trolley and catches the light.
   box([0,.735,.94],[3,.10,.82],steel,2);
   const motion=matchMedia("(prefers-reduced-motion: reduce)");
+  const coarse=matchMedia("(pointer: coarse)");
   const defaultX=.07;
-  let eye=[defaultX,0], target=[defaultX,0], scrollEyeY=0;
+  let eye=[defaultX,0], target=[defaultX,0];
+  let scrollEye=[0,0], scrollTarget=[0,0];
   let pointerX=defaultX, pointerY=0;
   let onScreen=false, scrollQueued=false;
-  const eyeLimits={x:[-.42,.52],y:[-.28,.28]};
+  const eyeLimits={x:[-.44,.54],y:[-.33,.33]};
   const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
-  const syncTarget=()=>{
-    target[0]=clamp(pointerX,eyeLimits.x[0],eyeLimits.x[1]);
-    target[1]=clamp(pointerY+scrollEyeY,eyeLimits.y[0],eyeLimits.y[1]);
+  const driftAt=t=>{
+    if(motion.matches) return [0,0];
+    return [
+      Math.sin(t*Math.PI*2/8.7)*.012+Math.sin(t*Math.PI*2/10.9+1.1)*.008,
+      Math.sin(t*Math.PI*2/7.3+.4)*.010+Math.sin(t*Math.PI*2/11.2+2)*.007,
+    ];
+  };
+  const syncTarget=t=>{
+    const [dx,dy]=driftAt(t);
+    const scrollX=scrollEye[0], scrollY=scrollEye[1];
+    target[0]=clamp(pointerX+scrollX+dx,eyeLimits.x[0],eyeLimits.x[1]);
+    target[1]=clamp(pointerY+scrollY+dy,eyeLimits.y[0],eyeLimits.y[1]);
   };
 
   function scrollEyeFromRect(){
     const rect=host.getBoundingClientRect();
     const mid=(rect.top+rect.bottom)*.5;
-    scrollEyeY=((mid-window.innerHeight*.5)/window.innerHeight)*.36;
-    syncTarget();
+    const norm=(mid-window.innerHeight*.5)/window.innerHeight;
+    const yGain=motion.matches?.1:.72;
+    const xGain=motion.matches?0:coarse.matches?.17:.08;
+    scrollTarget[0]=norm*xGain;
+    scrollTarget[1]=norm*yGain;
   }
 
   function paint(){
     frame=0;
-    if(!onScreen && !motion.matches){
-      const dx=eye[0]-target[0], dy=eye[1]-target[1];
-      if(Math.hypot(dx,dy)<.001) return;
-    }
+    const t=performance.now()*.001;
     if(scrollQueued){ scrollQueued=false; scrollEyeFromRect(); }
-    eye[0]+=(target[0]-eye[0])*.16;
-    eye[1]+=(target[1]-eye[1])*.16;
+    const scrollLerp=motion.matches?.22:.38;
+    scrollEye[0]+=(scrollTarget[0]-scrollEye[0])*scrollLerp;
+    scrollEye[1]+=(scrollTarget[1]-scrollEye[1])*scrollLerp;
+    syncTarget(t);
+    const eyeLerp=motion.matches?1:.24;
+    eye[0]+=(target[0]-eye[0])*eyeLerp;
+    eye[1]+=(target[1]-eye[1])*eyeLerp;
+    if(!onScreen){
+      const dx=eye[0]-target[0], dy=eye[1]-target[1];
+      if(Math.hypot(dx,dy)<.001 && motion.matches) return;
+      if(!motion.matches && Math.hypot(dx,dy)<.001 && Math.hypot(scrollEye[0]-scrollTarget[0],scrollEye[1]-scrollTarget[1])<.001) return;
+    }
     const ratio=Math.min(devicePixelRatio,1.75);
     const w=Math.max(1,Math.round(canvas.clientWidth*ratio)),h=Math.max(1,Math.round(canvas.clientHeight*ratio));
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
@@ -215,9 +243,9 @@ export async function mountKitchen(host, signal) {
     gl.uniform2fv(u.eye,still);
     const night=document.documentElement.dataset.lights==="off"?1:0;
     let fireFlicker=1;
-    if(night && !motion.matches){
-      const t=performance.now()*.001;
-      fireFlicker=.92+.08*Math.sin(t*9.4)+.05*Math.sin(t*21.7+1.2);
+    if(!motion.matches){
+      const pulse=.08*Math.sin(t*9.4)+.05*Math.sin(t*21.7+1.2);
+      fireFlicker=night?.92+pulse:.96+pulse*.55;
     }
     gl.uniform1f(u.night,night);
     gl.uniform1f(u.fireFlicker,fireFlicker);
@@ -237,7 +265,9 @@ export async function mountKitchen(host, signal) {
       else gl.drawArrays(gl.TRIANGLES,0,d.count);
     }
     host.dataset.ready="";
-    if(onScreen && (night&&!motion.matches||Math.hypot(eye[0]-target[0],eye[1]-target[1])>.001||!motion.matches)) schedule();
+    const moving=Math.hypot(eye[0]-target[0],eye[1]-target[1])>.0008
+      ||Math.hypot(scrollEye[0]-scrollTarget[0],scrollEye[1]-scrollTarget[1])>.0005;
+    if(onScreen && (!motion.matches || moving || night)) schedule();
   }
   function schedule(){if(!frame)frame=requestAnimationFrame(paint);}
   const opts={signal,passive:true};
@@ -247,10 +277,10 @@ export async function mountKitchen(host, signal) {
     const rect=host.getBoundingClientRect();
     pointerX=((e.clientX-rect.left)/rect.width-.5)*.62;
     pointerY=((e.clientY-rect.top)/rect.height-.5)*.38;
-    syncTarget(); schedule();
+    syncTarget(performance.now()*.001); schedule();
   },opts);
   for(const event of ["pointerleave","pointerup","pointercancel"]) host.addEventListener(event,()=>{
-    pointerX=defaultX; pointerY=0; syncTarget(); schedule();
+    pointerX=defaultX; pointerY=0; syncTarget(performance.now()*.001); schedule();
   },opts);
   window.addEventListener("scroll",()=>{
     if(motion.matches || !onScreen) return;

@@ -160,14 +160,22 @@ export function NightVeil() {
           : "";
       const kitchenGlowEl = home.querySelector<HTMLElement>(".night-glow-kitchen");
       if (kitchenGlowEl && kitchenBox && kitchenBox.width) {
-        const cx = (((kitchenBox.left + kitchenBox.right) * 0.5 - base.left) / w) * 100;
-        const cy = (((kitchenBox.top + kitchenBox.bottom) * 0.5 - base.top) / h) * 100;
+        const kx = kitchenBox.left - base.left;
+        const ky = kitchenBox.top - base.top;
+        const kw = kitchenBox.width;
+        const kh = kitchenBox.height;
+        kitchenGlowEl.style.left = `${kx.toFixed(1)}px`;
+        kitchenGlowEl.style.top = `${ky.toFixed(1)}px`;
+        kitchenGlowEl.style.width = `${kw.toFixed(1)}px`;
+        kitchenGlowEl.style.height = `${kh.toFixed(1)}px`;
         kitchenGlowEl.style.backgroundImage = [
-          `radial-gradient(ellipse 22% 26% at ${cx.toFixed(2)}% ${cy.toFixed(2)}%, rgba(255, 118, 32, 0.72) 0%, transparent 72%)`,
-          `radial-gradient(ellipse 38% 32% at ${cx.toFixed(2)}% ${(cy + 4).toFixed(2)}%, rgba(255, 86, 22, 0.38) 0%, transparent 78%)`,
+          "radial-gradient(ellipse 82% 70% at 50% 38%, rgba(255, 118, 48, 0.30) 0%, transparent 72%)",
+          "radial-gradient(ellipse 68% 58% at 50% 52%, rgba(255, 86, 32, 0.12) 0%, transparent 78%)",
         ].join(", ");
       } else if (kitchenGlowEl) {
         kitchenGlowEl.style.backgroundImage = "none";
+        kitchenGlowEl.style.width = "0";
+        kitchenGlowEl.style.height = "0";
       }
       const signHoles = signs.length ? signs.map((draw) => draw(holeLevels, "#000", "h")).join("") : "";
       const allHoles = `${kitchenHole}${signHoles}`;
