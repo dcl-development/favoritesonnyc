@@ -14,7 +14,7 @@ import { alignHomeWall } from "@/lib/wall-align";
  */
 export function WallAlign() {
   useLayoutEffect(() => {
-    const home = document.querySelector<HTMLElement>(".home");
+    const home = document.querySelector<HTMLElement>(".wall-page");
     if (!home) return;
     let frame = 0;
 

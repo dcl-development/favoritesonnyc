@@ -47,6 +47,7 @@ body :where(p, h1, h2, h3, a, li, span, figcaption) {
 
   .strip-name,
   .strip-line,
+  .menu-name,
   .menu-price {
     font-weight: 500;
   }
@@ -1046,26 +1047,6 @@ html[data-tab-hidden][data-lights="off"] .night-glow-letter-flick {
   }
 }
 
-.sheet {
-  width: min(100%, 52rem);
-  margin: 0 auto;
-  background: var(--paper);
-  padding: 1.35rem 1.15rem 2.25rem;
-  overflow-x: clip;
-}
-
-.sheet:not(:has(.site-footer)) {
-  padding-bottom: calc(2.25rem + env(safe-area-inset-bottom, 0px));
-}
-
-.sheet-mast h1 {
-  margin: 0.2rem 0 0;
-  font-size: clamp(2rem, 6vw, 3rem);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.05;
-}
-
 .mast-brand {
   display: inline-flex;
   align-items: center;
@@ -1078,14 +1059,6 @@ html[data-tab-hidden][data-lights="off"] .night-glow-letter-flick {
 .mast-kicker {
   margin: 0.15rem 0 0;
   color: var(--soft);
-}
-
-.sheet-mast .site-nav,
-.sheet .home-actions {
-  justify-content: flex-start;
-  margin-top: 0.65rem;
-  margin-left: 0;
-  margin-right: 0;
 }
 
 .rule {
@@ -1107,8 +1080,36 @@ html[data-tab-hidden][data-lights="off"] .night-glow-letter-flick {
   text-wrap: balance;
 }
 
+/* "14 inch – 6 slices": a quieter note on the pizza heading, at its right edge like "glass /
+   bottle" on the wine list, and on its own line under it on phones. */
 .title-note {
   white-space: nowrap;
+  color: var(--soft);
+  font-size: 0.72em;
+  font-weight: 400;
+}
+
+.title-dash {
+  display: none;
+}
+
+.section-title:has(.title-note) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 1rem;
+}
+
+@media (max-width: 559px) {
+  .section-title:has(.title-note) {
+    display: block;
+  }
+
+  .title-note {
+    display: block;
+    margin-top: 0.1rem;
+  }
 }
 
 .section-note {
@@ -1116,25 +1117,6 @@ html[data-tab-hidden][data-lights="off"] .night-glow-letter-flick {
   color: var(--soft);
   line-height: 1.45;
   text-wrap: pretty;
-}
-
-.menu-jumps {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.15rem 1.15rem;
-  margin: 0 0 0.35rem;
-}
-
-.menu-jumps a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--soft);
-  font-size: 0.95rem;
-}
-
-.menu-part {
-  scroll-margin-top: 4.75rem;
 }
 
 .menu-list {
@@ -1181,24 +1163,29 @@ html[data-tab-hidden][data-lights="off"] .night-glow-letter-flick {
   }
 }
 
+/* Dish and wine names sit in regular weight (ink against the softer detail line), so the bold
+   section titles above them stand out. */
 .menu-name {
   margin: 0;
-  font-weight: 600;
+  font-weight: 400;
   text-wrap: pretty;
 }
 
+/* What's in it: a step smaller and softer than the name, so each row reads as a name with a
+   note under it. Section title > name and price > description. */
 .menu-detail,
 .menu-meta,
 .menu-note {
-  margin: 0.2rem 0 0;
+  margin: 0.15rem 0 0;
   color: var(--soft);
-  line-height: 1.4;
+  font-size: 0.88em;
+  line-height: 1.35;
   text-wrap: pretty;
 }
 
-.menu-note,
-.menu-meta {
-  font-size: 0.95rem;
+/* A wine's year/place/grape line and its tasting note belong together: no gap between them. */
+.menu-meta + .menu-note {
+  margin-top: 0.05rem;
 }
 
 .menu-price {
@@ -1229,10 +1216,18 @@ html[data-tab-hidden][data-lights="off"] .night-glow-letter-flick {
 }
 
 .price-key {
-  margin: 0.15rem 0 0.15rem;
+  margin: 0;
   text-align: right;
   color: var(--soft);
   font-size: 0.92rem;
+}
+
+/* The first wine heading carries "glass / bottle" at its right, over the price column. */
+.wine-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
 }
 
 .visit-grid,
@@ -1410,8 +1405,10 @@ html[data-tab-hidden][data-lights="off"] .night-glow-letter-flick {
   opacity: 1;
 }
 
+/* As wide as the text on the paper sheets above it (46rem sheet less 2.25rem padding each side),
+   so the footer's edges line up with the menu's. */
 .home-foot {
-  width: min(100% - 1rem, 36rem);
+  width: min(100% - 1rem, 41.5rem);
   margin: 0.75rem auto 2.5rem;
 }
 
@@ -2082,21 +2079,7 @@ html.reveal-ready [data-reveal].is-in {
   }
 }
 
-@media (max-width: 430px) {
-  .sheet-mast .site-nav {
-    justify-content: flex-start;
-  }
-}
-
 @media (min-width: 720px) {
-  .sheet {
-    width: min(100% - 2.5rem, 52rem);
-    margin-top: 1.25rem;
-    margin-bottom: 1.25rem;
-    padding: 2rem 2.25rem calc(2.5rem + env(safe-area-inset-bottom, 0px));
-    border: 1px solid rgba(26, 20, 15, 0.14);
-  }
-
   .visit-grid,
   .story-grid {
     grid-template-columns: 1fr 0.9fr;
@@ -2702,11 +2685,11 @@ body:has(dialog.notice[open]) {
 
 /* ---------- the home page wall: white painted cinder block, like the storefront ---------- */
 
-html:has(.home) {
+html:has(.wall-page) {
   background: #efebe1;
 }
 
-body:has(.home) {
+body:has(.wall-page) {
   --wall: #efebe1;
   background-color: #efebe1;
   /* Height of one course of blocks in the wall tile (264px tile, 4 courses, at 816px wide), and
@@ -2716,7 +2699,7 @@ body:has(.home) {
 }
 
 @media (max-width: 719px) {
-  body:has(.home) {
+  body:has(.wall-page) {
     --wall-course: 49.5px;
     --wall-tile: 612px;
   }
@@ -3009,4 +2992,284 @@ html.lamps-off .night-glow-letter-flick[data-sign="reserve"] {
     display: inline-block;
     padding-block: 0.6rem;
   }
+}
+
+/* ---------- paper on the wall: the menu pad, and the inner pages ---------- */
+
+/* Each sheet gets its own piece of wall between two stone bands (WallAlign rounds it to whole
+   block courses). */
+.wall-region-sheet {
+  padding: 2.75rem 0.75rem 2.25rem;
+}
+
+/* One or more sheets of paper taped to the wall. The tape belongs to the stack, not to a sheet,
+   so when the top page of the menu pad is torn off, the tape stays on the wall. */
+.paper-stack {
+  position: relative;
+  z-index: 0;
+  width: min(100%, 46rem);
+  margin: 0 auto;
+  scroll-margin-top: 4.75rem;
+}
+
+.paper-stack::before,
+.paper-stack::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: -0.85rem;
+  width: 5.75rem;
+  height: 1.7rem;
+  background:
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.22), transparent 45%),
+    rgba(226, 214, 186, 0.82);
+  box-shadow: 0 1px 2px rgba(26, 20, 15, 0.12);
+  clip-path: polygon(
+    0 6%, 6% 0, 12% 8%, 19% 1%, 27% 6%, 100% 0, 96% 22%, 100% 45%, 95% 70%, 100% 100%,
+    88% 94%, 80% 100%, 71% 93%, 62% 100%, 0 100%, 4% 75%, 0 50%, 5% 26%
+  );
+  pointer-events: none;
+}
+
+.paper-stack::before {
+  left: 1.1rem;
+  rotate: -7deg;
+}
+
+.paper-stack::after {
+  right: 1.1rem;
+  rotate: 6deg;
+}
+
+/* A sheet of paper: the same torn outline and grain as the strips on the sign (--tear and --fray,
+   src/lib/tear.ts), with the light a little warmer toward the bottom. */
+.paper-sheet {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  padding: 2.4rem 2.25rem 1.6rem;
+  filter: drop-shadow(0 2px 1px rgba(26, 20, 15, 0.16))
+    drop-shadow(0 10px 14px rgba(26, 20, 15, 0.14));
+}
+
+.paper-sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: var(--tear);
+  background:
+    linear-gradient(to bottom, #fcfaf4, var(--paper) 30%, #f2ecdf),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .2 0 0 0 .5 -.2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-blend-mode: normal, multiply;
+}
+
+.paper-sheet::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: -2;
+  clip-path: var(--fray);
+  background: #fffdf7;
+}
+
+.paper-title {
+  margin: 0 0 0.4rem;
+  text-align: center;
+  font-size: clamp(2.2rem, 7vw, 3rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: 0.09em;
+  text-wrap: balance;
+}
+
+.paper-title:focus {
+  outline: none;
+}
+
+.paper-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 1.5rem;
+  margin-top: 1.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--ink);
+}
+
+.paper-foot a,
+.paper-foot button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.paper-foot button,
+.peel {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* --- the tear-off pad (TearPad.tsx) --- */
+
+/* The page on top sits in the flow; the one under it fills the same box, a few px down and to
+   the side so its edge shows, its print hidden. Before hydration, /menu#drinks swaps the two
+   with html[data-pad-top]. */
+/* Pages swap between flow and absolute as they are torn, so the browser must not try to keep a
+   line of text in place by scrolling (that jumped the page up to the sign). */
+.tear-pad,
+.tear-pad * {
+  overflow-anchor: none;
+}
+
+.tear-pad > .paper-sheet {
+  transition: transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.tear-pad > .paper-sheet[data-pos="under"],
+html[data-pad-top="drinks"] .tear-pad > [data-sheet="food"] {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  transform: translate(3px, 6px);
+  filter: drop-shadow(0 1px 2px rgba(26, 20, 15, 0.14));
+  pointer-events: none;
+}
+
+.tear-pad > .paper-sheet[data-pos="under"] > *,
+html[data-pad-top="drinks"] .tear-pad > [data-sheet="food"] > * {
+  visibility: hidden;
+}
+
+html[data-pad-top="drinks"] .tear-pad > [data-sheet="drinks"] {
+  position: relative;
+  inset: auto;
+  z-index: 1;
+  overflow: visible;
+  transform: none;
+  filter: drop-shadow(0 2px 1px rgba(26, 20, 15, 0.16))
+    drop-shadow(0 10px 14px rgba(26, 20, 15, 0.14));
+  pointer-events: auto;
+}
+
+html[data-pad-top="drinks"] .tear-pad > [data-sheet="drinks"] > * {
+  visibility: visible;
+}
+
+/* The torn page: it tugs against the tape for a beat, then comes away from the top corner and
+   falls off the wall, pivoting on the left where the tape let go last. */
+.tear-pad > .paper-sheet[data-pos="ripping"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  transform-origin: 1.5rem 0;
+  animation: paper-rip 760ms cubic-bezier(0.45, 0, 0.8, 0.45) forwards;
+  pointer-events: none;
+}
+
+@keyframes paper-rip {
+  0% {
+    transform: none;
+  }
+  14% {
+    transform: translate(0, 4px) rotate(-0.8deg);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(16vw, 90vh) rotate(28deg);
+    opacity: 0;
+  }
+}
+
+/* The corner link: the other sheet's name, top right. Tapping it (or the link at the foot)
+   tears the page off. */
+.peel {
+  position: absolute;
+  top: 0.95rem;
+  right: 1.15rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font-size: 0.95rem;
+  text-decoration: underline dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .peel:hover {
+    color: var(--soft);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tear-pad > .paper-sheet {
+    transition: none;
+  }
+}
+
+@media (max-width: 719px) {
+  .wall-region-sheet {
+    padding: 2.25rem 0.55rem 1.5rem;
+  }
+
+  .paper-sheet {
+    padding: 2.1rem 1.1rem 1.25rem;
+  }
+
+  .paper-stack::before,
+  .paper-stack::after {
+    width: 4.5rem;
+    height: 1.45rem;
+  }
+
+  /* Room under the corner link, so a long title ("wine & drinks") clears it. */
+  .tear-pad[data-sheets="2"] > .paper-sheet {
+    padding-top: 2.85rem;
+  }
+}
+
+/* --- inner pages on the wall (Sheet.tsx) --- */
+
+.wall-mast {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.5rem 1rem 0;
+  text-align: center;
+}
+
+.wall-mast .mast-brand {
+  font-size: 1.25rem;
+}
+
+.wall-mast .mast-kicker {
+  margin: 0;
+}
+
+.wall-mast .site-nav {
+  margin: 0.35rem auto 0;
+}
+
+/* Visit has no footer, so its sheet's piece of wall is the last one: keep it clear of the
+   iPhone home indicator. */
+.wall-region-sheet:last-child {
+  padding-bottom: calc(2.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+/* Nothing on a wall page should scroll sideways: the torn page falling off and the sheet under
+   the pad can reach past the screen edge. */
+.wall-page {
+  overflow-x: clip;
 }

@@ -106,7 +106,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const hours = await getHours();
   const statusAtRender = serviceStatus(hours);
   return (
-    <html lang="en" className={`reveal-ready ${cutive.variable}`}>
+    <html lang="en" className={`reveal-ready ${cutive.variable}`} suppressHydrationWarning>
       <body>
         <script
           dangerouslySetInnerHTML={{
@@ -114,7 +114,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           }}
         />
         <noscript>
-          <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
+          <style>{`[data-reveal]{opacity:1!important;transform:none!important}.tear-pad>.paper-sheet{position:relative!important;inset:auto!important;transform:none!important;overflow:visible!important}.tear-pad>.paper-sheet>*{visibility:visible!important}.tear-pad>.paper-sheet+.paper-sheet{margin-top:2.5rem}.peel,.paper-foot button{display:none!important}`}</style>
         </noscript>
         <script
           type="application/ld+json"
