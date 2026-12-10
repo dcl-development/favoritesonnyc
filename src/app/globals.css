@@ -2730,11 +2730,9 @@ body:has(.wall-page) {
     100% 100%,
     var(--wall-tile) auto;
   background-repeat: no-repeat, repeat;
-  /* --wall-phase is set by wall-align.ts: how far down the wall this piece starts, so the rows
-     of blocks carry on across the stone bands instead of restarting. */
   background-position:
     0 0,
-    center var(--wall-phase, 0px);
+    center top;
 }
 
 @media (max-width: 719px) {
