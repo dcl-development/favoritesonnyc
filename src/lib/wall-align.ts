@@ -61,7 +61,7 @@ function balanceStackRegionPadding(region: HTMLElement): void {
 }
 
 export function alignHomeWall(): void {
-  const home = document.querySelector<HTMLElement>(".home");
+  const home = document.querySelector<HTMLElement>(".wall-page");
   if (!home) return;
   const course = Number.parseFloat(
     getComputedStyle(document.body).getPropertyValue("--wall-course"),

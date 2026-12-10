@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import { Footer } from "@/components/Footer";
 import { PieStrip } from "@/components/PieStrip";
-import { HomeMenu } from "@/components/HomeMenu";
+import { MenuPad } from "@/components/MenuPad";
 import { MenuSheetLink } from "@/components/MenuSheetLink";
 import { GiftCardsSign, GIFT_VIEW_W } from "@/components/GiftCardsSign";
 import { RESERVE_VIEW_W, ReserveSign } from "@/components/ReserveSign";
@@ -14,23 +14,29 @@ import { SignStrips } from "@/components/SignStrips";
 import { StoneBand } from "@/components/StoneBand";
 import { WallAlign } from "@/components/WallAlign";
 import { menuLink, restaurant } from "@/content/site";
-import { getMenu, getPhotos } from "@/lib/cms";
+import { getDrinks, getMenu, getPhotos } from "@/lib/cms";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
 export default async function Home() {
-  // getMenu throws when Sanity is unreachable. The home page then skips the menu sheet (like the
-  // photo strip) and the neon menu sign goes to /menu, which has its own error screen.
-  const [photos, menu] = await Promise.all([getPhotos(), getMenu().catch(() => null)]);
+  // getMenu and getDrinks throw when Sanity is unreachable. The home page then leaves that sheet
+  // out of the pad (like the photo strip); with neither, the neon menu sign goes to /menu, which
+  // has its own error screen.
+  const [photos, menu, drinks] = await Promise.all([
+    getPhotos(),
+    getMenu().catch(() => null),
+    getDrinks().catch(() => null),
+  ]);
+  const hasPad = Boolean(menu || drinks);
   const menuSignStyle = {
     "--neon-view-w": MENU_VIEW_W,
     "--neon-reserve-view-w": RESERVE_VIEW_W,
   } as CSSProperties;
 
   return (
-    <main className="home">
+    <main className="home wall-page">
       <h1 className="sr-only">{restaurant.legalName}, Staten Island</h1>
       <NightVeil />
       <WallAlign />
@@ -42,7 +48,7 @@ export default async function Home() {
         <div className="home-stack">
         <div className="home-reserve">
           <nav className="home-menu" aria-label="pages">
-            {menu ? (
+            {hasPad ? (
               <MenuSheetLink
                 className="home-menu-link"
                 label={menuLink.label}
@@ -115,10 +121,12 @@ export default async function Home() {
           </div>
         </>
       ) : null}
-      {menu ? (
+      {hasPad ? (
         <>
           <StoneBand />
-          <HomeMenu menu={menu} />
+          <div className="wall-region wall-region-sheet">
+            <MenuPad id="menu" menu={menu} drinks={drinks} />
+          </div>
         </>
       ) : null}
       <StoneBand />

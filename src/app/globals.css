@@ -1046,26 +1046,6 @@ html[data-tab-hidden][data-lights="off"] .night-glow-letter-flick {
   }
 }
 
-.sheet {
-  width: min(100%, 52rem);
-  margin: 0 auto;
-  background: var(--paper);
-  padding: 1.35rem 1.15rem 2.25rem;
-  overflow-x: clip;
-}
-
-.sheet:not(:has(.site-footer)) {
-  padding-bottom: calc(2.25rem + env(safe-area-inset-bottom, 0px));
-}
-
-.sheet-mast h1 {
-  margin: 0.2rem 0 0;
-  font-size: clamp(2rem, 6vw, 3rem);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.05;
-}
-
 .mast-brand {
   display: inline-flex;
   align-items: center;
@@ -1078,14 +1058,6 @@ html[data-tab-hidden][data-lights="off"] .night-glow-letter-flick {
 .mast-kicker {
   margin: 0.15rem 0 0;
   color: var(--soft);
-}
-
-.sheet-mast .site-nav,
-.sheet .home-actions {
-  justify-content: flex-start;
-  margin-top: 0.65rem;
-  margin-left: 0;
-  margin-right: 0;
 }
 
 .rule {
@@ -1116,25 +1088,6 @@ html[data-tab-hidden][data-lights="off"] .night-glow-letter-flick {
   color: var(--soft);
   line-height: 1.45;
   text-wrap: pretty;
-}
-
-.menu-jumps {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.15rem 1.15rem;
-  margin: 0 0 0.35rem;
-}
-
-.menu-jumps a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--soft);
-  font-size: 0.95rem;
-}
-
-.menu-part {
-  scroll-margin-top: 4.75rem;
 }
 
 .menu-list {
@@ -2082,21 +2035,7 @@ html.reveal-ready [data-reveal].is-in {
   }
 }
 
-@media (max-width: 430px) {
-  .sheet-mast .site-nav {
-    justify-content: flex-start;
-  }
-}
-
 @media (min-width: 720px) {
-  .sheet {
-    width: min(100% - 2.5rem, 52rem);
-    margin-top: 1.25rem;
-    margin-bottom: 1.25rem;
-    padding: 2rem 2.25rem calc(2.5rem + env(safe-area-inset-bottom, 0px));
-    border: 1px solid rgba(26, 20, 15, 0.14);
-  }
-
   .visit-grid,
   .story-grid {
     grid-template-columns: 1fr 0.9fr;
@@ -2702,11 +2641,11 @@ body:has(dialog.notice[open]) {
 
 /* ---------- the home page wall: white painted cinder block, like the storefront ---------- */
 
-html:has(.home) {
+html:has(.wall-page) {
   background: #efebe1;
 }
 
-body:has(.home) {
+body:has(.wall-page) {
   --wall: #efebe1;
   background-color: #efebe1;
   /* Height of one course of blocks in the wall tile (264px tile, 4 courses, at 816px wide), and
@@ -2716,7 +2655,7 @@ body:has(.home) {
 }
 
 @media (max-width: 719px) {
-  body:has(.home) {
+  body:has(.wall-page) {
     --wall-course: 49.5px;
     --wall-tile: 612px;
   }
@@ -3011,55 +2950,29 @@ html.lamps-off .night-glow-letter-flick[data-sign="reserve"] {
   }
 }
 
-/* ---------- the menu, taped to the home page wall ---------- */
+/* ---------- paper on the wall: the menu pad, and the inner pages ---------- */
 
-/* Its own piece of wall between two stone bands (WallAlign rounds it to whole courses), so
-   scrolling past the sign and the photos carries straight on into the food. Wine and drinks
-   stay on /menu, linked at the foot of the sheet. */
-.wall-region-menu {
+/* Each sheet gets its own piece of wall between two stone bands (WallAlign rounds it to whole
+   block courses). */
+.wall-region-sheet {
   padding: 2.75rem 0.75rem 2.25rem;
 }
 
-.menu-sheet {
+/* One or more sheets of paper taped to the wall. The tape belongs to the stack, not to a sheet,
+   so when the top page of the menu pad is torn off, the tape stays on the wall. */
+.paper-stack {
   position: relative;
   z-index: 0;
-  box-sizing: border-box;
   width: min(100%, 46rem);
   margin: 0 auto;
-  padding: 2.4rem 2.25rem 1.6rem;
   scroll-margin-top: 4.75rem;
-  filter: drop-shadow(0 2px 1px rgba(26, 20, 15, 0.16))
-    drop-shadow(0 10px 14px rgba(26, 20, 15, 0.14));
 }
 
-/* The paper: the same torn outline and grain as the strips on the sign (--tear, src/lib/tear.ts),
-   with the light falling a little warmer toward the bottom of the sheet. */
-.menu-sheet::before {
+.paper-stack::before,
+.paper-stack::after {
   content: "";
   position: absolute;
-  inset: 0;
-  z-index: -1;
-  clip-path: var(--tear);
-  background:
-    linear-gradient(to bottom, #fcfaf4, var(--paper) 30%, #f2ecdf),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .2 0 0 0 .5 -.2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-blend-mode: normal, multiply;
-}
-
-.menu-sheet::after {
-  content: "";
-  position: absolute;
-  inset: -2px;
-  z-index: -2;
-  clip-path: var(--fray);
-  background: #fffdf7;
-}
-
-/* Two strips of masking tape hold the top corners to the wall. */
-.menu-sheet-head::before,
-.menu-sheet-head::after {
-  content: "";
-  position: absolute;
+  z-index: 3;
   top: -0.85rem;
   width: 5.75rem;
   height: 1.7rem;
@@ -3071,35 +2984,77 @@ html.lamps-off .night-glow-letter-flick[data-sign="reserve"] {
     0 6%, 6% 0, 12% 8%, 19% 1%, 27% 6%, 100% 0, 96% 22%, 100% 45%, 95% 70%, 100% 100%,
     88% 94%, 80% 100%, 71% 93%, 62% 100%, 0 100%, 4% 75%, 0 50%, 5% 26%
   );
+  pointer-events: none;
 }
 
-.menu-sheet-head::before {
+.paper-stack::before {
   left: 1.1rem;
   rotate: -7deg;
 }
 
-.menu-sheet-head::after {
+.paper-stack::after {
   right: 1.1rem;
   rotate: 6deg;
 }
 
-.menu-sheet-head {
-  text-align: center;
+/* On the pad the right-hand tape sits further in, which leaves the top corner loose to curl. */
+.tear-pad[data-sheets="2"]::after {
+  right: 11.25rem;
+  rotate: 4deg;
 }
 
-.menu-sheet-title {
+/* A sheet of paper: the same torn outline and grain as the strips on the sign (--tear and --fray,
+   src/lib/tear.ts), with the light a little warmer toward the bottom. */
+.paper-sheet {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  padding: 2.4rem 2.25rem 1.6rem;
+  filter: drop-shadow(0 2px 1px rgba(26, 20, 15, 0.16))
+    drop-shadow(0 10px 14px rgba(26, 20, 15, 0.14));
+}
+
+.paper-sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: var(--tear);
+  background:
+    linear-gradient(to bottom, #fcfaf4, var(--paper) 30%, #f2ecdf),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .2 0 0 0 .5 -.2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-blend-mode: normal, multiply;
+}
+
+.paper-sheet::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: -2;
+  clip-path: var(--fray);
+  background: #fffdf7;
+}
+
+.paper-title {
   margin: 0 0 0.4rem;
+  text-align: center;
   font-size: clamp(2.2rem, 7vw, 3rem);
   font-weight: 400;
   line-height: 1.05;
   letter-spacing: 0.09em;
+  text-wrap: balance;
 }
 
-.menu-sheet-head .section-note {
+.paper-title:focus {
+  outline: none;
+}
+
+.paper-lede {
   margin-bottom: 0.25rem;
+  text-align: center;
 }
 
-.menu-sheet-foot {
+.paper-foot {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -3109,24 +3064,270 @@ html.lamps-off .night-glow-letter-flick[data-sign="reserve"] {
   border-top: 1px dashed var(--ink);
 }
 
-.menu-sheet-foot a {
+.paper-foot a,
+.paper-foot button {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
 }
 
+.paper-foot button,
+.peel {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* --- the tear-off pad (TearPad.tsx) --- */
+
+/* The page on top sits in the flow; the one under it fills the same box, a few px down and to
+   the side so its edge shows, its print hidden. Before hydration, /menu#drinks swaps the two
+   with html[data-pad-top]. */
+/* Pages swap between flow and absolute as they are torn, so the browser must not try to keep a
+   line of text in place by scrolling (that jumped the page up to the sign). */
+.tear-pad,
+.tear-pad * {
+  overflow-anchor: none;
+}
+
+.tear-pad > .paper-sheet {
+  transition: transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.tear-pad > .paper-sheet[data-pos="under"],
+html[data-pad-top="drinks"] .tear-pad > [data-sheet="food"] {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  transform: translate(4px, 7px) rotate(0.45deg);
+  filter: drop-shadow(0 1px 2px rgba(26, 20, 15, 0.14));
+  pointer-events: none;
+}
+
+.tear-pad > .paper-sheet[data-pos="under"] > *,
+html[data-pad-top="drinks"] .tear-pad > [data-sheet="food"] > * {
+  visibility: hidden;
+}
+
+html[data-pad-top="drinks"] .tear-pad > [data-sheet="drinks"] {
+  position: relative;
+  inset: auto;
+  z-index: 1;
+  overflow: visible;
+  transform: none;
+  filter: drop-shadow(0 2px 1px rgba(26, 20, 15, 0.16))
+    drop-shadow(0 10px 14px rgba(26, 20, 15, 0.14));
+  pointer-events: auto;
+}
+
+html[data-pad-top="drinks"] .tear-pad > [data-sheet="drinks"] > * {
+  visibility: visible;
+}
+
+/* The torn page: it tugs against the tape for a beat, then comes away from the top corner and
+   falls off the wall, pivoting on the left where the tape let go last. */
+.tear-pad > .paper-sheet[data-pos="ripping"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  transform-origin: 1.5rem 0;
+  animation: paper-rip 760ms cubic-bezier(0.45, 0, 0.8, 0.45) forwards;
+  pointer-events: none;
+}
+
+@keyframes paper-rip {
+  0% {
+    transform: none;
+  }
+  14% {
+    transform: translate(0, 4px) rotate(-0.8deg);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(16vw, 90vh) rotate(28deg);
+    opacity: 0;
+  }
+}
+
+/* The loose top corner: curled down, showing the page under it. Tapping it (or the link at
+   the foot) tears the page off. */
+.peel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  color: var(--soft);
+}
+
+.peel-label {
+  padding-top: 0.5rem;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.peel-corner {
+  position: relative;
+  flex: none;
+  width: 3.25rem;
+  height: 3.25rem;
+  transition:
+    width 220ms ease,
+    height 220ms ease;
+}
+
+/* What the curl uncovers: the next page, in a little shadow from the flap. */
+.peel-corner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+  background: linear-gradient(to top right, #e4dbc8, #efe8d9 60%);
+}
+
+/* The flap: the back of the paper folded down over the corner. */
+.peel-flap {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(-1px 2px 2px rgba(26, 20, 15, 0.22));
+}
+
+.peel-flap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+  background: linear-gradient(to bottom left, #fdfbf5 40%, #e7decb);
+}
+
+@media (hover: hover) {
+  .peel:hover .peel-corner {
+    width: 3.85rem;
+    height: 3.85rem;
+  }
+
+  .peel:hover {
+    color: var(--ink);
+  }
+}
+
+.peel:focus-visible {
+  outline: none;
+}
+
+.peel:focus-visible .peel-label {
+  color: var(--ink);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+/* A hint that the corner is loose: it lifts a little, twice, soon after the page loads. */
+@media (prefers-reduced-motion: no-preference) {
+  .tear-pad > [data-pos="top"] .peel-corner {
+    animation: peel-hint 1.6s ease-in-out 2.2s 2;
+  }
+}
+
+@keyframes peel-hint {
+  0%,
+  100% {
+    width: 3.25rem;
+    height: 3.25rem;
+  }
+  45% {
+    width: 3.9rem;
+    height: 3.9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tear-pad > .paper-sheet,
+  .peel-corner {
+    transition: none;
+  }
+}
+
 @media (max-width: 719px) {
-  .wall-region-menu {
+  .wall-region-sheet {
     padding: 2.25rem 0.55rem 1.5rem;
   }
 
-  .menu-sheet {
-    padding: 2rem 1.1rem 1.25rem;
+  .paper-sheet {
+    padding: 2.1rem 1.1rem 1.25rem;
   }
 
-  .menu-sheet-head::before,
-  .menu-sheet-head::after {
+  .paper-stack::before,
+  .paper-stack::after {
     width: 4.5rem;
     height: 1.45rem;
   }
+
+  .tear-pad[data-sheets="2"]::after {
+    right: 9.5rem;
+  }
+
+  /* Room under the curled corner, so a long title ("wine & drinks") clears it. */
+  .tear-pad[data-sheets="2"] > .paper-sheet {
+    padding-top: 3.1rem;
+  }
+
+  .peel-label {
+    padding-top: 0.4rem;
+    font-size: 0.85rem;
+  }
+
+  .peel-corner {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  @keyframes peel-hint {
+    0%,
+    100% {
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+    45% {
+      width: 3.3rem;
+      height: 3.3rem;
+    }
+  }
+}
+
+/* --- inner pages on the wall (Sheet.tsx) --- */
+
+.wall-mast {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.5rem 1rem 0;
+  text-align: center;
+}
+
+.wall-mast .mast-brand {
+  font-size: 1.25rem;
+}
+
+.wall-mast .mast-kicker {
+  margin: 0;
+}
+
+.wall-mast .site-nav {
+  margin: 0.35rem auto 0;
+}
+
+/* Visit has no footer, so its sheet's piece of wall is the last one: keep it clear of the
+   iPhone home indicator. */
+.wall-region-sheet:last-child {
+  padding-bottom: calc(2.25rem + env(safe-area-inset-bottom, 0px));
 }

@@ -45,9 +45,9 @@ Pages revalidate from Sanity about every 60 seconds (`src/lib/cms.ts`). A Studio
 
 | URL | What it is |
 | --- | --- |
-| `/` | Home. Neon sign, `[ menu ]` `[ visit ]` `[ our story ]`, `[ reservations ]`, the service notice, the photo strip, and the footer. |
-| `/menu` | One menu. Food first, then wine and drinks. Jump links go to `#food` and `#drinks`. |
-| `/menu#drinks` | Wine, cocktails, and beer on the same page. |
+| `/` | Home. Neon sign, the neon `menu` / `reservations` / `gift cards` links, the service notice, the photo strip, the menu pad (food on top, wine & drinks under it), and the footer. The neon `menu` scrolls down to the pad (`#menu`). |
+| `/menu` | The same menu pad on the wall: food on top, wine & drinks under it. The hash follows the sheet on top (`#food`, `#drinks`). |
+| `/menu#drinks` | Opens with the wine & drinks sheet on top. |
 | `/drinks` | Permanent redirect (308) to `/menu#drinks`. Also `/drinks/*`. |
 | `/visit` | Address, phone, hours, `[ book a reservation ]`, Instagram, one paragraph, then the storefront photo. No site footer. |
 | `/story` | Our Story. The nav label is “our story”. The path is `/story`, not `/our-story`. |
@@ -55,7 +55,9 @@ Pages revalidate from Sanity about every 60 seconds (`src/lib/cms.ts`). A Studio
 | `/studio` | Sanity Studio. `/admin` redirects here. |
 | `/sitemap.xml`, `/robots.txt` | Generated. The sitemap lists `/`, `/menu`, `/visit`, and `/story`. |
 
-Inner pages share `Sheet`: a small pie mark, the kicker, the page title, the same three bracket links, and a dashed rule. Visit passes `footer={false}`. Home, menu, and story keep the footer.
+Inner pages share `Sheet` (`src/components/Sheet.tsx`), which puts them on the same block wall as home: the small pie mark, “favorite son”, the kicker and the bracket links on the wall at the top, a stone band, then the page on a sheet of paper taped to the wall (torn edges from `src/lib/tear.ts`, two strips of tape), then the footer on its own piece of wall. Visit passes `footer={false}`. `/menu` passes `bare` and brings its own paper (the menu pad). The menu’s loading and error screens use `Sheet` too.
+
+**The menu pad** (`src/components/TearPad.tsx`, built by `MenuPad.tsx`; styles under “paper on the wall” in `globals.css`). The menu is a tear-off pad taped to the wall: the food sheet on top, the wine & drinks sheet under it, with its edge just showing. The top right corner of the top sheet is curled down with the other sheet’s name beside it (it lifts twice a couple of seconds after load, as a hint). Tapping the corner, or the `[ wine & drinks ]` / `[ food ]` link at the foot of the sheet, tears the top sheet off the wall: it tugs against the tape, then falls away (760ms), and the sheet under it is now on top. The torn page goes back under the pad, so you can tear your way back. The tape belongs to the pad and stays on the wall. Focus moves to the new sheet’s title, and the sheet underneath is `inert`. Reduced motion swaps the sheets with no animation. Without JavaScript both sheets show one after the other. Food and drinks come from `FoodBoard` and `DrinksBoard`, so the Studio show/hide switches apply on home and `/menu` alike. If Sanity fails for one board, the pad shows only the other; if both fail, home skips the pad and the neon `menu` links to `/menu`.
 
 The visit paragraph is fixed copy: no takeout, no slices, walk-ins welcome, reservations available, a heated, enclosed patio, and parties of 8 or more should call. “Call” is a `tel` link.
 
@@ -167,11 +169,11 @@ The viewport is `cover`, so `env(safe-area-inset-*)` is real on iPhone. The stic
 
 The sticky bar is fixed to `top: 0` and hidden with `translate3d(0, -110%, 0)` until the page scrolls past 48px. A `::before` of paper, one viewport tall, sits above the bar, and the visible bar also carries a paper shadow upward. That covers the iPhone sliver above the bar. The skip link is clipped until keyboard focus. When the bar is visible it has a soft shadow, `0 1px 6px rgba(0, 0, 0, 0.06)`.
 
-Menu rows indent 4px on hover only when the device actually hovers. A touch tap plays a 1 second indent that returns to zero. Food and drinks jump links smooth-scroll, offset by the sticky bar, and write the hash with `history.replaceState`. Reduced motion jumps instantly.
+Menu rows indent 4px on hover only when the device actually hovers. A touch tap plays a 1 second indent that returns to zero. The neon `menu` on home smooth-scrolls to the pad, offset by the sticky bar (`src/lib/scroll-to.ts`), and writes the hash with `history.replaceState`. Reduced motion jumps instantly.
 
 ## The sign at night (home)
 
-The home page is always night. The wall is laid in pieces, like a real one: each section of the home page sits on its own `.wall-region` (the block tile as its background, starting at a joint) with a stone band between pieces. `WallAlign` (`src/components/WallAlign.tsx`) makes each piece a whole number of block courses tall (the tile is 66px per course, 49.5px on phones, set as `--wall-course`) and the section's content is centred in it, so every row of blocks ends cleanly at a band and each section has equal space above and below. It only sets `min-height` and re-runs when the layout changes. The stone bands are real elements (`src/components/StoneBand.tsx`, `public/textures/stone-band.svg`) placed between the sections in `src/app/page.tsx`, so they always land at a section break. The wall is a painted white cinder-block tile (`public/textures/block-wall.svg`, on `.wall-region` in `globals.css`; only the home page has it, inner pages keep the flat wall color; a wash of the paint color sits over it, heavy behind the content column and lighter at the sides on desktop. Tune the alpha values if it needs to be louder or quieter).
+The home page is always night. The wall is laid in pieces, like a real one: each section of the home page sits on its own `.wall-region` (the block tile as its background, starting at a joint) with a stone band between pieces. `WallAlign` (`src/components/WallAlign.tsx`) makes each piece a whole number of block courses tall (the tile is 66px per course, 49.5px on phones, set as `--wall-course`) and the section's content is centred in it, so every row of blocks ends cleanly at a band and each section has equal space above and below. It only sets `min-height` and re-runs when the layout changes. The stone bands are real elements (`src/components/StoneBand.tsx`, `public/textures/stone-band.svg`) placed between the sections in `src/app/page.tsx`, so they always land at a section break. The wall is a painted white cinder-block tile (`public/textures/block-wall.svg`, on `.wall-region` in `globals.css`; every page has it (`.wall-page`, which `WallAlign` also keys on); a wash of the paint color sits over it, heavy behind the content column and lighter at the sides on desktop. Tune the alpha values if it needs to be louder or quieter).
 
 Lighting. With the lights on, the whole page is lit and readable, with warm cones under the two barn lamps at the ends of the sign (`SignLamps.tsx`; the board is capped at 46rem wide so it reads as a sign on the wall), a red halo around the neon pie, and the neon reservations lettering (`ReserveSign.tsx`: hand-drawn typewriter-slab tube paths to match the site type, lit like the pie; the link is the lettering itself).
 
