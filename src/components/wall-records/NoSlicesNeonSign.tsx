@@ -192,7 +192,7 @@ function TubePaths({
 /** Shop-style “no slices” neon: legible green “slices” in a red prohibition circle. */
 export function NoSlicesNeonSign() {
   const { letters, viewW } = placeNeonText(["slices"]);
-  const scale = 1.12;
+  const scale = 1.02;
   const textW = viewW * scale;
   const offsetX = (120 - textW) / 2;
   const offsetY = 41;
@@ -215,7 +215,7 @@ export function NoSlicesNeonSign() {
         style={RED}
         filterId="wall-no-slices-red"
       />
-      <g transform={`translate(${offsetX} ${offsetY}) scale(${scale})`}>
+      <g className="wall-slices-text" transform={`translate(${offsetX} ${offsetY}) scale(${scale})`}>
         <TubeLetters
           letters={letters}
           pathClass="reserve-letter"

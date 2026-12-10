@@ -12,6 +12,28 @@ import { lampsOff, subscribeLights } from "@/lib/lights";
  * dark because the tint only multiplies. The pie is measured from the page, so it follows
  * the layout at any size.
  */
+function wallSlicesNeonSvg(home: Element): SVGSVGElement | null {
+  if (!window.matchMedia("(min-width: 1280px)").matches) return null;
+  const el = home.querySelector(".wall-no-slices-sign .reserve-art");
+  if (!(el instanceof SVGSVGElement)) return null;
+  const box = el.getBoundingClientRect();
+  if (box.width < 1 || box.height < 1) return null;
+  return el;
+}
+
+/** Letter tubes share a group transform in the wall sign; NightVeil must include it. */
+function wallSlicesLetterPaths(svg: SVGSVGElement): string {
+  const textGroup = svg.querySelector(":scope > g.wall-slices-text");
+  if (!textGroup) return "";
+  const tube = textGroup.querySelector(".reserve-tube");
+  if (!tube) return "";
+  const raw = uniqueLetterPaths(tube, "path.reserve-letter");
+  if (!raw) return "";
+  const transform = textGroup.getAttribute("transform");
+  if (!transform) return raw;
+  return `<g transform="${transform}">${raw}</g>`;
+}
+
 function uniqueLetterPaths(wordEl: Element, selector: string): string {
   const seen = new Set<string>();
   const bits: string[] = [];
@@ -149,35 +171,23 @@ export function NightVeil() {
           ),
         );
       });
-      const wallNeonEl = home.querySelector(".wall-no-slices-sign .reserve-art");
-      if (wallNeonEl) {
-        const wallBox = wallNeonEl.getBoundingClientRect();
-        if (wallBox.width) {
-          const svg = wallNeonEl as SVGSVGElement;
-          const vb = svg.viewBox.baseVal;
-          const view = `${vb.x} ${vb.y} ${vb.width} ${vb.height}`;
-          const scale = vb.width / wallBox.width;
-          const prohibitionPaths = uniqueLetterPaths(wallNeonEl, "path.reserve-prohibition");
-          const slicesPaths = uniqueLetterPaths(wallNeonEl, "path.reserve-letter");
-          if (prohibitionPaths) {
-            signs.push((levels, color, tag) =>
-              nested(
-                `wnp${tag}`,
-                wallBox,
-                view,
-                scale,
-                2.4,
-                prohibitionPaths,
-                levels,
-                color,
-              ),
-            );
-          }
-          if (slicesPaths) {
-            signs.push((levels, color, tag) =>
-              nested(`wnl${tag}`, wallBox, view, scale, 1.9, slicesPaths, levels, color),
-            );
-          }
+      const wallNeonSvg = wallSlicesNeonSvg(home);
+      if (wallNeonSvg) {
+        const wallBox = wallNeonSvg.getBoundingClientRect();
+        const vb = wallNeonSvg.viewBox.baseVal;
+        const view = `${vb.x} ${vb.y} ${vb.width} ${vb.height}`;
+        const scale = vb.width / wallBox.width;
+        const prohibitionPaths = uniqueLetterPaths(wallNeonSvg, "path.reserve-prohibition");
+        const slicesPaths = wallSlicesLetterPaths(wallNeonSvg);
+        if (prohibitionPaths) {
+          signs.push((levels, color, tag) =>
+            nested(`wnp${tag}`, wallBox, view, scale, 2.4, prohibitionPaths, levels, color),
+          );
+        }
+        if (slicesPaths) {
+          signs.push((levels, color, tag) =>
+            nested(`wnl${tag}`, wallBox, view, scale, 1.9, slicesPaths, levels, color),
+          );
         }
       }
       const w = Math.round(base.width);
@@ -266,35 +276,23 @@ export function NightVeil() {
           }
         });
 
-        const wallNeonEl = home.querySelector(".wall-no-slices-sign .reserve-art");
-        if (wallNeonEl) {
-          const wallBox = wallNeonEl.getBoundingClientRect();
-          if (wallBox.width) {
-            const svg = wallNeonEl as SVGSVGElement;
-            const vb = svg.viewBox.baseVal;
-            const view = `${vb.x} ${vb.y} ${vb.width} ${vb.height}`;
-            const scale = vb.width / wallBox.width;
-            const prohibitionPaths = uniqueLetterPaths(wallNeonEl, "path.reserve-prohibition");
-            const slicesPaths = uniqueLetterPaths(wallNeonEl, "path.reserve-letter");
-            if (prohibitionPaths) {
-              steadyParts.push(
-                nested(
-                  "wnps",
-                  wallBox,
-                  view,
-                  scale,
-                  2.4,
-                  prohibitionPaths,
-                  glowLevels,
-                  "#ff2a18",
-                ),
-              );
-            }
-            if (slicesPaths) {
-              steadyParts.push(
-                nested("wnls", wallBox, view, scale, 1.9, slicesPaths, glowLevels, "#42f58c"),
-              );
-            }
+        const wallNeonSvg = wallSlicesNeonSvg(home);
+        if (wallNeonSvg) {
+          const wallBox = wallNeonSvg.getBoundingClientRect();
+          const vb = wallNeonSvg.viewBox.baseVal;
+          const view = `${vb.x} ${vb.y} ${vb.width} ${vb.height}`;
+          const scale = vb.width / wallBox.width;
+          const prohibitionPaths = uniqueLetterPaths(wallNeonSvg, "path.reserve-prohibition");
+          const slicesPaths = wallSlicesLetterPaths(wallNeonSvg);
+          if (prohibitionPaths) {
+            steadyParts.push(
+              nested("wnps", wallBox, view, scale, 2.4, prohibitionPaths, glowLevels, "#ff2a18"),
+            );
+          }
+          if (slicesPaths) {
+            steadyParts.push(
+              nested("wnls", wallBox, view, scale, 1.9, slicesPaths, glowLevels, "#42f58c"),
+            );
           }
         }
 

@@ -1,6 +1,7 @@
 /* Decorative vinyl sleeves in side gutters — desktop only. */
 
 .wall-records-layer {
+  display: none;
   position: absolute;
   inset: 0;
   z-index: 1;
@@ -74,6 +75,10 @@
 
 /* Gutter anchor: half content width + sleeve size + margin */
 @media (min-width: 1280px) {
+  .wall-records-layer {
+    display: block;
+  }
+
   .wall-records {
     display: block;
   }
@@ -105,30 +110,32 @@
     rotate: -2deg;
   }
 
-  .kitchen-region .wall-record--kitchen-left {
-    top: 16%;
+  .kitchen-region .wall-record--kitchen-left-high {
+    top: 0.75rem;
     left: max(1rem, calc(50% - var(--wall-center-half) - var(--wall-record-size) - 1.25rem));
     rotate: 4deg;
   }
 
+  .kitchen-region .wall-record--kitchen-left-low {
+    top: auto;
+    bottom: 0.75rem;
+    left: max(0.85rem, calc(50% - var(--wall-center-half) - var(--wall-record-size) - 1.1rem));
+    rotate: -2.5deg;
+  }
+
   .kitchen-region .wall-record--kitchen-right-high {
-    top: 12%;
+    top: 0.75rem;
     right: max(0.85rem, calc(50% - var(--wall-center-half) - var(--wall-record-size) - 1.15rem));
     left: auto;
     rotate: -3deg;
   }
 
-  .kitchen-region .wall-record--kitchen-right-low {
-    top: 62%;
-    right: max(1rem, calc(50% - var(--wall-center-half) - var(--wall-record-size) - 1.3rem));
-    left: auto;
-    rotate: 5deg;
-  }
-
   .kitchen-region .wall-record--kitchen-neon {
-    top: 34%;
+    top: 50%;
+    bottom: auto;
     right: max(0.75rem, calc(50% - var(--wall-center-half) - var(--wall-neon-size) - 1.1rem));
     left: auto;
+    translate: 0 -50%;
     --wall-neon-size: clamp(8.75rem, 11.5vw, 10.625rem);
     width: var(--wall-neon-size);
     aspect-ratio: 1 / 1;
