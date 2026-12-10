@@ -35,7 +35,10 @@ export function FoodBoard({ menu }: { menu: MenuBoard }) {
       {hasPies ? (
         <Reveal delay={1}>
           <h2 className="section-title">
-            sourdough pizza <span className="title-note">– 14 inch – 6 slices</span>
+            sourdough pizza{" "}
+            <span className="title-note">
+              <span className="title-dash">– </span>14 inch – 6 slices
+            </span>
           </h2>
           <div className="pie-columns">
             {hasRedPies ? (

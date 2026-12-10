@@ -1080,8 +1080,23 @@ html[data-tab-hidden][data-lights="off"] .night-glow-letter-flick {
   text-wrap: balance;
 }
 
+/* "14 inch – 6 slices": a quieter note beside the pizza heading, on its own line on phones. */
 .title-note {
   white-space: nowrap;
+  color: var(--soft);
+  font-size: 0.72em;
+  font-weight: 400;
+}
+
+@media (max-width: 559px) {
+  .title-note {
+    display: block;
+    margin-top: 0.1rem;
+  }
+
+  .title-dash {
+    display: none;
+  }
 }
 
 .section-note {
@@ -1143,18 +1158,21 @@ html[data-tab-hidden][data-lights="off"] .night-glow-letter-flick {
   text-wrap: pretty;
 }
 
+/* What's in it: a step smaller and softer than the name, so each row reads as a name with a
+   note under it. Section title > name and price > description. */
 .menu-detail,
 .menu-meta,
 .menu-note {
-  margin: 0.2rem 0 0;
+  margin: 0.15rem 0 0;
   color: var(--soft);
-  line-height: 1.4;
+  font-size: 0.88em;
+  line-height: 1.35;
   text-wrap: pretty;
 }
 
-.menu-note,
-.menu-meta {
-  font-size: 0.95rem;
+/* A wine's year/place/grape line and its tasting note belong together: no gap between them. */
+.menu-meta + .menu-note {
+  margin-top: 0.05rem;
 }
 
 .menu-price {
