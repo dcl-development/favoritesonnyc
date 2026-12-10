@@ -22,7 +22,11 @@ export function KitchenPass() {
   }, []);
 
   return <div id="kitchen" className="kitchen-pass" ref={opening} role="img" aria-label="A look through the kitchen pass at Favorite Son’s double-deck oven">
-    <div className="kitchen-aperture"><div className="kitchen-poster" /><canvas aria-hidden="true" /></div>
+    <div className="kitchen-aperture">
+      <div className="kitchen-poster" />
+      <canvas aria-hidden="true" />
+      <div className="kitchen-oven-glow" aria-hidden="true" />
+    </div>
     <div className="kitchen-sill" />
   </div>;
 }

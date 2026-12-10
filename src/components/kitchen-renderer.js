@@ -48,12 +48,15 @@ void main(){
   float dim=mix(1.,.44,night);
   vec3 lit;
   if(fire>.5 && night>.5){
-    vec3 ember=vec3(1.,.46,.11)*emission*fireFlicker;
-    lit=base*room*dim*.32+ember+shine*.25;
+    vec3 ember=vec3(1.,.50,.06)*emission*fireFlicker;
+    lit=base*room*dim*.12+ember*1.55+shine*.12;
+    lit=max(lit,ember*.9);
   }else lit=base*(room*dim+emission)+shine*mix(1.,.42,night);
   if(night>.5){
     float d=min(length(point-vec3(0.,1.08,.53)),length(point-vec3(0.,1.48,.53)));
-    lit+=vec3(1.,.44,.10)*exp(-3.6*d*d)*fireFlicker*.30;
+    lit+=vec3(1.,.46,.08)*exp(-3.2*d*d)*fireFlicker*.62;
+    float face=length(point-vec3(0.,.82,.78));
+    lit+=vec3(1.,.38,.06)*exp(-2.4*face*face)*fireFlicker*.34;
   }
   lit*=1.-.10*smoothstep(.55,1.55,abs(point.x));
   gl_FragColor=vec4(pow(max(lit,vec3(0.)),vec3(1./2.2)),1.);
@@ -121,18 +124,19 @@ export async function mountKitchen(host, signal) {
     draws.push({offset,scale:size.map(v=>v/2),color,surface,pos:boxPos,normal:boxNormals,count:36});
   }
   const tile=[.40,.32,.22],steel=[.39,.34,.26],kraft=[.56,.42,.26];
-  const flour=[.90,.87,.79],wood=[.58,.45,.30],white=[.93,.91,.86];
-  const sauce=[.86,.24,.16],mozz=[.96,.95,.90],basil=[.26,.58,.30];
+  const flour=[.90,.87,.79],wood=[.58,.45,.30];
+  const sauce=[.92,.18,.12],mozz=[.98,.97,.94],basil=[.14,.72,.22];
   const plastic=[.72,.77,.80];
   box([0,2.85,-1.25],[5,6.2,.08],tile,1);
   for(const side of [-1,1]) box([side*1.54,2.8,.05],[.14,5.6,2.65],tile,1);
-  const lx=-1.28, rx=1.31, bz=-.13;
+  const lx=-1.28, rx=1.28, bz=-.13;
   // Left — side-table-height prep counter (same footprint as the original table).
   box([lx,1.00,bz],[.60,.085,.82],steel,2);
   for(const dx of [-.22,.22]) box([lx+dx,.52,.14],[.035,.97,.04],steel,2);
   for(const [dx,color] of [[-.13,sauce],[-.01,mozz],[.11,basil]]){
-    box([lx+dx,1.095,-.12],[.10,.058,.10],steel,2);
-    box([lx+dx,1.108,-.12],[.082,.048,.082],color);
+    box([lx+dx,1.066,-.11],[.10,.038,.10],steel,2);
+    box([lx+dx,1.072,-.07],[.114,.022,.114],color);
+    box([lx+dx,1.086,-.06],[.108,.068,.108],color);
   }
   box([lx+.04,1.044,-.05],[.12,.005,.11],flour);
   box([lx-.03,1.045,-.08],[.07,.006,.07],[.93,.88,.80]);
@@ -140,22 +144,26 @@ export async function mountKitchen(host, signal) {
   box([lx-.17,1.195,-.01],[.028,.028,.028],[.2,.2,.22]);
   box([lx-.06,1.12,.03],[.038,.14,.038],[.92,.78,.16]);
   box([lx+.12,1.10,-.04],[.18,.13,.15],plastic);
-  // Right — wall shelf with brackets, thick box stack, peels against the tile, lowboy set back.
-  for(const bx of [1.20,1.39]){
-    box([bx,1.46,-.20],[.04,.18,.045],steel,2);
-    box([bx,1.53,-.17],[.07,.035,.18],steel,2);
+  // Right — steel side table (mirror of left) with a thick kraft box stack; peels lean on the wall.
+  box([rx,1.00,bz],[.60,.085,.82],steel,2);
+  for(const dx of [-.22,.22]) box([rx+dx,.52,.14],[.035,.97,.04],steel,2);
+  const boxStack=[[0,0,.46,.066,.36],[.034,.018,.44,.064,.34],[-.022,.012,.42,.068,.35],[.028,-.014,.40,.062,.33],[.01,.026,.38,.060,.32]];
+  let stackY=1.043;
+  for(const [ox,oz,wd,ht,dp] of boxStack){
+    box([rx+ox,stackY+ht*.5,bz+oz],[wd,ht,dp],kraft);
+    stackY+=ht*.94;
   }
-  box([1.30,1.525,-.17],[.52,.05,.28],[.50,.42,.34]);
-  for(const [ox,oy,wd,ht,dp,col] of [
-    [-.05,1.565,.43,.075,.29,white],[.04,1.64,.39,.068,.27,kraft],
-    [-.03,1.71,.41,.064,.28,white],[.06,1.77,.37,.06,.26,kraft],
-  ]) box([1.30+ox,oy,-.17],[wd,ht,dp],col);
-  box([1.18,.95,-.32],[.05,.05,.24],steel,2);
-  for(const [px,py] of [[1.15,1.08],[1.20,1.10],[1.25,1.07]]){
-    box([px,py,-.31],[.024,.54,.07],wood);
-    box([px,py+.29,-.31],[.16,.022,.16],wood);
-  }
-  box([1.22,1.00,-.30],[.018,.09,.06],[.36,.34,.30],2);
+  const peelLean=(px,pz)=>{
+    for(let i=0;i<8;i++){
+      const t=i/7;
+      box([px-t*.035,.12+t*.82,pz+t*.05],[.046,.12,.052],wood);
+    }
+    const tipZ=pz+.42, tipY=.98, tipX=px-.22;
+    box([tipX,tipY,tipZ],[.19,.038,.20],wood);
+    box([tipX,tipY-.01,tipZ],[.14,.012,.14],[.46,.40,.32]);
+  };
+  peelLean(1.13,-.33);
+  peelLean(1.25,-.35);
   // The asset uses untransformed mesh nodes and tightly packed accessors.
   const accBuffer=(i,target)=>buffer(viewBytes(model.accessors[i].bufferView),target);
   for(const m of model.meshes) for(const p of m.primitives){
