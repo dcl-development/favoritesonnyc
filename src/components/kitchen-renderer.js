@@ -1,20 +1,24 @@
-// The opening is a stationary projection plane. Moving the eye reveals more
-// of the far wall than of the sill, just as leaning past a real counter does.
+// World geometry is fixed; shifting the eye in the shader moves the viewpoint
+// with depth-scaled parallax (near steel shifts more than the far oven wall).
 const vertex = `
 attribute vec3 pos, normal;
 attribute vec2 uv;
 uniform vec3 scale, offset;
-uniform float eye, aspect;
+uniform vec2 eye;
+uniform float aspect;
 varying vec3 point, n;
 varying vec2 tex;
 void main(){
   point = pos * scale + offset;
   n = normalize(normal / scale);
   tex = uv;
-  float depth = 4.8 - point.z;
-  float windowZ = 1.32;
-  float x = point.x * (4.8-windowZ) + eye*(windowZ-point.z);
-  float y = (point.y-1.39)*(4.8-windowZ) + .10*(windowZ-point.z);
+  const float camZ = 4.8;
+  const float winZ = 1.32;
+  const float focal = camZ - winZ;
+  float invW = 1. / (camZ - point.z);
+  float x = (point.x - eye.x) * focal * invW;
+  float y = (point.y - 1.39 - eye.y) * focal * invW;
+  float depth = camZ - point.z;
   gl_Position = vec4(x/1.36,y*aspect/1.36,depth*.93-.5,depth);
 }`;
 const fragment = `
@@ -90,7 +94,10 @@ export async function mountKitchen(host, signal) {
   }
   gl.linkProgram(program);
   if(!gl.getProgramParameter(program,gl.LINK_STATUS)){image.close(); return;}
-  gl.useProgram(program); gl.enable(gl.DEPTH_TEST);
+  gl.useProgram(program);
+  gl.enable(gl.DEPTH_TEST);
+  gl.enable(gl.CULL_FACE);
+  gl.cullFace(gl.BACK);
   const a=Object.fromEntries(["pos","normal","uv"].map(k=>[k,gl.getAttribLocation(program,k)]));
   const u=Object.fromEntries(["scale","offset","eye","aspect","color","printed","surface","emission","night"].map(k=>[k,gl.getUniformLocation(program,k)]));
   gl.bindTexture(gl.TEXTURE_2D,texture);
@@ -132,15 +139,36 @@ export async function mountKitchen(host, signal) {
   }
   // Steel return inside the opening occludes the trolley and catches the light.
   box([0,.735,.94],[3,.10,.82],steel,2);
-  let eye=.07, target=eye;
   const motion=matchMedia("(prefers-reduced-motion: reduce)");
+  const defaultX=.07;
+  let eye=[defaultX,0], target=[defaultX,0], scrollEyeY=0;
+  let pointerX=defaultX, pointerY=0;
+  let onScreen=false, scrollQueued=false;
+  const syncTarget=()=>{ target[0]=pointerX; target[1]=pointerY+scrollEyeY; };
+
+  function scrollEyeFromRect(){
+    const rect=host.getBoundingClientRect();
+    const mid=(rect.top+rect.bottom)*.5;
+    scrollEyeY=((mid-window.innerHeight*.5)/window.innerHeight)*.22;
+    syncTarget();
+  }
+
   function paint(){
-    frame=0;eye+=(target-eye)*.16;
+    frame=0;
+    if(!onScreen && !motion.matches){
+      const dx=eye[0]-target[0], dy=eye[1]-target[1];
+      if(Math.hypot(dx,dy)<.001) return;
+    }
+    if(scrollQueued){ scrollQueued=false; scrollEyeFromRect(); }
+    eye[0]+=(target[0]-eye[0])*.16;
+    eye[1]+=(target[1]-eye[1])*.16;
     const ratio=Math.min(devicePixelRatio,1.75);
     const w=Math.max(1,Math.round(canvas.clientWidth*ratio)),h=Math.max(1,Math.round(canvas.clientHeight*ratio));
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
     gl.viewport(0,0,w,h);gl.clearColor(.34,.29,.22,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    gl.uniform1f(u.aspect,w/h);gl.uniform1f(u.eye,motion.matches?.07:eye);
+    gl.uniform1f(u.aspect,w/h);
+    const still=motion.matches?[defaultX,0]:eye;
+    gl.uniform2fv(u.eye,still);
     gl.uniform1f(u.night,document.documentElement.dataset.lights==="off"?1:0);
     for(const d of draws){
       for(const [key,loc,size] of [["pos",a.pos,3],["normal",a.normal,3],["uv",a.uv,2]]){
@@ -153,19 +181,37 @@ export async function mountKitchen(host, signal) {
       else gl.drawArrays(gl.TRIANGLES,0,d.count);
     }
     host.dataset.ready="";
-    if(Math.abs(eye-target)>.001&&!motion.matches) schedule();
+    if(onScreen && (Math.hypot(eye[0]-target[0],eye[1]-target[1])>.001||!motion.matches)) schedule();
   }
   function schedule(){if(!frame)frame=requestAnimationFrame(paint);}
-  const opts={signal};
+  const opts={signal,passive:true};
   host.addEventListener("pointermove",e=>{
-    if(motion.matches||(e.pointerType!=="mouse"&&!e.buttons))return;
+    if(motion.matches) return;
+    if(e.pointerType!=="mouse" && !e.buttons) return;
     const rect=host.getBoundingClientRect();
-    target=((e.clientX-rect.left)/rect.width-.5)*1.1;schedule();
+    pointerX=((e.clientX-rect.left)/rect.width-.5)*1.1;
+    pointerY=((e.clientY-rect.top)/rect.height-.5)*1.1;
+    syncTarget(); schedule();
   },opts);
-  for(const event of ["pointerleave","pointerup","pointercancel"])host.addEventListener(event,()=>{target=.07;schedule();},opts);
-  const resize=new ResizeObserver(schedule);resize.observe(host);
-  const lights=new MutationObserver(schedule);lights.observe(document.documentElement,{attributes:true,attributeFilter:["data-lights"]});
+  for(const event of ["pointerleave","pointerup","pointercancel"]) host.addEventListener(event,()=>{
+    pointerX=defaultX; pointerY=0; syncTarget(); schedule();
+  },opts);
+  window.addEventListener("scroll",()=>{
+    if(motion.matches || !onScreen) return;
+    scrollQueued=true; schedule();
+  },opts);
+  const visibility=new IntersectionObserver(([entry])=>{
+    onScreen=entry.isIntersecting;
+    if(onScreen && !motion.matches){ scrollQueued=true; schedule(); }
+  },{rootMargin:"80px"});
+  visibility.observe(host);
+  const resize=new ResizeObserver(()=>{ if(onScreen) schedule(); });
+  resize.observe(host);
+  const lights=new MutationObserver(()=>{ if(onScreen) schedule(); });
+  lights.observe(document.documentElement,{attributes:true,attributeFilter:["data-lights"]});
   canvas.addEventListener("webglcontextlost",()=>{delete host.dataset.ready;},opts);
-  signal.addEventListener("abort",()=>{resize.disconnect();lights.disconnect();},{once:true});
+  signal.addEventListener("abort",()=>{visibility.disconnect();resize.disconnect();lights.disconnect();},{once:true});
+  onScreen=true;
+  scrollQueued=true;
   schedule();
 }
