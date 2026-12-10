@@ -152,15 +152,43 @@ export function NightVeil() {
       const w = Math.round(base.width);
       const h = Math.round(base.height);
       const asImage = (svg: string) => `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
-      if (signs.length) {
-        const holes = signs.map((draw) => draw(holeLevels, "#000", "h")).join("");
+      const kitchenEl = home.querySelector("#kitchen .kitchen-aperture");
+      const kitchenBox = kitchenEl?.getBoundingClientRect();
+      const kitchenHole =
+        kitchenBox && kitchenBox.width
+          ? `<rect x="${(kitchenBox.left - base.left).toFixed(1)}" y="${(kitchenBox.top - base.top).toFixed(1)}" width="${kitchenBox.width.toFixed(1)}" height="${kitchenBox.height.toFixed(1)}" rx="3" fill="#000"/>`
+          : "";
+      const kitchenGlowEl = home.querySelector<HTMLElement>(".night-glow-kitchen");
+      if (kitchenGlowEl && kitchenBox && kitchenBox.width) {
+        const kx = kitchenBox.left - base.left;
+        const ky = kitchenBox.top - base.top;
+        const kw = kitchenBox.width;
+        const kh = kitchenBox.height;
+        kitchenGlowEl.style.left = `${kx.toFixed(1)}px`;
+        kitchenGlowEl.style.top = `${ky.toFixed(1)}px`;
+        kitchenGlowEl.style.width = `${kw.toFixed(1)}px`;
+        kitchenGlowEl.style.height = `${kh.toFixed(1)}px`;
+        kitchenGlowEl.style.backgroundImage = [
+          "radial-gradient(ellipse 82% 70% at 50% 38%, rgba(255, 118, 48, 0.30) 0%, transparent 72%)",
+          "radial-gradient(ellipse 68% 58% at 50% 52%, rgba(255, 86, 32, 0.12) 0%, transparent 78%)",
+        ].join(", ");
+      } else if (kitchenGlowEl) {
+        kitchenGlowEl.style.backgroundImage = "none";
+        kitchenGlowEl.style.width = "0";
+        kitchenGlowEl.style.height = "0";
+      }
+      const signHoles = signs.length ? signs.map((draw) => draw(holeLevels, "#000", "h")).join("") : "";
+      const allHoles = `${kitchenHole}${signHoles}`;
+      if (allHoles) {
         layers.push(
           asImage(
             `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">` +
-              `<defs><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="#fff"/>${holes}</mask></defs>` +
+              `<defs><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="#fff"/>${allHoles}</mask></defs>` +
               `<rect width="${w}" height="${h}" fill="#000" mask="url(#m)"/></svg>`,
           ),
         );
+      }
+      if (signs.length) {
 
         const glowSvg = (body: string) =>
           asImage(
@@ -290,6 +318,11 @@ export function NightVeil() {
 
     const observer = new ResizeObserver(schedule);
     observer.observe(home);
+    const lightsAttr = new MutationObserver(() => {
+      if (lampsOff()) ensureBuilt();
+      schedule();
+    });
+    lightsAttr.observe(document.documentElement, { attributes: true, attributeFilter: ["data-lights"] });
     window.addEventListener("resize", schedule);
     // Fonts and photos can shift the layout after first paint.
     window.addEventListener("load", schedule);
@@ -303,6 +336,7 @@ export function NightVeil() {
       if (idleTimeout != null) clearTimeout(idleTimeout);
       cancelAnimationFrame(frame);
       observer.disconnect();
+      lightsAttr.disconnect();
       window.removeEventListener("resize", schedule);
       window.removeEventListener("load", schedule);
     };
@@ -315,6 +349,7 @@ export function NightVeil() {
       <div className="night-glow night-glow-pie-flicker" aria-hidden="true" />
       <div className="night-glow night-glow-letter-flick" data-sign="reserve" aria-hidden="true" />
       <div className="night-glow night-glow-letter-flick" data-sign="gift" aria-hidden="true" />
+      <div className="night-glow night-glow-kitchen" aria-hidden="true" />
     </>
   );
 }

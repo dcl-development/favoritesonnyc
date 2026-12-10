@@ -2904,6 +2904,16 @@ html[data-lights="off"] {
   opacity: calc(1 - var(--lamps));
 }
 
+/* Sized/positioned in NightVeil paint to the pass opening only (not full-page). */
+.night-glow.night-glow-kitchen {
+  inset: auto;
+  border-radius: 3px;
+  overflow: hidden;
+  opacity: calc((1 - var(--lamps)) * 0.62);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
 /* Flickering tubes keep their wall spill in step with .pie-flicker / worn letters. */
 html.lamps-off .night-glow-pie-flicker {
   animation: neon-flicker-cycle-pie var(--neon-flicker-cycle) var(--pie-flicker-delay, 0s) step-end infinite;

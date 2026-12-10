@@ -1,0 +1,37 @@
+.kitchen-region { padding: clamp(28px,5vw,64px) 0; }
+/* Lift only the pass opening above .night-veil (z-index 3), not the whole wall band. */
+.kitchen-pass { position:relative; z-index:5; width:min(40rem,86vw); margin:auto; touch-action:pan-y; }
+.kitchen-aperture {
+  position:relative; aspect-ratio:2.06; overflow:hidden; isolation:isolate; background:#8d7c62;
+  border:1px solid #a99b87;
+  box-shadow:0 -2px 2px #52433266,1px 1px 1px #fff9;
+}
+html:not([data-lights="off"]) .kitchen-aperture {
+  box-shadow:
+    0 -2px 2px #52433266,1px 1px 1px #fff9,
+    0 0 0 1px rgba(255, 128, 52, 0.09),
+    0 0 4px 0 rgba(255, 118, 42, 0.07);
+}
+.kitchen-aperture::after { content:""; position:absolute; inset:0; pointer-events:none; box-shadow:inset 0 7px 12px #2d211978,inset 3px 0 6px #493d2d66; }
+.kitchen-poster { position:absolute; inset:0; background: url('/kitchen/oven.webp') center 9% / 53% auto no-repeat, repeating-linear-gradient(90deg,transparent 0 13%,#62554055 13.2% 13.4%),repeating-linear-gradient(0deg,#a49780 0 24%,#81715c 24.4% 25%); }
+.kitchen-aperture canvas { display:block; position:absolute; inset:0; width:100%; height:100%; opacity:0; z-index:1; }
+.kitchen-pass[data-ready] canvas { opacity:1; }
+/* Screen add like .night-glow so oven fire reads when lamps are off. */
+.kitchen-oven-glow {
+  position:absolute; inset:0; z-index:2; pointer-events:none;
+  mix-blend-mode:screen;
+  opacity:calc(1 - var(--lamps));
+  background:
+    radial-gradient(ellipse 22% 28% at 50% 38%, rgba(255, 138, 42, 0.58) 0%, transparent 72%),
+    radial-gradient(ellipse 18% 22% at 50% 48%, rgba(255, 98, 22, 0.42) 0%, transparent 76%);
+}
+/* In-aperture bloom when lamps are on; strength follows --fire-flicker from the renderer. */
+.kitchen-oven-dayflare {
+  position:absolute; inset:0; z-index:2; pointer-events:none;
+  mix-blend-mode:screen;
+  opacity:calc(var(--lamps) * (0.26 + (var(--fire-flicker, 1) - 0.9) * 0.95));
+  background:
+    radial-gradient(ellipse 21% 27% at 50% 37%, rgba(255, 142, 52, 0.52) 0%, transparent 74%),
+    radial-gradient(ellipse 17% 21% at 50% 49%, rgba(255, 104, 30, 0.32) 0%, transparent 78%);
+}
+.kitchen-sill { position:relative; margin:-1px -1.8% 0; height:clamp(8px,1.4vw,17px); border-top:2px solid #dad2c0; background:linear-gradient(93deg,#847e6d,#b9b09b 18%,#968976 43%,#d0b89b 56%,#807869 80%,#bab4a4); box-shadow:0 2px 1px #554c3e,0 8px 8px -4px #483e3080; }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import Link from "next/link";
+import { KitchenPass } from "@/components/KitchenPass";
 import { Footer } from "@/components/Footer";
 import { PieStrip } from "@/components/PieStrip";
 import { MenuPad } from "@/components/MenuPad";
@@ -129,6 +130,8 @@ export default async function Home() {
           </div>
         </>
       ) : null}
+      <StoneBand />
+      <div className="wall-region kitchen-region"><KitchenPass /></div>
       <StoneBand />
       <div className="wall-region wall-region-foot">
         <div className="home-foot">
