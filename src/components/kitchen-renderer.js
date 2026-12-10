@@ -1,5 +1,5 @@
-// World geometry is fixed; shifting the eye in the shader moves the viewpoint
-// with depth-scaled parallax (near steel shifts more than the far oven wall).
+// Projection scale matches the original pass framing; eye offsets add subtle
+// depth-weighted parallax without changing the apparent zoom.
 const vertex = `
 attribute vec3 pos, normal;
 attribute vec2 uv;
@@ -12,13 +12,12 @@ void main(){
   point = pos * scale + offset;
   n = normalize(normal / scale);
   tex = uv;
-  const float camZ = 4.8;
-  const float winZ = 1.32;
-  const float focal = camZ - winZ;
-  float invW = 1. / (camZ - point.z);
-  float x = (point.x - eye.x) * focal * invW;
-  float y = (point.y - 1.39 - eye.y) * focal * invW;
-  float depth = camZ - point.z;
+  float depth = 4.8 - point.z;
+  float windowZ = 1.32;
+  float focal = 4.8 - windowZ;
+  float parallax = windowZ - point.z;
+  float x = point.x * focal + eye.x * parallax;
+  float y = (point.y - 1.39) * focal + eye.y * parallax + .10 * parallax;
   gl_Position = vec4(x/1.36,y*aspect/1.36,depth*.93-.5,depth);
 }`;
 const fragment = `
@@ -144,12 +143,17 @@ export async function mountKitchen(host, signal) {
   let eye=[defaultX,0], target=[defaultX,0], scrollEyeY=0;
   let pointerX=defaultX, pointerY=0;
   let onScreen=false, scrollQueued=false;
-  const syncTarget=()=>{ target[0]=pointerX; target[1]=pointerY+scrollEyeY; };
+  const eyeLimits={x:[-.42,.52],y:[-.14,.14]};
+  const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+  const syncTarget=()=>{
+    target[0]=clamp(pointerX,eyeLimits.x[0],eyeLimits.x[1]);
+    target[1]=clamp(pointerY+scrollEyeY,eyeLimits.y[0],eyeLimits.y[1]);
+  };
 
   function scrollEyeFromRect(){
     const rect=host.getBoundingClientRect();
     const mid=(rect.top+rect.bottom)*.5;
-    scrollEyeY=((mid-window.innerHeight*.5)/window.innerHeight)*.22;
+    scrollEyeY=((mid-window.innerHeight*.5)/window.innerHeight)*.12;
     syncTarget();
   }
 
@@ -189,8 +193,8 @@ export async function mountKitchen(host, signal) {
     if(motion.matches) return;
     if(e.pointerType!=="mouse" && !e.buttons) return;
     const rect=host.getBoundingClientRect();
-    pointerX=((e.clientX-rect.left)/rect.width-.5)*1.1;
-    pointerY=((e.clientY-rect.top)/rect.height-.5)*1.1;
+    pointerX=((e.clientX-rect.left)/rect.width-.5)*.62;
+    pointerY=((e.clientY-rect.top)/rect.height-.5)*.38;
     syncTarget(); schedule();
   },opts);
   for(const event of ["pointerleave","pointerup","pointercancel"]) host.addEventListener(event,()=>{
