@@ -1,0 +1,157 @@
+/* Decorative vinyl sleeves in side gutters — desktop only. */
+
+.wall-records {
+  display: none;
+  pointer-events: none;
+}
+
+.wall-record {
+  position: absolute;
+  z-index: 1;
+  width: clamp(4.5rem, 4.2vw, 5.6rem);
+  filter: drop-shadow(1px 2px 2px rgba(26, 20, 15, 0.14))
+    drop-shadow(3px 7px 10px rgba(26, 20, 15, 0.16));
+}
+
+.wall-record-sleeve {
+  aspect-ratio: 1 / 1.02;
+  border-radius: 1px;
+  overflow: hidden;
+  background: linear-gradient(145deg, #f5efe4 0%, #e2d6c4 48%, #d4c4ae 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 252, 245, 0.65),
+    inset -2px 0 4px rgba(42, 32, 22, 0.06);
+}
+
+/* Silver binder clip at top center */
+.wall-record-clip {
+  position: absolute;
+  z-index: 2;
+  top: -0.35rem;
+  left: 50%;
+  width: 0.85rem;
+  height: 0.55rem;
+  transform: translateX(-50%);
+  border-radius: 2px 2px 1px 1px;
+  background:
+    linear-gradient(180deg, #f4f6f8 0%, #b8bec6 38%, #8a919a 62%, #c4cad2 100%);
+  box-shadow:
+    0 1px 1px rgba(26, 20, 15, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.wall-record-clip::before,
+.wall-record-clip::after {
+  content: "";
+  position: absolute;
+  top: 0.12rem;
+  width: 0.22rem;
+  height: 0.38rem;
+  border-radius: 1px;
+  background: linear-gradient(90deg, #6e757e, #a8b0ba);
+}
+
+.wall-record-clip::before {
+  left: 0.14rem;
+  rotate: -8deg;
+}
+
+.wall-record-clip::after {
+  right: 0.14rem;
+  rotate: 8deg;
+}
+
+/* Gutter anchor: half menu pad (46rem) + breathing room */
+@media (min-width: 1200px) {
+  .wall-records {
+    display: block;
+  }
+
+  .wall-region-sheet .wall-record--menu-left-high {
+    top: 14%;
+    left: max(1.5rem, calc(50% - 29rem));
+    rotate: -4deg;
+  }
+
+  .wall-region-sheet .wall-record--menu-left-low {
+    top: 62%;
+    left: max(1.25rem, calc(50% - 28.5rem));
+    rotate: 2.5deg;
+  }
+
+  .wall-region-sheet .wall-record--menu-right {
+    top: 38%;
+    right: max(1.5rem, calc(50% - 29rem));
+    left: auto;
+    rotate: -2deg;
+  }
+
+  .kitchen-region .wall-record--kitchen-left {
+    top: 22%;
+    left: max(1.5rem, calc(50% - 27rem));
+    rotate: 4deg;
+  }
+
+  .kitchen-region .wall-record--kitchen-right-high {
+    top: 18%;
+    right: max(1.35rem, calc(50% - 26.5rem));
+    left: auto;
+    rotate: -3deg;
+  }
+
+  .kitchen-region .wall-record--kitchen-right-low {
+    top: 58%;
+    right: max(1.5rem, calc(50% - 27.5rem));
+    left: auto;
+    rotate: 5deg;
+  }
+
+  .kitchen-region .wall-record--kitchen-neon {
+    top: 36%;
+    right: max(1.1rem, calc(50% - 28rem));
+    left: auto;
+    width: clamp(5.5rem, 5.2vw, 6.75rem);
+    rotate: -1.5deg;
+    filter: drop-shadow(1px 2px 3px rgba(26, 20, 15, 0.12))
+      drop-shadow(2px 6px 14px rgba(26, 20, 15, 0.14));
+  }
+}
+
+.wall-no-slices-sign .wall-no-slices-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.wall-no-slices-wire {
+  position: absolute;
+  z-index: 0;
+  top: calc(100% - 2px);
+  left: 50%;
+  width: 1.5px;
+  height: 1.15rem;
+  transform: translateX(-50%);
+  border-radius: 1px;
+  background: linear-gradient(180deg, #a8a8a8 0%, #6d7074 55%, #8a8d92 100%);
+  opacity: 0.62;
+  box-shadow: 0 1px 0 rgba(26, 20, 15, 0.08);
+}
+
+@media (max-width: 767px) {
+  .kitchen-region {
+    justify-content: flex-start;
+    padding-top: 1.15rem;
+    padding-bottom: 0.55rem;
+  }
+
+  .wall-page .wall-region-foot {
+    justify-content: flex-start;
+    padding-top: 0.7rem;
+    padding-bottom: 0.55rem;
+  }
+
+  .wall-page .wall-region-sheet {
+    padding-bottom: 0.75rem;
+  }
+}

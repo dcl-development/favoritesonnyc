@@ -1,4 +1,7 @@
 .kitchen-region { padding: clamp(28px,5vw,64px) 0; }
+@media (max-width: 767px) {
+  .kitchen-region { padding: 1.15rem 0 0.55rem; }
+}
 /* Lift only the pass opening above .night-veil (z-index 3), not the whole wall band. */
 .kitchen-pass { position:relative; z-index:5; width:min(40rem,86vw); margin:auto; touch-action:pan-y; }
 .kitchen-aperture {

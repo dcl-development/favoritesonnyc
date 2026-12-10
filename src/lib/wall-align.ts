@@ -60,6 +60,10 @@ function balanceStackRegionPadding(region: HTMLElement): void {
   region.style.paddingBottom = `${padBottom}px`;
 }
 
+function mobileKitchenTight(): boolean {
+  return window.matchMedia("(max-width: 767px)").matches;
+}
+
 export function alignHomeWall(): void {
   const home = document.querySelector<HTMLElement>(".wall-page");
   if (!home) return;
@@ -68,15 +72,22 @@ export function alignHomeWall(): void {
   );
   if (!course) return;
 
+  const tightKitchen = mobileKitchenTight();
   const regions = Array.from(home.querySelectorAll<HTMLElement>(".wall-region"));
   for (const region of regions) {
     const natural = wallRegionContentHeight(region);
     const halfCourse =
       region.classList.contains("wall-region-stack") ||
       region.classList.contains("wall-region-photos");
-    const nextPx = halfCourse
-      ? snapStackRegionHeight(natural, course)
-      : snapWholeCourses(natural, course);
+    const kitchenMobile = tightKitchen && region.classList.contains("kitchen-region");
+    const footMobile = tightKitchen && region.classList.contains("wall-region-foot");
+    const nextPx = kitchenMobile
+      ? natural + 6
+      : footMobile
+        ? natural + 4
+        : halfCourse
+          ? snapStackRegionHeight(natural, course)
+          : snapWholeCourses(natural, course);
     const currentPx = Number.parseFloat(getComputedStyle(region).minHeight);
     if (!Number.isFinite(currentPx) || Math.abs(currentPx - nextPx) > 0.25) {
       region.style.minHeight = `${nextPx}px`;

@@ -149,6 +149,37 @@ export function NightVeil() {
           ),
         );
       });
+      const wallNeonEl = home.querySelector(".wall-no-slices-sign .reserve-art");
+      if (wallNeonEl) {
+        const wallBox = wallNeonEl.getBoundingClientRect();
+        if (wallBox.width) {
+          const svg = wallNeonEl as SVGSVGElement;
+          const vb = svg.viewBox.baseVal;
+          const view = `${vb.x} ${vb.y} ${vb.width} ${vb.height}`;
+          const scale = vb.width / wallBox.width;
+          const prohibitionPaths = uniqueLetterPaths(wallNeonEl, "path.reserve-prohibition");
+          const slicesPaths = uniqueLetterPaths(wallNeonEl, "path.reserve-letter");
+          if (prohibitionPaths) {
+            signs.push((levels, color, tag) =>
+              nested(
+                `wnp${tag}`,
+                wallBox,
+                view,
+                scale,
+                2.4,
+                prohibitionPaths,
+                levels,
+                color,
+              ),
+            );
+          }
+          if (slicesPaths) {
+            signs.push((levels, color, tag) =>
+              nested(`wnl${tag}`, wallBox, view, scale, 1.9, slicesPaths, levels, color),
+            );
+          }
+        }
+      }
       const w = Math.round(base.width);
       const h = Math.round(base.height);
       const asImage = (svg: string) => `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
@@ -234,6 +265,38 @@ export function NightVeil() {
             );
           }
         });
+
+        const wallNeonEl = home.querySelector(".wall-no-slices-sign .reserve-art");
+        if (wallNeonEl) {
+          const wallBox = wallNeonEl.getBoundingClientRect();
+          if (wallBox.width) {
+            const svg = wallNeonEl as SVGSVGElement;
+            const vb = svg.viewBox.baseVal;
+            const view = `${vb.x} ${vb.y} ${vb.width} ${vb.height}`;
+            const scale = vb.width / wallBox.width;
+            const prohibitionPaths = uniqueLetterPaths(wallNeonEl, "path.reserve-prohibition");
+            const slicesPaths = uniqueLetterPaths(wallNeonEl, "path.reserve-letter");
+            if (prohibitionPaths) {
+              steadyParts.push(
+                nested(
+                  "wnps",
+                  wallBox,
+                  view,
+                  scale,
+                  2.4,
+                  prohibitionPaths,
+                  glowLevels,
+                  "#ff2a18",
+                ),
+              );
+            }
+            if (slicesPaths) {
+              steadyParts.push(
+                nested("wnls", wallBox, view, scale, 1.9, slicesPaths, glowLevels, "#42f58c"),
+              );
+            }
+          }
+        }
 
         if (steadyEl && steadyParts.length) {
           steadyEl.style.backgroundImage = glowSvg(steadyParts.join(""));

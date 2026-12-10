@@ -14,6 +14,8 @@ import { Reveal } from "@/components/Reveal";
 import { SignStrips } from "@/components/SignStrips";
 import { StoneBand } from "@/components/StoneBand";
 import { WallAlign } from "@/components/WallAlign";
+import { WallRecordsKitchen } from "@/components/wall-records/WallRecordsKitchen";
+import { WallRecordsMenu } from "@/components/wall-records/WallRecordsMenu";
 import { menuLink, restaurant } from "@/content/site";
 import { getDrinks, getMenu, getPhotos } from "@/lib/cms";
 
@@ -126,12 +128,16 @@ export default async function Home() {
         <>
           <StoneBand />
           <div className="wall-region wall-region-sheet">
+            <WallRecordsMenu />
             <MenuPad id="menu" menu={menu} drinks={drinks} />
           </div>
         </>
       ) : null}
       <StoneBand />
-      <div className="wall-region kitchen-region"><KitchenPass /></div>
+      <div className="wall-region kitchen-region">
+        <WallRecordsKitchen />
+        <KitchenPass />
+      </div>
       <StoneBand />
       <div className="wall-region wall-region-foot">
         <div className="home-foot">
