@@ -2775,12 +2775,25 @@ body:has(.wall-page) {
   .wall-region-hero {
     /* Half a block course under the sign on phones — enough for the board shadow, tight to the stone band. */
     padding-bottom: calc(0.5 * var(--wall-course));
-    min-height: calc(9 * var(--wall-course));
+    min-height: calc(8 * var(--wall-course));
   }
 
   .wall-region-hero .sign {
     /* Less top air on phones; WallAlign slack above the stack is smaller with the shorter hero piece. */
     padding-top: calc(1.15rem - 0.875rem - 10px);
+  }
+
+  /* Park each piece against the stone band it meets so centered slack does not read as a blank wall. */
+  .wall-region-sheet {
+    justify-content: flex-end;
+  }
+
+  .kitchen-region {
+    justify-content: flex-end;
+  }
+
+  .wall-region-foot {
+    justify-content: flex-start;
   }
 }
 
@@ -2800,7 +2813,7 @@ body:has(.wall-page) {
   }
 
   .wall-region-hero:has(.sign-papers > .strip:nth-child(5)) {
-    min-height: calc(10 * var(--wall-course));
+    min-height: calc(9 * var(--wall-course));
   }
 }
 
@@ -3233,7 +3246,17 @@ html[data-pad-top="drinks"] .tear-pad > [data-sheet="drinks"] > * {
 
 @media (max-width: 719px) {
   .wall-region-sheet {
-    padding: 2.25rem 0.55rem 1.5rem;
+    padding: 2.25rem 0.55rem calc(0.5 * var(--wall-course));
+  }
+
+  .wall-region-foot {
+    padding-top: calc(0.5 * var(--wall-course));
+    padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .home-foot {
+    margin-top: 0;
+    margin-bottom: 1.25rem;
   }
 
   .paper-sheet {

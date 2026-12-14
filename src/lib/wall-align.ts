@@ -68,12 +68,18 @@ export function alignHomeWall(): void {
   );
   if (!course) return;
 
+  const mobile = window.innerWidth <= 719;
   const regions = Array.from(home.querySelectorAll<HTMLElement>(".wall-region"));
   for (const region of regions) {
     const natural = wallRegionContentHeight(region);
     const halfCourse =
       region.classList.contains("wall-region-stack") ||
-      region.classList.contains("wall-region-photos");
+      region.classList.contains("wall-region-photos") ||
+      (mobile &&
+        (region.classList.contains("wall-region-hero") ||
+          region.classList.contains("wall-region-sheet") ||
+          region.classList.contains("kitchen-region") ||
+          region.classList.contains("wall-region-foot")));
     const nextPx = halfCourse
       ? snapStackRegionHeight(natural, course)
       : snapWholeCourses(natural, course);
