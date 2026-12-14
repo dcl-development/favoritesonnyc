@@ -286,8 +286,9 @@ button:focus-visible {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.55rem;
   width: 100%;
+  padding-top: clamp(8px, 2.4vw, 12px);
 }
 
 /* The teal board: painted corrugated metal ribs with the wall showing through the gaps,
@@ -302,7 +303,7 @@ button:focus-visible {
   align-items: center;
   /* A sign, not a wall: on wide screens it stays a fixed width and the block wall shows around it. */
   width: min(calc(100% - 1.5rem), 46rem);
-  padding: 1.35rem 0.85rem 1.5rem;
+  padding: 1.35rem 0.85rem 1.25rem;
 }
 
 /* The metal: ribs, light falloff, seams, grain and the cursor sheen, all cut into ribs by
@@ -459,9 +460,10 @@ button:focus-visible {
 }
 
 .strip-line {
-  font-size: clamp(1.05rem, 3.4vw, 1.35rem);
+  font-size: clamp(0.87rem, 2.8vw, 1.11rem);
   font-weight: 400;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.06em;
+  padding: 0.29rem 0.78rem 0.37rem;
 }
 
 .site-nav {
@@ -2784,17 +2786,17 @@ body:has(.wall-page) {
 
 /* Locked to whole rib rows (SignStrips); keeps the first paint steady before hydration. */
 .home .sign-board {
-  height: 284px;
+  height: 276px;
   box-sizing: border-box;
 }
 
 @media (max-width: 719px) {
   .home .sign-board {
-    height: 236px;
+    height: 228px;
   }
 
   .home .sign-board:has(.sign-papers > .strip:nth-child(5)) {
-    height: 252px;
+    height: 244px;
   }
 
   .wall-region-hero:has(.sign-papers > .strip:nth-child(5)) {
