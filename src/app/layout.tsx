@@ -12,6 +12,7 @@ import {
   type Hours,
 } from "@/lib/hours";
 import { HomeMotionBoot } from "@/components/HomeMotionBoot";
+import { PowerOutage } from "@/components/PowerOutage";
 import { ReservationNotice } from "@/components/ReservationNotice";
 import { restaurant } from "@/content/site";
 import { ogImage } from "@/lib/seo";
@@ -126,6 +127,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <HoursProvider hours={hours} serviceStatus={statusAtRender}>
           <PieLight />
           <HomeMotionBoot />
+          <PowerOutage />
           <StickyBar />
           <ReservationNotice />
           <div id="content">{children}</div>

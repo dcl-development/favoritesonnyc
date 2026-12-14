@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { PIE_TUBE } from "@/marks/pie-geometry";
 import { lampsOff, subscribeLights } from "@/lib/lights";
+import { POWER_OUTAGE_ATTR, powerOutageActive } from "@/lib/power-outage";
 
 /**
  * Switches the page between "lit" and "moonlight". With the lights on this tint is nearly
@@ -302,11 +303,13 @@ export function NightVeil() {
       if (!frame) frame = requestAnimationFrame(paint);
     };
 
+    const nightLook = () => lampsOff() || powerOutageActive();
+
     const unsubLights = subscribeLights(() => {
-      if (lampsOff()) ensureBuilt();
+      if (nightLook()) ensureBuilt();
     });
 
-    if (lampsOff()) {
+    if (nightLook()) {
       ensureBuilt();
     } else {
       const whenIdle = () => ensureBuilt();
@@ -319,10 +322,13 @@ export function NightVeil() {
     const observer = new ResizeObserver(schedule);
     observer.observe(home);
     const lightsAttr = new MutationObserver(() => {
-      if (lampsOff()) ensureBuilt();
+      if (nightLook()) ensureBuilt();
       schedule();
     });
-    lightsAttr.observe(document.documentElement, { attributes: true, attributeFilter: ["data-lights"] });
+    lightsAttr.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-lights", POWER_OUTAGE_ATTR],
+    });
     window.addEventListener("resize", schedule);
     // Fonts and photos can shift the layout after first paint.
     window.addEventListener("load", schedule);

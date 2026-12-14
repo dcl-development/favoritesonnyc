@@ -2884,6 +2884,15 @@ html[data-lights="off"] {
   --lamps: 0;
 }
 
+/* Whole-page blackout flicker: same night look as lamps-off, without touching saved lamp state. */
+html[data-power-outage] {
+  --lamps: 0;
+}
+
+html[data-power-outage-seq] {
+  transition: --lamps 0ms;
+}
+
 .home {
   position: relative;
   /* The tint covers the whole page: tall enough for the screen, and the footer's bottom margin

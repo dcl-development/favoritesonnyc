@@ -12,7 +12,7 @@
   border:1px solid #a99b87;
   box-shadow:0 -2px 2px #52433266,1px 1px 1px #fff9;
 }
-html:not([data-lights="off"]) .kitchen-aperture {
+html:not([data-lights="off"]):not([data-power-outage]) .kitchen-aperture {
   box-shadow:
     0 -2px 2px #52433266,1px 1px 1px #fff9,
     0 0 0 1px rgba(255, 128, 52, 0.09),
