@@ -1,3 +1,5 @@
+/* Zero height rather than display:none, so the canvas still has a size to draw into. */
+.kitchen-slot:not([data-ready]) { height:0; overflow:hidden; visibility:hidden; }
 .kitchen-region { padding: clamp(28px,5vw,64px) 0; }
 
 @media (max-width: 719px) {
@@ -19,9 +21,7 @@ html:not([data-lights="off"]) .kitchen-aperture {
     0 0 4px 0 rgba(255, 118, 42, 0.07);
 }
 .kitchen-aperture::after { content:""; position:absolute; inset:0; pointer-events:none; box-shadow:inset 0 7px 12px #2d211978,inset 3px 0 6px #493d2d66; }
-.kitchen-poster { position:absolute; inset:0; background: url('/kitchen/oven.webp') center 9% / 53% auto no-repeat, repeating-linear-gradient(90deg,transparent 0 13%,#62554055 13.2% 13.4%),repeating-linear-gradient(0deg,#a49780 0 24%,#81715c 24.4% 25%); }
-.kitchen-aperture canvas { display:block; position:absolute; inset:0; width:100%; height:100%; opacity:0; z-index:1; }
-.kitchen-pass[data-ready] canvas { opacity:1; }
+.kitchen-aperture canvas { display:block; position:absolute; inset:0; width:100%; height:100%; z-index:1; }
 /* Screen add like .night-glow so oven fire reads when lamps are off. */
 .kitchen-oven-glow {
   position:absolute; inset:0; z-index:2; pointer-events:none;

@@ -152,7 +152,7 @@ export function NightVeil() {
       const w = Math.round(base.width);
       const h = Math.round(base.height);
       const asImage = (svg: string) => `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
-      const kitchenEl = home.querySelector("#kitchen .kitchen-aperture");
+      const kitchenEl = home.querySelector("#kitchen[data-ready] .kitchen-aperture");
       const kitchenBox = kitchenEl?.getBoundingClientRect();
       const kitchenHole =
         kitchenBox && kitchenBox.width

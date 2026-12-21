@@ -130,8 +130,7 @@ export default async function Home() {
           </div>
         </>
       ) : null}
-      <StoneBand />
-      <div className="wall-region kitchen-region"><KitchenPass /></div>
+      <KitchenPass />
       <StoneBand />
       <div className="wall-region wall-region-foot">
         <div className="home-foot">
