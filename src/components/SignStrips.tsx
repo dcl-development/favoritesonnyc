@@ -70,7 +70,8 @@ export function SignStrips() {
       const measured = () => {
         const prev = node.style.height;
         node.style.height = "auto";
-        const height = node.getBoundingClientRect().height;
+        // offsetHeight is layout height (unaffected by transform: scale on mobile).
+        const height = node.offsetHeight;
         node.style.height = prev;
         return height;
       };
@@ -82,6 +83,13 @@ export function SignStrips() {
       // Keep the snapped inline height; dropping back to authored CSS height re-enters the loop.
       if (!Number.isFinite(current) || Math.abs(current - nextPx) > 0.25) {
         node.style.height = next;
+      }
+      const mobileScale =
+        Number.parseFloat(style.getPropertyValue("--sign-mobile-scale")) || 1;
+      if (mobileScale > 0 && mobileScale < 1) {
+        node.style.marginBottom = `${-(1 - mobileScale) * nextPx}px`;
+      } else {
+        node.style.marginBottom = "";
       }
       alignHomeWall();
     };
@@ -99,6 +107,7 @@ export function SignStrips() {
       observer.disconnect();
       window.removeEventListener("resize", schedule);
       node.style.height = "";
+      node.style.marginBottom = "";
     };
   }, [count]);
 

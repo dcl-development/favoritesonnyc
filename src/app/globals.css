@@ -2753,9 +2753,10 @@ body:has(.wall-page) {
   padding-block: 14px 2px;
 }
 
-@media (max-width: 599px) {
+@media (max-width: 719px) {
   .wall-region-photos {
-    padding-block: 0 16px;
+    justify-content: flex-end;
+    padding-block: 0 10px;
   }
 }
 
@@ -2785,7 +2786,7 @@ body:has(.wall-page) {
 
   /* Park each piece against the stone band it meets so centered slack does not read as a blank wall. */
   .wall-region-sheet {
-    justify-content: flex-end;
+    justify-content: flex-start;
   }
 
   .kitchen-region {
@@ -2804,6 +2805,13 @@ body:has(.wall-page) {
 }
 
 @media (max-width: 719px) {
+  /* Uniform scale: layout width stays as main; transform shrinks paint for side brick margin. */
+  .wall-region-hero .sign-board {
+    --sign-mobile-scale: 0.86;
+    transform: scale(var(--sign-mobile-scale));
+    transform-origin: top center;
+  }
+
   .home .sign-board {
     height: 228px;
   }
@@ -3246,7 +3254,7 @@ html[data-pad-top="drinks"] .tear-pad > [data-sheet="drinks"] > * {
 
 @media (max-width: 719px) {
   .wall-region-sheet {
-    padding: 2.25rem 0.55rem calc(0.5 * var(--wall-course));
+    padding: 1.2rem 0.55rem calc(0.5 * var(--wall-course));
   }
 
   .wall-region-foot {
