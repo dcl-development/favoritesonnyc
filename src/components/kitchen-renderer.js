@@ -99,8 +99,10 @@ export async function mountKitchen(host, signal) {
   const image=await createImageBitmap(new Blob([viewBytes(model.images[0].bufferView)],{type:"image/png"}));
   if(signal.aborted){ image.close(); return; }
   const canvas=host.querySelector("canvas");
-  const gl=canvas.getContext("webgl",{alpha:false,antialias:true});
+  const gl=canvas.getContext("webgl",{alpha:false,antialias:true,failIfMajorPerformanceCaveat:true});
   if(!gl){ image.close(); return; }
+  const slot=host.closest(".kitchen-slot");
+  const setReady=ready=>{ for(const el of [host,slot]) el.toggleAttribute("data-ready",ready); };
   const program=gl.createProgram();
   const buffers=[];
   let frame=0;
@@ -224,6 +226,7 @@ export async function mountKitchen(host, signal) {
 
   function paint(){
     frame=0;
+    if(gl.isContextLost()) return;
     const t=performance.now()*.001;
     if(scrollQueued){ scrollQueued=false; scrollEyeFromRect(); }
     const scrollLerp=motion.matches?.22:.38;
@@ -233,7 +236,7 @@ export async function mountKitchen(host, signal) {
     const eyeLerp=motion.matches?1:.24;
     eye[0]+=(target[0]-eye[0])*eyeLerp;
     eye[1]+=(target[1]-eye[1])*eyeLerp;
-    if(!onScreen){
+    if(!onScreen && host.hasAttribute("data-ready")){
       const dx=eye[0]-target[0], dy=eye[1]-target[1];
       if(Math.hypot(dx,dy)<.001 && motion.matches) return;
       if(!motion.matches && Math.hypot(dx,dy)<.001 && Math.hypot(scrollEye[0]-scrollTarget[0],scrollEye[1]-scrollTarget[1])<.001) return;
@@ -269,7 +272,7 @@ export async function mountKitchen(host, signal) {
       if(d.index){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,d.index);gl.drawElements(gl.TRIANGLES,d.count,d.type,0);}
       else gl.drawArrays(gl.TRIANGLES,0,d.count);
     }
-    host.dataset.ready="";
+    setReady(true);
     const moving=Math.hypot(eye[0]-target[0],eye[1]-target[1])>.0008
       ||Math.hypot(scrollEye[0]-scrollTarget[0],scrollEye[1]-scrollTarget[1])>.0005;
     if(onScreen && (!motion.matches || moving || night)) schedule();
@@ -300,7 +303,7 @@ export async function mountKitchen(host, signal) {
   resize.observe(host);
   const lights=new MutationObserver(()=>{ if(onScreen) schedule(); });
   lights.observe(document.documentElement,{attributes:true,attributeFilter:["data-lights"]});
-  canvas.addEventListener("webglcontextlost",()=>{delete host.dataset.ready;},opts);
+  canvas.addEventListener("webglcontextlost",()=>setReady(false),opts);
   signal.addEventListener("abort",()=>{visibility.disconnect();resize.disconnect();lights.disconnect();},{once:true});
   onScreen=true;
   scrollQueued=true;
