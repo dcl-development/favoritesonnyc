@@ -2804,9 +2804,10 @@ body:has(.wall-page) {
 }
 
 @media (max-width: 719px) {
-  /* More white brick on the left and right; lamps and strips stay on the board (percent / clamp). */
-  .sign-board {
-    width: min(calc(100% - 4rem), 46rem);
+  /* Scale board + lamps + strips together (~12%); keeps main proportions, adds side brick margin. */
+  .wall-region-hero .sign-board {
+    --sign-mobile-scale: 0.88;
+    zoom: var(--sign-mobile-scale);
   }
 
   .home .sign-board {
