@@ -2804,10 +2804,11 @@ body:has(.wall-page) {
 }
 
 @media (max-width: 719px) {
-  /* Scale board + lamps + strips together (~12%); keeps main proportions, adds side brick margin. */
+  /* Uniform scale: layout width stays as main; transform shrinks paint for side brick margin. */
   .wall-region-hero .sign-board {
-    --sign-mobile-scale: 0.88;
-    zoom: var(--sign-mobile-scale);
+    --sign-mobile-scale: 0.86;
+    transform: scale(var(--sign-mobile-scale));
+    transform-origin: top center;
   }
 
   .home .sign-board {
